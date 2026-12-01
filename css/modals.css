@@ -1127,6 +1127,10 @@ body.dark-mode .stats-time-pills {
 .stats-time-pills .segmented-slime-glider {
   border-radius: 7px;
   background: #ffffff;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              width 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.15s ease;
 }
 
 body.dark-mode .segmented-slime-glider {

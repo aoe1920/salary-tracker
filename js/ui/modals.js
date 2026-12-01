@@ -893,6 +893,12 @@ export const switchSummaryTab = (tab, skipStretch = false) => {
     if (btnAnalytics) btnAnalytics.classList.add('active');
     if (paneAnalytics) paneAnalytics.style.display = 'flex';
     renderAnalyticsDashboard();
+    const timePills = document.querySelector('.stats-time-pills');
+    if (timePills) {
+      requestAnimationFrame(() => {
+        syncSlimeGlider(timePills, true);
+      });
+    }
   } else if (tab === 'monthly') {
     if (btnMonthly) btnMonthly.classList.add('active');
     if (paneMonthly) paneMonthly.style.display = 'flex';
@@ -2299,7 +2305,7 @@ export const syncSlimeGlider = (barEl, immediate = false) => {
     requestAnimationFrame(() => {
       glider.style.transition = '';
     });
-  } else {
+  } else if (!barEl.classList.contains('stats-time-pills')) {
     activeBtn.classList.remove('slime-pill-bounce');
     requestAnimationFrame(() => {
       activeBtn.classList.add('slime-pill-bounce');
