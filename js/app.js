@@ -1,4 +1,4 @@
-import { state, getCurrentWeek, getLatestWeek, hasWorkplaces, getDefaultWorkplace, getWorkplaceColor, normalizeWorkplacesAndRates } from './state.js';
+import { state, getCurrentWeek, getLatestWeek, selectLatestWeek, hasWorkplaces, getDefaultWorkplace, getWorkplaceColor, normalizeWorkplacesAndRates } from './state.js';
 import { fmtCurrency, fmtHours, getShiftRate, getShiftEarnings, calculateWeekTotalSalary, hoursToColonFormat, hoursToHourMinutes, getVietnameseDayOfWeek, getMondayDate, getShiftDateObj, getShiftDateShort, getShiftDateFull, getWeekDateRangeDisplay, ensureWeekStartDate, getDayClass, formatShiftType, detectShiftType, parseSmartTime, parseSmartDate, escapeHtml, calculateSmartShiftDefaults, sortShiftsChronologically } from './calculator.js';
 import { t, getLocalizedWeekName, getLocalizedShiftType, getLocalizedDayName } from './i18n.js';
 import { applyTheme, toggleTheme } from './theme.js';
@@ -1308,6 +1308,11 @@ const bindEvents = () => {
         });
 
         const reg = await navigator.serviceWorker.register('./sw.js');
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            reg.update().catch(() => {});
+          }
+        });
         reg.addEventListener('updatefound', () => {
           const newWorker = reg.installing;
           if (newWorker) {
@@ -1335,72 +1340,46 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   restoreCachedUserSync();
   restoreCachedStateSync();
-  if (state.weeks && state.weeks.length > 0) {
-    const latest = getLatestWeek() || state.weeks[state.weeks.length - 1];
-    state.currentWeekId = latest.id;
-    localStorage.setItem('salary_tracker_current_week', state.currentWeekId);
-  }
+  selectLatestWeek();
   bindEvents();
   renderApp();
   initSlimeSegmentedBars();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      scrollWheelToActive('auto');
+    });
+  }
 
   const cachedUserId = state.currentUser?.id || '';
   const cachedWeeksStr = JSON.stringify(state.weeks);
   const cachedSettingsStr = JSON.stringify(state.settings);
   const cachedWeekId = state.currentWeekId;
 
-  await initAuth();
-  await loadState();
-  if (state.settings && state.settings.language) {
-    delete state.settings.language;
-  }
-  if (state.weeks && state.weeks.length > 0) {
-    const latest = getLatestWeek() || state.weeks[state.weeks.length - 1];
-    state.currentWeekId = latest.id;
-    localStorage.setItem('salary_tracker_current_week', state.currentWeekId);
-  }
-  const hasStateChanged =
-    cachedUserId !== (state.currentUser?.id || '') ||
-    cachedWeeksStr !== JSON.stringify(state.weeks) ||
-    cachedSettingsStr !== JSON.stringify(state.settings) ||
-    cachedWeekId !== state.currentWeekId;
-  if (hasStateChanged) {
-    renderApp();
-  } else {
-    updateHeaderAuthUI();
-    updateSyncStatusUI();
-  }
-  setupRealtimeSync();
-  setupAutoSync();
-
-  const ensureLatestWeekActive = () => {
-    if (state.weeks && state.weeks.length > 0) {
-      const latest = getLatestWeek() || state.weeks[state.weeks.length - 1];
-      if (latest) {
-        if (state.currentWeekId !== latest.id) {
-          state.currentWeekId = latest.id;
-          localStorage.setItem('salary_tracker_current_week', state.currentWeekId);
-          renderApp();
-        } else {
-          scrollWheelToActive('auto');
-        }
-      }
+  (async () => {
+    await initAuth();
+    await loadState();
+    if (state.settings && state.settings.language) {
+      delete state.settings.language;
     }
-  };
+    selectLatestWeek();
+    const hasStateChanged =
+      cachedUserId !== (state.currentUser?.id || '') ||
+      cachedWeeksStr !== JSON.stringify(state.weeks) ||
+      cachedSettingsStr !== JSON.stringify(state.settings) ||
+      cachedWeekId !== state.currentWeekId;
 
-  ensureLatestWeekActive();
-
-  if (document.readyState === 'complete') {
-    ensureLatestWeekActive();
-  } else {
-    window.addEventListener('load', ensureLatestWeekActive, { once: true });
-  }
-
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => {
-      ensureLatestWeekActive();
-    });
-  }
+    if (hasStateChanged) {
+      requestAnimationFrame(() => {
+        renderApp();
+      });
+    } else {
+      updateHeaderAuthUI();
+      updateSyncStatusUI();
+    }
+    setupRealtimeSync();
+    setupAutoSync();
+  })();
 
   if (window.visualViewport) {
     const syncKeyboardState = () => {
