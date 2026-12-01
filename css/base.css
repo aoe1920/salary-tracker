@@ -83,6 +83,25 @@ body.dark-mode {
   --shadow-lg: -10px 18px 36px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
+@supports (color: oklch(0% 0 0)) {
+  :root {
+    --primary: oklch(0.546 0.245 262.881);
+    --primary-hover: oklch(0.488 0.243 264.376);
+    --danger: oklch(0.637 0.237 25.331);
+    --danger-hover: oklch(0.577 0.245 27.325);
+    --color-money: oklch(0.508 0.118 165.612);
+  }
+
+  html.dark-mode,
+  body.dark-mode {
+    --primary: oklch(0.623 0.214 259.815);
+    --primary-hover: oklch(0.546 0.245 262.881);
+    --danger: oklch(0.637 0.237 25.331);
+    --danger-hover: oklch(0.577 0.245 27.325);
+    --color-money: oklch(0.765 0.177 163.223);
+  }
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;

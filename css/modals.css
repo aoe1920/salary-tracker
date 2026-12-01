@@ -1017,6 +1017,12 @@ body.dark-mode .btn-table-delete:hover {
   z-index: 2;
 }
 
+.btn-toggle-pwd::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
 .btn-toggle-pwd:hover {
   color: var(--text-main);
   background: rgba(148, 163, 184, 0.15);
@@ -4704,6 +4710,8 @@ body.dark-mode .stats-summary-kpis {
   overflow-x: auto;
   touch-action: pan-x pan-y;
   cursor: grab;
+  mask-image: linear-gradient(to right, transparent 0%, black 12px, black calc(100% - 16px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12px, black calc(100% - 16px), transparent 100%);
 }
 
 .stats-canvas-wrap.can-scroll.is-dragging {

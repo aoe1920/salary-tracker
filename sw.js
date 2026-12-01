@@ -1,11 +1,11 @@
-const CACHE_NAME = 'salary-tracker-v257';
+const CACHE_NAME = 'salary-tracker-v258';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/base.css?v=20261126b',
-  './css/components.css?v=20261126b',
-  './css/modals.css?v=20261126b',
+  './css/base.css?v=20261201',
+  './css/components.css?v=20261201',
+  './css/modals.css?v=20261201',
   './js/app.js?v=20261126',
   './assets/backgrounds/bg-liquid-light.svg?v=20261111r',
   './assets/backgrounds/bg-liquid-dark.svg?v=20261111r',

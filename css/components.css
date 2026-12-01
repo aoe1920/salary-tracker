@@ -2038,8 +2038,68 @@ body.dark-mode .floating-dock .btn-morphic-primary:active {
   .floating-dock,
   .shift-ledger-row,
   .shift-card,
-  .btn-morphic {
+  .btn-morphic,
+  .icon-blur-swap,
+  .btn-action-primary.is-copied svg {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+@keyframes iconBlurSwap {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.75);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.icon-blur-swap,
+.btn-action-primary.is-copied svg {
+  animation: iconBlurSwap 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.week-nav-step-btn,
+.btn-timeline-nav {
+  position: relative;
+}
+
+.week-nav-step-btn::after,
+.btn-timeline-nav::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+@supports (background: linear-gradient(in oklch, #000, #fff)) {
+  .btn-action-primary,
+  .btn-morphic-primary,
+  .btn-primary-auth {
+    background: linear-gradient(135deg in oklch, oklch(0.623 0.214 259.815 / 0.95) 0%, oklch(0.546 0.245 262.881 / 0.96) 100%);
+  }
+
+  .btn-action-primary:hover,
+  .btn-morphic-primary:hover,
+  .btn-primary-auth:hover {
+    background: linear-gradient(135deg in oklch, oklch(0.707 0.165 254.624 / 0.98) 0%, oklch(0.546 0.245 262.881) 100%);
+  }
+
+  .btn-action-danger,
+  .btn-morphic-danger {
+    background: linear-gradient(135deg in oklch, oklch(0.637 0.237 25.331 / 0.92) 0%, oklch(0.577 0.245 27.325 / 0.94) 100%);
+  }
+
+  .btn-action-danger:hover,
+  .btn-morphic-danger:hover {
+    background: linear-gradient(135deg in oklch, oklch(0.704 0.191 22.216 / 0.98) 0%, oklch(0.577 0.245 27.325) 100%);
+  }
+
+  .btn-action-primary.is-copied {
+    background: linear-gradient(135deg in oklch, oklch(0.696 0.17 162.48) 0%, oklch(0.596 0.145 163.225) 100%) !important;
   }
 }

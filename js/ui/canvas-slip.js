@@ -248,10 +248,11 @@ export const copySlipImageToClipboard = async () => {
         if (btn) {
           const originalSvg = btn.innerHTML;
           btn.classList.add('is-copied');
-          btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="20 6 9 17 4 12"></polyline></svg>';
           setTimeout(() => {
             btn.innerHTML = originalSvg;
             btn.classList.remove('is-copied');
+            btn.querySelector('svg')?.classList.add('icon-blur-swap');
           }, 1500);
         }
         showToast(t('toast_slip_copied', 'Đã lưu hình ảnh vào khay nhớ tạm.'));
