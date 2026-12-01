@@ -664,16 +664,6 @@ export const navigateWeek = (direction) => {
     state.currentWeekId = state.weeks[nextIndex].id;
     localStorage.setItem('salary_tracker_current_week', state.currentWeekId);
     triggerAppRender();
-    const track = document.getElementById('weekPillsList');
-    if (track) {
-      const activeItem = track.querySelector(`.week-wheel-item[data-week-id="${state.currentWeekId}"]`);
-      if (activeItem) {
-        activeItem.classList.remove('slime-pill-bounce');
-        requestAnimationFrame(() => {
-          activeItem.classList.add('slime-pill-bounce');
-        });
-      }
-    }
   }
 };
 
@@ -2305,11 +2295,6 @@ export const syncSlimeGlider = (barEl, immediate = false) => {
     requestAnimationFrame(() => {
       glider.style.transition = '';
     });
-  } else if (!barEl.classList.contains('stats-time-pills')) {
-    activeBtn.classList.remove('slime-pill-bounce');
-    requestAnimationFrame(() => {
-      activeBtn.classList.add('slime-pill-bounce');
-    });
   }
 };
 
@@ -2344,15 +2329,8 @@ export const initSlimeSegmentedBars = () => {
       return;
     }
 
-    const btn = e.target.closest('.summary-tab-btn, .auth-tab-btn, .filter-pill-btn, .week-wheel-item');
+    const btn = e.target.closest('.summary-tab-btn, .auth-tab-btn, .filter-pill-btn');
     if (!btn) return;
-    if (btn.classList.contains('week-wheel-item')) {
-      btn.classList.remove('slime-pill-bounce');
-      requestAnimationFrame(() => {
-        btn.classList.add('slime-pill-bounce');
-      });
-      return;
-    }
     const bar = btn.closest('.summary-tab-nav, .auth-tabs-row, .stats-time-pills, .legal-tabs-row');
     if (bar) {
       requestAnimationFrame(() => {

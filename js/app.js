@@ -242,10 +242,6 @@ const renderWeekPills = () => {
     item.addEventListener('click', (e) => {
       e.preventDefault();
       if (wheelHasDragged) return;
-      item.classList.remove('slime-pill-bounce');
-      requestAnimationFrame(() => {
-        item.classList.add('slime-pill-bounce');
-      });
       if (state.currentWeekId !== week.id) {
         triggerHaptic('light');
         state.currentWeekId = week.id;
