@@ -286,6 +286,20 @@ body.dark-mode ::selection {
   outline-offset: 2px;
 }
 
+h1, h2, h3, h4,
+.modal-title,
+.empty-state-title,
+.app-dialog-message {
+  text-wrap: balance;
+}
+
+.modal-subtitle,
+.empty-state-desc,
+.auth-panel-desc,
+.legal-card p {
+  text-wrap: pretty;
+}
+
 html,
 body,
 *,
