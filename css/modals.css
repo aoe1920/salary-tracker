@@ -76,7 +76,6 @@
 .modal-backdrop[style*="display: flex"] .modal-surface,
 .modal-backdrop.is-open .modal-surface {
   animation: modalSurfaceEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
 }
 
 @media (max-width: 640px) {

@@ -265,15 +265,6 @@ const renderWeekPills = () => {
 
   requestAnimationFrame(() => {
     scrollWheelToActive('auto');
-    setTimeout(() => {
-      scrollWheelToActive('auto');
-    }, 60);
-    setTimeout(() => {
-      scrollWheelToActive('auto');
-    }, 150);
-    setTimeout(() => {
-      scrollWheelToActive('auto');
-    }, 350);
   });
   updateWeekNavButtons();
 };
@@ -1101,17 +1092,22 @@ const bindEvents = () => {
 
   initTimelineInteractions();
 
+  let resizeRaf = 0;
   window.addEventListener('resize', () => {
-    scrollWheelToActive('auto');
-    const curWeek = getCurrentWeek();
-    if (curWeek) {
-      drawDashboardWeekChart(curWeek, false);
-    }
-    const modal = document.getElementById('allWeeksModal');
-    const pane = document.getElementById('summaryTabPaneAnalytics');
-    if (modal && modal.style.display !== 'none' && pane && pane.style.display !== 'none') {
-      renderAnalyticsDashboard();
-    }
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      scrollWheelToActive('auto');
+      const curWeek = getCurrentWeek();
+      if (curWeek) {
+        drawDashboardWeekChart(curWeek, false);
+      }
+      const modal = document.getElementById('allWeeksModal');
+      const pane = document.getElementById('summaryTabPaneAnalytics');
+      if (modal && modal.style.display !== 'none' && pane && pane.style.display !== 'none') {
+        renderAnalyticsDashboard();
+      }
+    });
   });
 
   const btnCopySlipImage = document.getElementById('btnCopySlipImage');
