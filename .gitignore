@@ -22,9 +22,3 @@ desktop.ini
 *.swo
 *.tmp
 .temp/
-
-twa/
-*.apk
-*.aab
-*.keystore
-*.jks

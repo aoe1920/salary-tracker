@@ -18,9 +18,6 @@
 <a href="https://aoe1920.github.io/salary-tracker/">
   <img src="https://img.shields.io/badge/%E2%96%B6_Launch_App-aoe1920.github.io%2Fsalary--tracker-2563eb?style=for-the-badge" alt="Launch Web App">
 </a>
-<a href="https://github.com/aoe1920/salary-tracker/releases/latest">
-  <img src="https://img.shields.io/badge/Download_APK-Releases-10b981?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK">
-</a>
 
 </div>
 
@@ -35,9 +32,8 @@
 
 ---
 
-## Cài đặt
+## Cài đặt PWA
 
-- **Android APK:** Tải file `.apk` mới nhất tại [GitHub Releases](https://github.com/aoe1920/salary-tracker/releases/latest) và cài đặt trực tiếp.
 - **iOS Safari:** Nhấn nút Share → chọn Add to Home Screen.
 - **Android Chrome:** Mở menu ba chấm → chọn Install app.
 - **Desktop Chrome / Edge:** Nhấn biểu tượng Install ngay trên thanh địa chỉ.
