@@ -1,12 +1,12 @@
-const CACHE_NAME = 'salary-tracker-v263';
+const CACHE_NAME = 'salary-tracker-v269';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/base.css?v=20261201b',
-  './css/components.css?v=20261201f',
-  './css/modals.css?v=20261201f',
-  './js/app.js?v=20261201f',
+  './css/base.css?v=20261215f',
+  './css/components.css?v=20261215f',
+  './css/modals.css?v=20261215f',
+  './js/app.js?v=20261215f',
   './assets/backgrounds/bg-liquid-light.svg?v=20261111r',
   './assets/backgrounds/bg-liquid-dark.svg?v=20261111r',
   './js/config.js',
@@ -24,6 +24,16 @@ const CORE_ASSETS = [
   './js/ui/export.js',
   './js/ui/modals.js',
   './js/ui/avatars.js',
+  './js/vendor/morphicons/element.js',
+  './js/vendor/morphicons/index.js',
+  './js/vendor/morphicons/adapters.js',
+  './js/vendor/morphicons/controller--7SSBggk.js',
+  './js/vendor/morphicons/dom.js',
+  './js/vendor/morphicons/normalize-CYnN3Npw.js',
+  './js/vendor/morphicons/region.js',
+  './js/vendor/morphicons/region-BjECuWZR.js',
+  './js/vendor/morphicons/resample-CXlaZ5ZQ.js',
+  './js/vendor/morphicons/spring-B_P92nf6.js',
   './assets/avatars/vibrent_1.png',
   './assets/avatars/vibrent_2.png',
   './assets/avatars/vibrent_3.png',
@@ -32,8 +42,6 @@ const CORE_ASSETS = [
   './assets/avatars/vibrent_6.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png',
-  './assets/icons/icon-1024.png',
   './assets/icons/icon.svg'
 ];
 
@@ -72,38 +80,25 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  if (event.request.url.includes('.supabase.co')) {
-    return;
-  }
-
-  if (event.request.mode === 'navigate' || event.request.destination === 'document' || event.request.destination === 'style' || event.request.destination === 'script') {
-    event.respondWith(
-      fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
-          }
-          return networkResponse;
-        })
-        .catch(() => caches.match(event.request))
-    );
+  const url = event.request.url;
+  if (url.includes('.supabase.co')) {
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseToCache));
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.match(event.request).then((cachedResponse) => {
+        const fetchPromise = fetch(event.request)
+          .then((networkResponse) => {
+            if (networkResponse && networkResponse.status === 200) {
+              cache.put(event.request, networkResponse.clone());
+            }
+            return networkResponse;
+          })
+          .catch(() => cachedResponse);
 
-      return cachedResponse || fetchPromise;
+        return cachedResponse || fetchPromise;
+      });
     })
   );
 });

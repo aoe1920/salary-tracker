@@ -28,21 +28,25 @@
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg?v=20261111n">
-  <link rel="icon" type="image/png" sizes="1024x1024" href="./assets/icons/icon-1024.png?v=20261111n">
-  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icons/icon-512.png?v=20261111n">
   <link rel="alternate icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=20261111n">
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=20261111n">
 
-
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://vkrtqjghtgjnhuhiwlay.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
+    rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet">
+  </noscript>
 
-  <link rel="stylesheet" href="./css/base.css?v=20261201b">
-  <link rel="stylesheet" href="./css/components.css?v=20261201f">
-  <link rel="stylesheet" href="./css/modals.css?v=20261201f">
+  <link rel="stylesheet" href="./css/base.css?v=20261215f">
+  <link rel="stylesheet" href="./css/components.css?v=20261215f">
+  <link rel="stylesheet" href="./css/modals.css?v=20261215f">
   <script>
     (function() {
       try {
@@ -134,13 +138,13 @@
 
         <div class="week-wheel-container">
           <button type="button" class="week-nav-step-btn" id="btnPrevWeek" data-i18n-title="week_prev" title="Tuần trước" aria-label="Tuần trước">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" width="13" height="13">
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
           <div class="week-wheel-track" id="weekPillsList"></div>
           <button type="button" class="week-nav-step-btn" id="btnNextWeek" data-i18n-title="week_next" title="Tuần sau" aria-label="Tuần sau">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" width="13" height="13">
               <polyline points="9 18 15 12 9 6"></polyline>
             </svg>
           </button>
@@ -303,7 +307,7 @@
           <div class="form-item">
             <label class="form-label" for="shiftRateInput">Đơn giá (đ/h)</label>
             <div class="input-with-tag">
-              <input type="text" inputmode="numeric" id="shiftRateInput" class="form-input font-mono" placeholder="25.000" autocomplete="off">
+              <input type="text" inputmode="numeric" enterkeyhint="next" id="shiftRateInput" class="form-input font-mono" placeholder="25.000" autocomplete="off">
               <span class="tag">đ/h</span>
             </div>
           </div>
@@ -337,44 +341,53 @@
         <div class="form-grid-2">
           <div class="form-item">
             <label class="form-label" for="shiftStart" data-i18n="modal_start">Giờ vào</label>
-            <input type="text" inputmode="numeric" maxlength="5" id="shiftStart" class="form-input" placeholder="17:00" autocomplete="off" required value="17:00">
+            <input type="text" inputmode="numeric" enterkeyhint="next" maxlength="5" id="shiftStart" class="form-input" placeholder="17:00" autocomplete="off" required value="17:00">
           </div>
 
           <div class="form-item">
             <label class="form-label" for="shiftEnd" data-i18n="modal_end">Giờ ra</label>
-            <input type="text" inputmode="numeric" maxlength="5" id="shiftEnd" class="form-input" placeholder="20:00" autocomplete="off" required value="20:00">
+            <input type="text" inputmode="numeric" enterkeyhint="done" maxlength="5" id="shiftEnd" class="form-input" placeholder="20:00" autocomplete="off" required value="20:00">
           </div>
         </div>
 
         <input type="hidden" id="shiftBreak" value="0">
 
-        <div class="form-grid-2">
-          <div class="form-item">
-            <label class="form-label" for="shiftAllowance" data-i18n="modal_allowance">Phụ cấp / Thưởng (đ)</label>
-            <div class="input-with-tag">
-              <input type="text" inputmode="numeric" id="shiftAllowance" class="form-input font-mono" value="0" placeholder="0" autocomplete="off">
-              <span class="tag" data-i18n="currency_unit">đ</span>
+        <button type="button" class="shift-extras-toggle" id="btnToggleShiftExtras" aria-expanded="false" aria-controls="shiftExtrasSection">
+          <span>Thưởng, phạt, hệ số và ghi chú</span>
+          <svg class="shift-extras-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="shift-extras-section" id="shiftExtrasSection" hidden>
+          <div class="form-grid-2">
+            <div class="form-item">
+              <label class="form-label" for="shiftAllowance" data-i18n="modal_allowance">Phụ cấp / Thưởng (đ)</label>
+              <div class="input-with-tag">
+                <input type="text" inputmode="numeric" enterkeyhint="next" id="shiftAllowance" class="form-input font-mono" value="0" placeholder="0" autocomplete="off">
+                <span class="tag" data-i18n="currency_unit">đ</span>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label class="form-label" for="shiftDeduction" data-i18n="modal_deduction">Khấu trừ (đ)</label>
+              <div class="input-with-tag">
+                <input type="text" inputmode="numeric" enterkeyhint="next" id="shiftDeduction" class="form-input font-mono" value="0" placeholder="0" autocomplete="off">
+                <span class="tag" data-i18n="currency_unit">đ</span>
+              </div>
             </div>
           </div>
 
-          <div class="form-item">
-            <label class="form-label" for="shiftDeduction" data-i18n="modal_deduction">Khấu trừ (đ)</label>
-            <div class="input-with-tag">
-              <input type="text" inputmode="numeric" id="shiftDeduction" class="form-input font-mono" value="0" placeholder="0" autocomplete="off">
-              <span class="tag" data-i18n="currency_unit">đ</span>
+          <div class="form-grid-2">
+            <div class="form-item">
+              <label class="form-label" for="shiftOtRate" data-i18n="modal_ot">Hệ số ca</label>
+              <input type="text" inputmode="decimal" enterkeyhint="next" maxlength="4" id="shiftOtRate" class="form-input font-mono" value="1" placeholder="1">
             </div>
-          </div>
-        </div>
 
-        <div class="form-grid-2">
-          <div class="form-item">
-            <label class="form-label" for="shiftOtRate" data-i18n="modal_ot">Hệ số ca</label>
-            <input type="text" inputmode="decimal" maxlength="4" id="shiftOtRate" class="form-input font-mono" value="1" placeholder="1">
-          </div>
-
-          <div class="form-item">
-            <label class="form-label" for="shiftNote" data-i18n="modal_note">Ghi chú</label>
-            <input type="text" id="shiftNote" class="form-input" placeholder="Ghi chú" data-i18n-placeholder="ph_note">
+            <div class="form-item">
+              <label class="form-label" for="shiftNote" data-i18n="modal_note">Ghi chú</label>
+              <input type="text" enterkeyhint="done" id="shiftNote" class="form-input" placeholder="Ghi chú" data-i18n-placeholder="ph_note">
+            </div>
           </div>
         </div>
 
@@ -401,7 +414,7 @@
             <line x1="14" x2="14" y1="11" y2="17"></line>
           </svg>
         </button>
-        <button type="submit" class="btn-action-primary btn-icon-only" id="btnSaveShift"
+        <button type="button" class="btn-action-primary btn-icon-only" id="btnSaveShift"
           data-i18n-title="modal_save_shift" title="Lưu ca" aria-label="Lưu ca">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
             stroke-linejoin="round" width="16" height="16">
@@ -1374,8 +1387,8 @@
   <div id="toast" class="toast-capsule" style="display: none;"></div>
 
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="./js/app.js?v=20261201f"></script>
+  <script id="supabaseCdnScript" async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="./js/app.js?v=20261215f"></script>
 </body>
 
 </html>

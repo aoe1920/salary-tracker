@@ -30,28 +30,6 @@
   transform: translateZ(0);
 }
 
-.modal-surface.modal-liquid-stretch {
-  animation: modalLiquidStretch 0.44s cubic-bezier(0.34, 1.35, 0.64, 1) both;
-}
-
-@keyframes modalLiquidStretch {
-  0% {
-    transform: scale3d(1, 1, 1);
-  }
-  36% {
-    transform: scale3d(0.992, 1.018, 1) translate3d(0, 4px, 0);
-  }
-  68% {
-    transform: scale3d(1.004, 0.994, 1) translate3d(0, -1px, 0);
-  }
-  86% {
-    transform: scale3d(0.999, 1.002, 1) translate3d(0, 0.5px, 0);
-  }
-  100% {
-    transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
-  }
-}
-
 @keyframes modalBackdropFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -547,7 +525,7 @@ input[type="number"] {
   align-items: flex-start;
   gap: 0.15rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .preset-tile:hover {
@@ -708,9 +686,8 @@ body.dark-mode .calc-val#previewSalary {
   background: #f8fafc;
   color: var(--text-muted);
   font-weight: 600;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+  letter-spacing: 0;
 }
 
 .minimal-table th:first-child,
@@ -886,7 +863,7 @@ body.dark-mode .table-week-title {
   align-items: center;
   justify-content: center;
   user-select: none;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   box-sizing: border-box;
 }
 
@@ -1238,15 +1215,15 @@ body.dark-mode .auth-tab-btn.active {
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 8px 20px -2px rgba(37, 99, 235, 0.42), inset 0 1px 1.5px rgba(255, 255, 255, 0.6), inset 0 -1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   margin-top: 0.5rem;
 }
 
 .btn-primary-auth:hover {
   background: linear-gradient(135deg, rgba(96, 165, 250, 0.98) 0%, rgba(37, 99, 235, 1) 100%);
-  border-color: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 12px 26px -2px rgba(37, 99, 235, 0.55), inset 0 1px 1.5px rgba(255, 255, 255, 0.8);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 6px 16px -2px rgba(37, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .btn-secondary-auth {
@@ -1265,7 +1242,7 @@ body.dark-mode .auth-tab-btn.active {
   font-weight: 500;
   cursor: pointer;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 1.5px #ffffff, inset 0 -1px 2px rgba(0, 0, 0, 0.04);
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   margin-top: 0;
 }
 
@@ -1402,7 +1379,7 @@ input[type="password"] {
   padding: 0 6px;
   transform: translateY(-4px) scaleY(0.98);
   transform-origin: top center;
-  transition: max-height 0.34s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.22s ease, transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1);
+  transition: max-height 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 }
 
@@ -1497,7 +1474,7 @@ body.dark-mode .profile-wp-badge {
   font-weight: 500;
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08), inset 0 1px 1.5px #ffffff, inset 0 -1px 2px rgba(0, 0, 0, 0.04);
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   white-space: nowrap;
 }
 
@@ -1586,7 +1563,7 @@ body.dark-mode .profile-wp-badge {
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 1.5px #ffffff, inset 0 -1px 2px rgba(0, 0, 0, 0.04);
 }
 
@@ -1649,7 +1626,7 @@ body.dark-mode .auth-terms-link:hover {
   background: #f8fafc;
   border: 1px solid rgba(15, 23, 42, 0.12);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body.dark-mode .auth-terms-agree-box {
@@ -1714,7 +1691,7 @@ body.dark-mode .auth-terms-agree-box:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
@@ -1755,7 +1732,7 @@ body.dark-mode .custom-checkbox-box {
   transform-origin: center center;
   transform: translate(-50%, -50%) scale(0) rotate(-10deg);
   opacity: 0;
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease;
 }
 
 .custom-checkbox-input:checked ~ .custom-checkbox-box .custom-checkbox-check {
@@ -2427,7 +2404,7 @@ body.dark-mode .profile-name:hover {
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  transition: all 0.12s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease, transform 0.12s ease;
   user-select: none;
 }
 
@@ -2440,7 +2417,7 @@ body.dark-mode .profile-name:hover {
   border: 1px solid rgba(255, 255, 255, 0.4);
   color: #ffffff;
   box-shadow: 0 4px 12px -1px rgba(37, 99, 235, 0.42), inset 0 1px 1.5px rgba(255, 255, 255, 0.6), inset 0 -1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
 }
 
 .btn-inline-save:hover {
@@ -2454,7 +2431,7 @@ body.dark-mode .profile-name:hover {
   border: 1px solid rgba(203, 213, 225, 0.8);
   color: var(--text-muted);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 1px #ffffff;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .btn-inline-cancel:hover {
@@ -2527,7 +2504,7 @@ body.dark-mode .btn-inline-cancel:hover {
   margin: 0 1px;
   flex-shrink: 0;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), inset 0 1px 1px #ffffff;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   overflow: visible;
 }
 
@@ -2583,11 +2560,10 @@ body.dark-mode .btn-profile-edit-name:hover {
 }
 
 .ps-label {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 600;
+  letter-spacing: 0;
+  font-weight: 500;
 }
 
 .ps-val {
@@ -2639,7 +2615,7 @@ body.dark-mode .btn-profile-edit-name:hover {
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.16);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .btn-profile-wp-manage:hover {
@@ -2738,7 +2714,7 @@ body.dark-mode .btn-profile-wp-manage.is-active {
   border: 1px solid rgba(255, 255, 255, 0.4);
   color: #ffffff;
   box-shadow: 0 4px 12px -1px rgba(37, 99, 235, 0.42), inset 0 1px 1.5px rgba(255, 255, 255, 0.6), inset 0 -1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .profile-wp-add-btn:hover {
@@ -3040,7 +3016,7 @@ body.dark-mode .profile-wp-rename-input {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 
@@ -3100,7 +3076,7 @@ body.dark-mode .profile-wp-edit-list {
   border-radius: var(--radius-sm);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .profile-wp-item:hover {
@@ -3190,7 +3166,7 @@ body.dark-mode .profile-wp-item:hover {
   gap: 0.4rem;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(239, 68, 68, 0.12);
-  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   user-select: none;
 }
 
@@ -3650,10 +3626,86 @@ body.dark-mode .btn-logout-action {
 
 .shift-modal-body {
   overflow-y: auto !important;
-  max-height: calc(100dvh - 110px) !important;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none !important;
   overscroll-behavior: contain !important;
   padding: 0.85rem 1.25rem !important;
   gap: 0.52rem !important;
+}
+
+#shiftModal.is-vv-active {
+  top: var(--shift-vv-top, 0px);
+  bottom: auto;
+  height: var(--shift-vv-height, 100dvh);
+  align-items: flex-end;
+  padding-bottom: 0.5rem;
+}
+
+#shiftModal #shiftForm {
+  max-height: calc(var(--shift-vv-height, 100dvh) - 1rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.shift-extras-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 36px;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  background: rgba(15, 23, 42, 0.03);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.shift-extras-toggle:hover {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-main);
+}
+
+.shift-extras-chevron {
+  flex-shrink: 0;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shift-extras-toggle[aria-expanded="true"] .shift-extras-chevron {
+  transform: rotate(180deg);
+}
+
+.shift-extras-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.52rem;
+}
+
+.shift-extras-section[hidden] {
+  display: none !important;
+}
+
+body.dark-mode .shift-extras-toggle {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+}
+
+body.dark-mode .shift-extras-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  #shiftModal .modal-footer .btn-icon-only {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .shift-modal-body .form-grid-2 {
@@ -3678,7 +3730,7 @@ body.dark-mode .btn-logout-action {
 .shift-modal-body .custom-select-option span,
 .shift-modal-body .input-with-tag input {
   font-family: var(--font-sans) !important;
-  font-size: 15px !important;
+  font-size: 16px !important;
   font-weight: 400 !important;
   font-variant-numeric: tabular-nums !important;
   letter-spacing: -0.01em !important;
@@ -3765,7 +3817,7 @@ body.dark-mode .shift-modal-body .input-with-tag input {
   cursor: pointer;
   padding: 0.15rem 0.4rem;
   border-radius: var(--radius-xs);
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .btn-toggle-workplace-panel:hover {
@@ -3840,7 +3892,7 @@ body.dark-mode .shift-workplace-manage-box {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .swm-close-btn:hover {
@@ -3946,11 +3998,10 @@ body.dark-mode .shift-add-wp-card {
 }
 
 .swm-list-title {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .swm-list-badge {
@@ -4070,7 +4121,7 @@ body.dark-mode .wp-default-tag {
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .btn-set-default-wp:hover {
@@ -4112,7 +4163,7 @@ body.dark-mode .btn-set-default-wp:hover {
   color: var(--text-muted);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .swq-btn-icon:hover {
@@ -4328,7 +4379,7 @@ body.dark-mode .swq-name-input {
   border: 1px solid transparent;
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .btn-action-add:hover {
@@ -4355,7 +4406,7 @@ body.dark-mode .swq-name-input {
   color: var(--text-main);
   cursor: pointer;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .btn-sync-action:hover {
@@ -4418,7 +4469,7 @@ body.dark-mode .btn-sync-action:hover {
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
   user-select: none;
 }
 
@@ -4569,11 +4620,10 @@ body.dark-mode .stats-summary-kpis {
 }
 
 .sk-label {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .sk-val {
@@ -4867,11 +4917,10 @@ body.dark-mode .summary-tab-btn.active {
 }
 
 .monthly-total-label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--text-dim);
-  text-transform: uppercase;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .monthly-total-val {
@@ -4898,11 +4947,10 @@ body.dark-mode .summary-tab-btn.active {
 }
 
 .mss-label {
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
 }
 
 .mss-val {
@@ -4921,11 +4969,10 @@ body.dark-mode .summary-tab-btn.active {
 }
 
 .monthly-section-subhead {
-  font-size: 0.725rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   margin-bottom: 0.35rem;
 }
 
@@ -4951,7 +4998,7 @@ body.dark-mode .summary-tab-btn.active {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
 }
 
 .monthly-week-row:hover {
@@ -5181,16 +5228,16 @@ body.dark-mode .btn-link-subtle:hover {
 }
 
 body.dark-mode .btn-primary-auth {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.8) 0%, rgba(37, 99, 235, 0.9) 100%);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.85) 0%, rgba(37, 99, 235, 0.92) 100%);
+  border-color: rgba(255, 255, 255, 0.2);
   color: #ffffff;
-  box-shadow: 0 10px 24px -2px rgba(37, 99, 235, 0.5), inset 0 1px 1.5px rgba(255, 255, 255, 0.4), inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 body.dark-mode .btn-primary-auth:hover {
-  background: linear-gradient(135deg, rgba(96, 165, 250, 0.9) 0%, rgba(37, 99, 235, 1) 100%);
-  border-color: rgba(255, 255, 255, 0.4);
-  box-shadow: 0 14px 28px -2px rgba(37, 99, 235, 0.65), inset 0 1px 1.5px rgba(255, 255, 255, 0.6);
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.92) 0%, rgba(37, 99, 235, 1) 100%);
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: 0 6px 18px -2px rgba(15, 23, 42, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 body.dark-mode .btn-secondary-auth {
@@ -5307,7 +5354,7 @@ body.dark-mode .shift-allowance-badge {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease, transform 0.12s ease;
   user-select: none;
   display: inline-flex;
   align-items: center;
@@ -5801,7 +5848,7 @@ body.dark-mode .app-dialog-detail-card {
   opacity: 0;
   transform: translateY(-4px) scaleY(0.98);
   transform-origin: top center;
-  transition: max-height 0.34s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.22s ease, transform 0.34s cubic-bezier(0.34, 1.35, 0.64, 1);
+  transition: max-height 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 }
 

@@ -116,7 +116,7 @@ button, input, optgroup, select, textarea {
 input::placeholder,
 textarea::placeholder,
 .form-input::placeholder {
-  color: #94a3b8;
+  color: #64748b;
   opacity: 1;
   font-family: inherit;
   font-size: inherit;
@@ -127,7 +127,7 @@ textarea::placeholder,
 body.dark-mode input::placeholder,
 body.dark-mode textarea::placeholder,
 body.dark-mode .form-input::placeholder {
-  color: #64748b;
+  color: #94a3b8;
   opacity: 1;
 }
 
@@ -257,7 +257,7 @@ body.theme-transitioning .toast-capsule {
   font-family: var(--font-mono);
   font-feature-settings: "tnum" 1;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 
 .text-dark-accent,

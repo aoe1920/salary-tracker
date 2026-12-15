@@ -16,15 +16,41 @@ const triggerAppRender = () => {
   if (typeof appRenderer === 'function') appRenderer();
 };
 export let supabaseClient = null;
-if (window.supabase && typeof window.supabase.createClient === 'function') {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
+const createClientIfReady = () => {
+  if (!supabaseClient && window.supabase && typeof window.supabase.createClient === 'function') {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    });
+  }
+  return supabaseClient;
+};
+createClientIfReady();
+
+let supabaseInitPromise = null;
+export const ensureSupabaseClient = () => {
+  if (createClientIfReady()) return Promise.resolve(supabaseClient);
+  if (supabaseInitPromise) return supabaseInitPromise;
+  supabaseInitPromise = new Promise((resolve) => {
+    const scriptEl = document.getElementById('supabaseCdnScript');
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      supabaseInitPromise = null;
+      resolve(createClientIfReady());
+    };
+    if (scriptEl) {
+      scriptEl.addEventListener('load', finish, { once: true });
+      scriptEl.addEventListener('error', finish, { once: true });
     }
+    setTimeout(finish, 8000);
   });
-}
+  return supabaseInitPromise;
+};
 
 const getPendingSyncKey = () => {
   return `${PENDING_SYNC_KEY}_${state.currentUser?.id || 'guest'}`;
@@ -79,649 +105,6 @@ export const hasValidShifts = (weeks) => {
   return Array.isArray(weeks) && weeks.length > 0 && weeks.some(w => Array.isArray(w.shifts) && w.shifts.length > 0);
 };
 
-export const VERIFIED_USER_WEEKS = [
-  {
-    "id": "week-1-2026",
-    "name": "Tuần 1",
-    "rate": 35000,
-    "startDate": "2026-08-31",
-    "shifts": [
-      {
-        "id": "s-1-1",
-        "day": "T6",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:11",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.18,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-1-2",
-        "day": "T7",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "13:14",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.23,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-1-3",
-        "day": "T7",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "19:48",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.8,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-1-4",
-        "day": "CN",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:04",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.07,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  },
-  {
-    "id": "week-2-2026",
-    "name": "Tuần 2",
-    "rate": 35000,
-    "startDate": "2026-09-07",
-    "shifts": [
-      {
-        "id": "s-2-1",
-        "day": "T2",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:00",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-2-2",
-        "day": "T3",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:00",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-2-3",
-        "day": "T5",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:30",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.5,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-2-4",
-        "day": "T7",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "13:30",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.5,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-2-5",
-        "day": "T7",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:00",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  },
-  {
-    "id": "week-3-2026",
-    "name": "Tuần 3",
-    "rate": 35000,
-    "startDate": "2026-09-14",
-    "shifts": [
-      {
-        "id": "s-3-1",
-        "day": "T2",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:15",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.25,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-3-2",
-        "day": "T5",
-        "type": "Trưa",
-        "start": "10:10",
-        "end": "13:10",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-3-3",
-        "day": "T5",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:00",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-3-4",
-        "day": "T6",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:30",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.5,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-3-5",
-        "day": "CN",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "19:49",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.82,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  },
-  {
-    "id": "week-4-2026",
-    "name": "Tuần 4",
-    "rate": 35000,
-    "startDate": "2026-09-21",
-    "shifts": [
-      {
-        "id": "s-4-1",
-        "day": "T2",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "19:59",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.98,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-4-2",
-        "day": "T3",
-        "type": "Tối",
-        "start": "17:04",
-        "end": "20:06",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.03,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-4-3",
-        "day": "T4",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "19:53",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.88,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-4-4",
-        "day": "T5",
-        "type": "Trưa",
-        "start": "10:05",
-        "end": "13:44",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.65,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-4-5",
-        "day": "T6",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "12:54",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.9,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-4-6",
-        "day": "CN",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:00",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  },
-  {
-    "id": "week-5-2026",
-    "name": "Tuần 5",
-    "rate": 40000,
-    "startDate": "2026-09-28",
-    "shifts": [
-      {
-        "id": "s-5-1",
-        "day": "T2",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "13:25",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.42,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-5-2",
-        "day": "T4",
-        "type": "Tối",
-        "start": "18:00",
-        "end": "19:40",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 1.67,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-5-3",
-        "day": "T5",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "13:30",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.5,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-5-4",
-        "day": "T5",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "19:24",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.4,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-5-5",
-        "day": "T6",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "19:48",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.8,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  },
-  {
-    "id": "week-6-2026",
-    "name": "Tuần 6",
-    "rate": 40000,
-    "startDate": "2026-10-05",
-    "shifts": [
-      {
-        "id": "s-6-1",
-        "day": "T2",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "13:25",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.42,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-6-2",
-        "day": "T5",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "13:00",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-6-3",
-        "day": "T5",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "19:35",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.58,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-6-4",
-        "day": "T6",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:15",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.25,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  },
-  {
-    "id": "week-7-2026",
-    "name": "Tuần 7",
-    "rate": 40000,
-    "startDate": "2026-10-12",
-    "shifts": [
-      {
-        "id": "s-7-1",
-        "day": "T2",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "13:00",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-7-2",
-        "day": "T2",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "19:45",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.75,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-7-3",
-        "day": "T5",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "12:54",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.9,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-7-4",
-        "day": "T5",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:20",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.33,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-7-5",
-        "day": "CN",
-        "type": "Tối",
-        "start": "17:00",
-        "end": "20:10",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.17,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  },
-  {
-    "id": "week-8-2026",
-    "name": "Tuần 8",
-    "rate": 40000,
-    "startDate": "2026-10-19",
-    "shifts": [
-      {
-        "id": "s-8-1",
-        "day": "T2",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "13:19",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.32,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-8-2",
-        "day": "T2",
-        "type": "Tối",
-        "start": "17:05",
-        "end": "20:00",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 2.92,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  },
-  {
-    "id": "week-9-2026",
-    "name": "Tuần 9",
-    "rate": 40000,
-    "startDate": "2026-10-26",
-    "shifts": [
-      {
-        "id": "s-w9-1",
-        "day": "T4",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "14:25",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 4.42,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-w9-2",
-        "day": "T6",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "14:25",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 4.41,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  },
-  {
-    "id": "week-10-2026",
-    "name": "Tuần 10",
-    "rate": 40000,
-    "startDate": "2026-11-02",
-    "shifts": [
-      {
-        "id": "s-w10-1",
-        "day": "T5",
-        "type": "Trưa",
-        "start": "10:00",
-        "end": "13:15",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3.25,
-        "workplace": "Mặc định",
-        "note": ""
-      },
-      {
-        "id": "s-w10-2",
-        "day": "T6",
-        "type": "Trưa",
-        "start": "14:15",
-        "end": "17:15",
-        "breakMinutes": 0,
-        "otRate": 1,
-        "allowance": 0,
-        "deduction": 0,
-        "hours": 3,
-        "workplace": "Mặc định",
-        "note": ""
-      }
-    ]
-  }
-];
-
 export const VERIFIED_USER_SETTINGS = {
   workplaces: ['Mặc định'],
   workplaceRates: { 'Mặc định': 25000 },
@@ -730,28 +113,6 @@ export const VERIFIED_USER_SETTINGS = {
   avatar: 'vibrent_1'
 };
 
-export const restoreVerifiedUserData = () => {
-  state.weeks = JSON.parse(JSON.stringify(VERIFIED_USER_WEEKS));
-  if (!state.settings) state.settings = {};
-  state.settings.workplaces = ['Mặc định'];
-  state.settings.workplaceRates = { 'Mặc định': 25000 };
-  state.settings.workplaceColors = { 'Mặc định': '#6366f1' };
-  state.settings.defaultRate = 25000;
-  const latest = getLatestWeek() || state.weeks[state.weeks.length - 1];
-  state.currentWeekId = latest ? latest.id : state.weeks[state.weeks.length - 1].id;
-  localStorage.setItem(getWeeksStorageKey(), JSON.stringify(state.weeks));
-  localStorage.setItem(getSettingsStorageKey(), JSON.stringify(state.settings));
-  localStorage.setItem('salary_tracker_vault_backup', JSON.stringify(state.weeks));
-  localStorage.setItem('salary_tracker_current_week', state.currentWeekId);
-  saveWeeks();
-  saveSettings();
-  syncPendingToCloud(false);
-  updateHeaderAuthUI();
-  triggerAppRender();
-  showToast(t('toast_restore_success', 'Đã khôi phục dữ liệu ca làm việc thành công.'));
-};
-window.restoreVerifiedUserData = restoreVerifiedUserData;
-
 export const syncPendingToCloud = async (isManual = false) => {
   if (!navigator.onLine) {
     updateSyncStatusUI();
@@ -759,6 +120,7 @@ export const syncPendingToCloud = async (isManual = false) => {
     return false;
   }
 
+  await ensureSupabaseClient();
   if (!state.currentUser || !supabaseClient) {
     clearPendingSync();
     try {
@@ -769,7 +131,7 @@ export const syncPendingToCloud = async (isManual = false) => {
     return true;
   }
 
-  if (!hasValidShifts(state.weeks)) {
+  if (!Array.isArray(state.weeks) || state.weeks.length === 0) {
     clearPendingSync();
     try {
       localStorage.setItem(`${getWeeksStorageKey()}_ts`, String(Date.now()));
@@ -817,6 +179,7 @@ export const loadState = async () => {
     let loadedWeeks = null;
     let loadedSettings = null;
 
+    if (state.currentUser) await ensureSupabaseClient();
     if (state.currentUser && supabaseClient) {
       let localPendingWeeks = null;
       if (isPending) {
@@ -1042,7 +405,7 @@ export const loadState = async () => {
     state.currentWeekId = latest.id;
     localStorage.setItem('salary_tracker_current_week', state.currentWeekId);
 
-    if (state.currentUser && supabaseClient && hasPendingSync() && hasValidShifts(state.weeks)) {
+    if (state.currentUser && supabaseClient && hasPendingSync() && Array.isArray(state.weeks) && state.weeks.length > 0) {
       syncPendingToCloud(false);
     }
     updateHeaderAuthUI();
@@ -1061,18 +424,20 @@ export const saveWeeks = () => {
     return;
   }
   const weeksKey = getWeeksStorageKey();
-  localStorage.setItem(weeksKey, JSON.stringify(state.weeks));
+  const serialized = JSON.stringify(state.weeks);
+  localStorage.setItem(weeksKey, serialized);
   try {
     localStorage.setItem(`${weeksKey}_ts`, String(Date.now()));
   } catch (_) {}
   if (hasValidShifts(state.weeks)) {
-    localStorage.setItem('salary_tracker_vault_backup', JSON.stringify(state.weeks));
+    localStorage.setItem('salary_tracker_vault_backup', serialized);
   }
 
-  if (state.currentUser && supabaseClient) {
+  if (state.currentUser) {
     markPendingSync();
     clearTimeout(cloudSyncTimer);
     cloudSyncTimer = setTimeout(async () => {
+      cloudSyncTimer = null;
       if (navigator.onLine) {
         await syncPendingToCloud(false);
       } else {
@@ -1306,6 +671,7 @@ export const initAuthStateListener = () => {
 };
 
 export const initAuth = async () => {
+  await ensureSupabaseClient();
   if (supabaseClient) {
     initAuthStateListener();
     const href = window.location.href;
@@ -1518,6 +884,7 @@ export const handleLoginSubmit = async (e) => {
 
   errorEl.style.display = 'none';
 
+  await ensureSupabaseClient();
   if (!supabaseClient) {
     errorEl.textContent = t('auth_err_supabase', 'Lỗi kết nối máy chủ.');
     errorEl.style.display = 'block';
@@ -1721,6 +1088,7 @@ export const handleRegisterSubmit = async (e) => {
     return;
   }
 
+  await ensureSupabaseClient();
   if (!supabaseClient) {
     errorEl.textContent = t('auth_err_supabase', 'Lỗi kết nối máy chủ.');
     errorEl.style.display = 'block';
@@ -2008,6 +1376,7 @@ export const handleDeleteAccount = async () => {
 };
 
 export const handleGoogleSignIn = async () => {
+  await ensureSupabaseClient();
   if (!supabaseClient) {
     showToast(t('auth_err_supabase', 'Lỗi kết nối máy chủ.'));
     return;
@@ -2050,6 +1419,7 @@ export const handleForgotPasswordSubmit = async (e) => {
   if (submitBtn) submitBtn.disabled = true;
 
   try {
+    await ensureSupabaseClient();
     if (!supabaseClient) throw new Error(t('auth_err_supabase', 'Lỗi kết nối máy chủ.'));
     const { error } = await supabaseClient.auth.resetPasswordForEmail(emailInput, {
       redirectTo: window.location.origin + window.location.pathname
@@ -2102,6 +1472,7 @@ export const handleResetPasswordSubmit = async (e) => {
   if (submitBtn) submitBtn.disabled = true;
 
   try {
+    await ensureSupabaseClient();
     if (!supabaseClient) throw new Error(t('auth_err_supabase', 'Lỗi kết nối máy chủ.'));
     let passToUse = newPass;
     let updateRes = await supabaseClient.auth.updateUser({
@@ -2133,6 +1504,7 @@ export const handleResetPasswordSubmit = async (e) => {
 };
 
 export const handleLinkGoogleAccount = async () => {
+  await ensureSupabaseClient();
   if (!supabaseClient) {
     showToast(t('auth_err_supabase', 'Lỗi kết nối máy chủ.'));
     return;
@@ -2199,6 +1571,7 @@ export const handleChangePasswordSubmit = async (e) => {
   }
 
   try {
+    await ensureSupabaseClient();
     if (!supabaseClient) {
       throw new Error(t('auth_err_supabase', 'Lỗi kết nối máy chủ.'));
     }
@@ -2261,7 +1634,8 @@ export const handleChangePasswordSubmit = async (e) => {
   }
 };
 
-export const setupRealtimeSync = () => {
+export const setupRealtimeSync = async () => {
+  await ensureSupabaseClient();
   if (!supabaseClient) return;
   try {
     supabaseClient
@@ -2271,10 +1645,14 @@ export const setupRealtimeSync = () => {
         { event: '*', schema: 'public', table: 'user_salary_data' },
         (payload) => {
           if (state.currentUser && payload.new && payload.new.user_id === state.currentUser.id) {
-            if (!hasPendingSync() && hasValidShifts(payload.new.weeks)) {
+            if (!hasPendingSync() && Array.isArray(payload.new.weeks) && payload.new.weeks.length > 0) {
+              const cloudTs = payload.new.updated_at ? new Date(payload.new.updated_at).getTime() : 0;
+              const localTs = Number(localStorage.getItem(`${getWeeksStorageKey()}_ts`) || 0);
+              if (cloudTs && localTs && cloudTs < localTs) return;
               state.weeks = payload.new.weeks;
               if (payload.new.settings) state.settings = { ...state.settings, ...payload.new.settings };
               localStorage.setItem(getWeeksStorageKey(), JSON.stringify(state.weeks));
+              if (cloudTs) localStorage.setItem(`${getWeeksStorageKey()}_ts`, String(cloudTs));
               localStorage.setItem(getSettingsStorageKey(), JSON.stringify(state.settings));
               normalizeWorkplacesAndRates();
               if (state.weeks.length > 0) {
@@ -2332,13 +1710,16 @@ export const setupAutoSync = () => {
           .eq('user_id', state.currentUser.id)
           .maybeSingle();
 
-        if (!error && data && hasValidShifts(data.weeks)) {
+        if (!error && data && Array.isArray(data.weeks) && data.weeks.length > 0) {
+          const cloudTs = data.updated_at ? new Date(data.updated_at).getTime() : 0;
+          const localTs = Number(localStorage.getItem(`${getWeeksStorageKey()}_ts`) || 0);
           const localWeeksStr = localStorage.getItem(getWeeksStorageKey());
           const remoteWeeksStr = JSON.stringify(data.weeks);
-          if (localWeeksStr !== remoteWeeksStr) {
+          if (localWeeksStr !== remoteWeeksStr && (!cloudTs || !localTs || cloudTs >= localTs)) {
             state.weeks = data.weeks;
             if (data.settings) state.settings = { ...state.settings, ...data.settings };
             localStorage.setItem(getWeeksStorageKey(), remoteWeeksStr);
+            if (cloudTs) localStorage.setItem(`${getWeeksStorageKey()}_ts`, String(cloudTs));
             if (data.settings) localStorage.setItem(getSettingsStorageKey(), JSON.stringify(state.settings));
             normalizeWorkplacesAndRates();
             if (state.weeks.length > 0) {
@@ -2357,7 +1738,24 @@ export const setupAutoSync = () => {
     }
   };
 
-  document.addEventListener('visibilitychange', syncOnFocus);
+  const flushOnHide = () => {
+    if (cloudSyncTimer) {
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = null;
+    }
+    if (hasPendingSync() && navigator.onLine && state.currentUser) {
+      syncPendingToCloud(false);
+    }
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      flushOnHide();
+    } else {
+      syncOnFocus();
+    }
+  });
+  window.addEventListener('pagehide', flushOnHide);
   window.addEventListener('focus', syncOnFocus);
 
   if (window.matchMedia) {

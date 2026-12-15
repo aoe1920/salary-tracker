@@ -1,8 +1,8 @@
-import { state, getCurrentWeek } from '../state.js';
-import { slugify, getShiftRate, getShiftEarnings, calculateWeekTotalSalary, getWeekDateRangeDisplay, getShiftDateFull } from '../calculator.js';
+import { state, getCurrentWeek, selectLatestWeek, normalizeWorkplacesAndRates } from '../state.js';
+import { slugify, getShiftRate, getShiftEarnings, calculateWeekTotalSalary, getWeekDateRangeDisplay, getShiftDateFull, ensureWeekStartDate, syncShiftsTypeConsistency } from '../calculator.js';
 import { t, getLocalizedWeekName, getLocalizedDayName, getLocalizedShiftType } from '../i18n.js';
 import { showToast } from './toast.js';
-import { showAlertDialog } from './dialog.js';
+import { showAlertDialog, showConfirmDialog } from './dialog.js';
 import { saveWeeks, saveSettings } from '../services/supabase.js';
 import { closeModal } from './modals.js';
 
@@ -13,6 +13,12 @@ export const setExportAppRenderer = (fn) => {
 const triggerAppRender = () => {
   if (typeof appRenderer === 'function') appRenderer();
 };
+
+const sanitizeCsvCell = (raw) => {
+  const str = String(raw ?? '').replace(/"/g, '""');
+  return /^[=+\-@]/.test(str.trimStart()) ? `'${str}` : str;
+};
+
 export const exportCurrentWeekCSV = () => {
   const week = getCurrentWeek();
   if (!week) return;
@@ -28,12 +34,12 @@ export const exportCurrentWeekCSV = () => {
     const ot = Number(s.otRate) || 1.0;
     const allowance = Number(s.allowance) || 0;
     const deduction = Number(s.deduction) || 0;
-    csvContent += `"${getLocalizedDayName(s.day)}","${getLocalizedShiftType(s.type)}","${(s.workplace || '').replace(/"/g, '""')}",${rate},"${s.start}","${s.end}",${s.breakMinutes || 0},${s.hours},${ot},${allowance},${deduction},${Math.round(salary)},"${(s.note || '').replace(/"/g, '""')}"\r\n`;
+    csvContent += `"${sanitizeCsvCell(getLocalizedDayName(s.day))}","${sanitizeCsvCell(getLocalizedShiftType(s.type))}","${sanitizeCsvCell(s.workplace || '')}",${rate},"${sanitizeCsvCell(s.start)}","${sanitizeCsvCell(s.end)}",${s.breakMinutes || 0},${s.hours},${ot},${allowance},${deduction},${Math.round(salary)},"${sanitizeCsvCell(s.note || '')}"\r\n`;
   });
 
   const totalHours = week.shifts.reduce((acc, s) => acc + Number(s.hours || 0), 0);
   const totalSalary = calculateWeekTotalSalary(week);
-  csvContent += `\r\n"${t('csv_grand_total', 'TỔNG CỘNG')}",,,,"",,,,,${totalHours.toFixed(2)},,,${Math.round(totalSalary)},""\r\n`;
+  csvContent += `\r\n"${t('csv_grand_total', 'TỔNG CỘNG')}",,,,,,,${totalHours.toFixed(2)},,,,${Math.round(totalSalary)},""\r\n`;
 
   const now = new Date();
   const y = now.getFullYear();
@@ -68,11 +74,11 @@ export const exportAllWeeksCSV = () => {
       const shiftFullDate = getShiftDateFull(w, s.day);
       grandTotalHours += Number(s.hours || 0);
       grandTotalSalary += salary;
-      csvContent += `"${getLocalizedWeekName(w.name)}","${weekRange}",${rate},"${shiftFullDate}","${getLocalizedDayName(s.day)}","${getLocalizedShiftType(s.type)}","${(s.workplace || '').replace(/"/g, '""')}","${s.start}","${s.end}",${s.breakMinutes || 0},${s.hours},${ot},${allowance},${deduction},${Math.round(salary)},"${(s.note || '').replace(/"/g, '""')}"\r\n`;
+      csvContent += `"${sanitizeCsvCell(getLocalizedWeekName(w.name))}","${sanitizeCsvCell(weekRange)}",${rate},"${sanitizeCsvCell(shiftFullDate)}","${sanitizeCsvCell(getLocalizedDayName(s.day))}","${sanitizeCsvCell(getLocalizedShiftType(s.type))}","${sanitizeCsvCell(s.workplace || '')}","${sanitizeCsvCell(s.start)}","${sanitizeCsvCell(s.end)}",${s.breakMinutes || 0},${s.hours},${ot},${allowance},${deduction},${Math.round(salary)},"${sanitizeCsvCell(s.note || '')}"\r\n`;
     });
   });
 
-  csvContent += `\r\n"${t('csv_grand_total', 'TỔNG CỘNG')}",,,,,,,,,,,${grandTotalHours.toFixed(2)},,,${Math.round(grandTotalSalary)},""\r\n`;
+  csvContent += `\r\n"${t('csv_grand_total', 'TỔNG CỘNG')}",,,,,,,,,,${grandTotalHours.toFixed(2)},,,,${Math.round(grandTotalSalary)},""\r\n`;
 
   const now = new Date();
   const y = now.getFullYear();
@@ -105,17 +111,36 @@ export const backupJSON = () => {
 };
 
 export const restoreJSON = (e) => {
-  const file = e.target.files[0];
+  const inputEl = e.target;
+  const file = inputEl.files && inputEl.files[0];
   if (!file) return;
 
   const reader = new FileReader();
   reader.onload = async (event) => {
+    inputEl.value = '';
     try {
       const parsed = JSON.parse(event.target.result);
-      if (parsed.weeks && Array.isArray(parsed.weeks)) {
+      if (parsed && Array.isArray(parsed.weeks) && parsed.weeks.length > 0) {
+        const hasExistingShifts = Array.isArray(state.weeks) && state.weeks.some(w => Array.isArray(w.shifts) && w.shifts.length > 0);
+        if (hasExistingShifts) {
+          const confirmed = await showConfirmDialog({
+            title: t('btn_import_json', 'Nhập file JSON'),
+            message: 'Ghi đè dữ liệu hiện tại bằng bản sao lưu này?',
+            details: `${parsed.weeks.length} tuần trong file sao lưu`,
+            confirmText: 'Khôi phục',
+            isWarning: true,
+            iconType: 'warning'
+          });
+          if (!confirmed) return;
+        }
         state.weeks = parsed.weeks;
-        if (parsed.settings) state.settings = parsed.settings;
-        state.currentWeekId = state.weeks[state.weeks.length - 1].id;
+        if (parsed.settings && typeof parsed.settings === 'object') {
+          state.settings = { ...state.settings, ...parsed.settings };
+        }
+        normalizeWorkplacesAndRates();
+        state.weeks.forEach((w, idx) => ensureWeekStartDate(w, idx));
+        syncShiftsTypeConsistency(state.weeks);
+        selectLatestWeek();
         saveWeeks();
         saveSettings();
         closeModal('allWeeksModal');

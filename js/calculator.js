@@ -3,9 +3,14 @@ import { t, formatShiftType } from './i18n.js';
 
 export { formatShiftType };
 
+const VI_NUMBER_FMT = new Intl.NumberFormat('vi-VN');
+
+export const fmtNumber = (num) => {
+  return VI_NUMBER_FMT.format(Math.round(num || 0));
+};
+
 export const fmtCurrency = (num) => {
-  const val = Math.round(num || 0);
-  return new Intl.NumberFormat('vi-VN').format(val) + ' đ';
+  return fmtNumber(num) + ' đ';
 };
 
 export const fmtHours = (hours) => {
@@ -103,13 +108,12 @@ export const parseSmartTime = (raw) => {
     }
     if (str.length === 3) {
       const h1 = parseInt(str.slice(0, 1), 10);
-      let m1 = parseInt(str.slice(1), 10);
-      if (m1 > 59) m1 = 59;
-      if (h1 >= 0 && h1 <= 24) {
+      const m1 = parseInt(str.slice(1), 10);
+      if (h1 >= 0 && h1 <= 24 && m1 <= 59) {
         if (h1 === 24) return '24:00';
         return String(h1).padStart(2, '0') + ':' + String(m1).padStart(2, '0');
       }
-      let h2 = parseInt(str.slice(0, 2), 10);
+      const h2 = parseInt(str.slice(0, 2), 10);
       let m2 = parseInt(str.slice(2), 10) * 10;
       if (m2 > 59) m2 = 59;
       if (h2 > 24) return '24:00';
@@ -117,7 +121,7 @@ export const parseSmartTime = (raw) => {
         if (h2 === 24) return '24:00';
         return String(h2).padStart(2, '0') + ':' + String(m2).padStart(2, '0');
       }
-      return null;
+      return String(h1).padStart(2, '0') + ':59';
     }
     if (str.length === 4) {
       let h = parseInt(str.slice(0, 2), 10);

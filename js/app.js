@@ -1,5 +1,5 @@
 import { state, getCurrentWeek, getLatestWeek, selectLatestWeek, hasWorkplaces, getDefaultWorkplace, getWorkplaceColor, normalizeWorkplacesAndRates } from './state.js';
-import { fmtCurrency, fmtHours, getShiftRate, getShiftEarnings, calculateWeekTotalSalary, hoursToColonFormat, hoursToHourMinutes, getVietnameseDayOfWeek, getMondayDate, getShiftDateObj, getShiftDateShort, getShiftDateFull, getWeekDateRangeDisplay, ensureWeekStartDate, getDayClass, formatShiftType, detectShiftType, parseSmartTime, parseSmartDate, escapeHtml, calculateSmartShiftDefaults, sortShiftsChronologically } from './calculator.js';
+import { fmtNumber, fmtCurrency, fmtHours, getShiftRate, getShiftEarnings, calculateWeekTotalSalary, hoursToColonFormat, hoursToHourMinutes, getVietnameseDayOfWeek, getMondayDate, getShiftDateObj, getShiftDateShort, getShiftDateFull, getWeekDateRangeDisplay, ensureWeekStartDate, getDayClass, formatShiftType, detectShiftType, parseSmartTime, parseSmartDate, escapeHtml, calculateSmartShiftDefaults, sortShiftsChronologically } from './calculator.js';
 import { t, getLocalizedWeekName, getLocalizedShiftType, getLocalizedDayName } from './i18n.js';
 import { applyTheme, toggleTheme } from './theme.js';
 import { supabaseClient, loadState, saveWeeks, syncWithSupabase, saveSettings, initAuth, restoreCachedUserSync, restoreCachedStateSync, updateHeaderAuthUI, updateSyncStatusUI, syncPendingToCloud, handleLoginSubmit, handleRegisterSubmit, handleLogout, handleDeleteAccount, handleGoogleSignIn, handleForgotPasswordSubmit, handleResetPasswordSubmit, handleLinkGoogleAccount, handleChangePasswordSubmit, setupRealtimeSync, setupAutoSync, setSupabaseAppRenderer } from './services/supabase.js';
@@ -10,7 +10,7 @@ import { drawDashboardWeekChart, setAllWeeksModalOpener, renderAnalyticsDashboar
 import { renderSlipCanvas, openShareSlipModal, downloadSlipImage, copySlipImageToClipboard } from './ui/canvas-slip.js';
 import { exportCurrentWeekCSV, exportAllWeeksCSV, backupJSON, restoreJSON, setExportAppRenderer } from './ui/export.js';
 import { showConfirmDialog, showAlertDialog, initDialogHandlers } from './ui/dialog.js';
-import { closeModal, openLegalModal, openAddShiftModal, openEditShiftModal, updateModalComputedPreview, saveShiftFromModal, deleteShift, undoLastDeleteShift, createNewWeek, openEditWeekModal, saveWeekMeta, deleteCurrentWeek, undoLastDeleteWeek, navigateWeek, renderMonthlyReport, switchSummaryTab, openAllWeeksModal, openAuthModal, switchAuthTab, clearAuthErrors, openUserProfileModal, collapsePasswordSection, collapseAvatarPicker, setupPasswordToggles, setModalAppRenderer, openResetPasswordModal, initSlimeSegmentedBars, syncSlimeGlider, parseWpRate, formatWpRateDisplay, syncShiftRateInput, bindNumericFormatInput } from './ui/modals.js';
+import { closeModal, openLegalModal, openAddShiftModal, openEditShiftModal, updateModalComputedPreview, saveShiftFromModal, deleteShift, undoLastDeleteShift, createNewWeek, openEditWeekModal, saveWeekMeta, deleteCurrentWeek, undoLastDeleteWeek, navigateWeek, renderMonthlyReport, switchSummaryTab, openAllWeeksModal, openAuthModal, switchAuthTab, clearAuthErrors, openUserProfileModal, collapsePasswordSection, collapseAvatarPicker, setupPasswordToggles, setModalAppRenderer, openResetPasswordModal, initSlimeSegmentedBars, syncSlimeGlider, parseWpRate, formatWpRateDisplay, syncShiftRateInput, bindNumericFormatInput, setShiftExtrasExpanded } from './ui/modals.js';
 
 const updateWheelIndicator = () => {};
 
@@ -221,11 +221,67 @@ const onWheelTrackScroll = () => {
   }, 140);
 };
 
+let lastRenderedWeekIdsSig = '';
+let lastSelectedWeekId = '';
+
+const bindWeekPillsDelegation = (container) => {
+  if (!container || container._weekDelegationBound) return;
+  container._weekDelegationBound = true;
+  container.addEventListener('click', (e) => {
+    const item = e.target.closest('.week-wheel-item');
+    if (!item || !container.contains(item)) return;
+    e.preventDefault();
+    if (wheelHasDragged) return;
+    const weekId = item.getAttribute('data-week-id');
+    if (!weekId) return;
+    if (state.currentWeekId !== weekId) {
+      triggerHaptic('light');
+      state.currentWeekId = weekId;
+      lastSelectedWeekId = weekId;
+      localStorage.setItem('salary_tracker_current_week', weekId);
+      container.querySelectorAll('.week-wheel-item').forEach(it => {
+        it.classList.toggle('active', it.getAttribute('data-week-id') === weekId);
+      });
+      renderWeekDetails();
+      renderShiftsList();
+    }
+    scrollWheelToActive('smooth');
+    updateWeekNavButtons();
+  });
+};
+
 const renderWeekPills = () => {
   clearTimeout(wheelScrollEndTimer);
   const container = document.getElementById('weekPillsList');
   if (!container) return;
-  container.innerHTML = '';
+  bindWeekPillsDelegation(container);
+
+  const nextSig = state.weeks.map(w => w.id).join('|');
+  const existingItems = container.querySelectorAll('.week-wheel-item');
+  if (nextSig && nextSig === lastRenderedWeekIdsSig && existingItems.length === state.weeks.length) {
+    state.weeks.forEach((week, idx) => {
+      const item = existingItems[idx];
+      item.classList.toggle('active', week.id === state.currentWeekId);
+      const nameEl = item.querySelector('.wheel-item-name');
+      const subEl = item.querySelector('.wheel-item-sub');
+      const nextName = getLocalizedWeekName(week.name);
+      const nextSub = fmtCurrency(calculateWeekTotalSalary(week));
+      if (nameEl && nameEl.textContent !== nextName) nameEl.textContent = nextName;
+      if (subEl && subEl.textContent !== nextSub) subEl.textContent = nextSub;
+    });
+    if (lastSelectedWeekId !== state.currentWeekId) {
+      lastSelectedWeekId = state.currentWeekId;
+      requestAnimationFrame(() => {
+        scrollWheelToActive('auto');
+      });
+    }
+    updateWeekNavButtons();
+    return;
+  }
+
+  lastRenderedWeekIdsSig = nextSig;
+  lastSelectedWeekId = state.currentWeekId;
+  const frag = document.createDocumentFragment();
 
   state.weeks.forEach(week => {
     const item = document.createElement('div');
@@ -233,31 +289,20 @@ const renderWeekPills = () => {
     item.setAttribute('data-week-id', week.id);
 
     const totalWage = calculateWeekTotalSalary(week);
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'wheel-item-name';
+    nameSpan.textContent = getLocalizedWeekName(week.name);
 
-    item.innerHTML = `
-      <span class="wheel-item-name">${getLocalizedWeekName(week.name)}</span>
-      <span class="wheel-item-sub font-mono">${fmtCurrency(totalWage)}</span>
-    `;
+    const subSpan = document.createElement('span');
+    subSpan.className = 'wheel-item-sub font-mono';
+    subSpan.textContent = fmtCurrency(totalWage);
 
-    item.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (wheelHasDragged) return;
-      if (state.currentWeekId !== week.id) {
-        triggerHaptic('light');
-        state.currentWeekId = week.id;
-        localStorage.setItem('salary_tracker_current_week', week.id);
-        container.querySelectorAll('.week-wheel-item').forEach(it => {
-          it.classList.toggle('active', it.getAttribute('data-week-id') === week.id);
-        });
-        renderWeekDetails();
-        renderShiftsList();
-      }
-      scrollWheelToActive('smooth');
-      updateWeekNavButtons();
-    });
-
-    container.appendChild(item);
+    item.appendChild(nameSpan);
+    item.appendChild(subSpan);
+    frag.appendChild(item);
   });
+
+  container.replaceChildren(frag);
 
   requestAnimationFrame(() => {
     scrollWheelToActive('auto');
@@ -352,7 +397,7 @@ const renderWeekDetails = () => {
   }
 
   const rateBadge = document.getElementById('currentWeekRateBadge');
-  if (rateBadge) rateBadge.textContent = `${new Intl.NumberFormat('vi-VN').format(getShiftRate())} đ/h`;
+  if (rateBadge) rateBadge.textContent = `${fmtNumber(getShiftRate())} đ/h`;
 
   const totalHours = week.shifts.reduce((acc, s) => acc + Number(s.hours || 0), 0);
   const totalSalary = calculateWeekTotalSalary(week);
@@ -386,12 +431,44 @@ const renderWeekDetails = () => {
   drawDashboardWeekChart(week);
 };
 
+const bindShiftsListDelegation = (listContainer) => {
+  if (!listContainer || listContainer._shiftsDelegationBound) return;
+  listContainer._shiftsDelegationBound = true;
+  listContainer.addEventListener('click', async (e) => {
+    const editBtn = e.target.closest('[data-edit-shift]');
+    if (editBtn && listContainer.contains(editBtn)) {
+      const shiftId = editBtn.getAttribute('data-edit-shift');
+      const week = getCurrentWeek();
+      const targetShift = week?.shifts?.find(s => String(s.id) === String(shiftId));
+      if (targetShift) openEditShiftModal(targetShift);
+      return;
+    }
+    const delBtn = e.target.closest('[data-delete-shift]');
+    if (delBtn && listContainer.contains(delBtn)) {
+      const shiftId = delBtn.getAttribute('data-delete-shift');
+      const week = getCurrentWeek();
+      const targetShift = week?.shifts?.find(s => String(s.id) === String(shiftId));
+      if (!targetShift) return;
+      const confirmed = await showConfirmDialog({
+        title: t('btn_delete_shift', 'Xóa ca làm'),
+        message: t('confirm_delete_shift', 'Xóa ca làm việc này khỏi lịch tuần?'),
+        details: `${getLocalizedDayName(targetShift.day)} • ${getLocalizedShiftType(targetShift.type)} • ${targetShift.start} – ${targetShift.end}`,
+        confirmText: t('btn_delete', 'Xóa'),
+        isDanger: true,
+        iconType: 'delete'
+      });
+      if (confirmed) {
+        deleteShift(targetShift.id);
+      }
+    }
+  });
+};
+
 const renderShiftsList = () => {
   const listContainer = document.getElementById('shiftsList');
-  if (listContainer) {
-    listContainer.className = 'shifts-stack';
-    listContainer.innerHTML = '';
-  }
+  if (!listContainer) return;
+  listContainer.className = 'shifts-stack';
+  bindShiftsListDelegation(listContainer);
 
   const week = getCurrentWeek();
 
@@ -456,6 +533,7 @@ const renderShiftsList = () => {
     return;
   }
 
+  const frag = document.createDocumentFragment();
   if (!hasWorkplaces()) {
     const banner = document.createElement('div');
     banner.className = 'no-workplaces-banner font-mono';
@@ -477,7 +555,7 @@ const renderShiftsList = () => {
     `;
     const btnBannerWp = banner.querySelector('#btnBannerAddWp');
     if (btnBannerWp) btnBannerWp.addEventListener('click', () => openUserProfileModal());
-    listContainer.appendChild(banner);
+    frag.appendChild(banner);
   }
 
   week.shifts = sortShiftsChronologically(week.shifts);
@@ -488,7 +566,7 @@ const renderShiftsList = () => {
   allShifts.forEach((shift) => {
     const card = document.createElement('div');
     card.className = 'shift-ledger-row';
-    
+
     const shiftEarnings = getShiftEarnings(shift, week);
     const displayType = getLocalizedShiftType(shift.type);
     const normType = formatShiftType(shift.type).toLowerCase();
@@ -501,9 +579,12 @@ const renderShiftsList = () => {
     const otDisplay = otRateVal % 1 === 0 ? otRateVal.toFixed(0) : otRateVal;
     const otBadge = otRateVal > 1.0 ? `<span class="shift-ot-badge font-mono">OT x${otDisplay}</span>` : '';
     const allowanceVal = Number(shift.allowance) || 0;
-    const allowanceBadge = allowanceVal > 0 ? `<span class="shift-allowance-badge font-mono">${fmtCurrency(allowanceVal)}</span>` : '';
+    const allowanceBadge = allowanceVal > 0 ? `<span class="shift-allowance-badge font-mono">+${fmtCurrency(allowanceVal)}</span>` : '';
+    const deductionVal = Number(shift.deduction) || 0;
+    const deductionBadge = deductionVal > 0 ? `<span class="shift-deduction-badge font-mono">-${fmtCurrency(deductionVal)}</span>` : '';
     const wpCol = getWorkplaceColor(shift.workplace);
     const shiftRate = getShiftRate(shift);
+    const safeId = escapeHtml(shift.id);
 
     card.innerHTML = `
       <div class="sl-date-capsule ${getDayClass(shift.day)} font-mono">
@@ -520,6 +601,7 @@ const renderShiftsList = () => {
           <span class="sl-type-pill ${typeClass}">${escapeHtml(displayType)}</span>
           ${otBadge}
           ${allowanceBadge}
+          ${deductionBadge}
         </div>
 
         <div class="sl-meta-line font-mono">
@@ -528,7 +610,7 @@ const renderShiftsList = () => {
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
-            <span>${shift.start} → ${shift.end}</span>
+            <span>${escapeHtml(shift.start)} → ${escapeHtml(shift.end)}</span>
           </div>
           <span class="sl-bullet">•</span>
           <span class="sl-meta-item sl-hours-item">${shift.hours}h${breakTag}</span>
@@ -555,13 +637,13 @@ const renderShiftsList = () => {
         </div>
 
         <div class="sl-actions-wrap">
-          <button type="button" class="btn-morphic btn-edit-shift" title="${t('btn_edit_shift', 'Sửa ca')}" data-edit-shift="${shift.id}" aria-label="${t('btn_edit_shift', 'Sửa')}">
+          <button type="button" class="btn-morphic btn-edit-shift" title="${t('btn_edit_shift', 'Sửa ca')}" data-edit-shift="${safeId}" aria-label="${t('btn_edit_shift', 'Sửa')}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
               <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path>
               <path d="m15 5 4 4"></path>
             </svg>
           </button>
-          <button type="button" class="btn-morphic btn-delete-shift" title="${t('btn_delete_shift', 'Xóa ca')}" data-delete-shift="${shift.id}" aria-label="${t('btn_delete_shift', 'Xóa')}">
+          <button type="button" class="btn-morphic btn-delete-shift" title="${t('btn_delete_shift', 'Xóa ca')}" data-delete-shift="${safeId}" aria-label="${t('btn_delete_shift', 'Xóa')}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
               <path d="M3 6h18"></path>
               <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
@@ -574,26 +656,10 @@ const renderShiftsList = () => {
       </div>
     `;
 
-    card.querySelector(`[data-edit-shift="${shift.id}"]`).addEventListener('click', () => {
-      openEditShiftModal(shift);
-    });
-
-    card.querySelector(`[data-delete-shift="${shift.id}"]`).addEventListener('click', async () => {
-      const confirmed = await showConfirmDialog({
-        title: t('btn_delete_shift', 'Xóa ca làm'),
-        message: t('confirm_delete_shift', 'Xóa ca làm việc này khỏi lịch tuần?'),
-        details: `${getLocalizedDayName(shift.day)} • ${getLocalizedShiftType(shift.type)} • ${shift.start} – ${shift.end}`,
-        confirmText: t('btn_delete', 'Xóa'),
-        isDanger: true,
-        iconType: 'delete'
-      });
-      if (confirmed) {
-        deleteShift(shift.id);
-      }
-    });
-
-    listContainer.appendChild(card);
+    frag.appendChild(card);
   });
+
+  listContainer.replaceChildren(frag);
 };
 
 const bindEvents = () => {
@@ -634,7 +700,72 @@ const bindEvents = () => {
   const btnEditWeekMeta = document.getElementById('btnEditWeekMeta');
   if (btnEditWeekMeta) btnEditWeekMeta.addEventListener('click', openEditWeekModal);
 
-  document.getElementById('shiftForm').addEventListener('submit', saveShiftFromModal);
+  const shiftFormEl = document.getElementById('shiftForm');
+  let allowShiftSubmit = false;
+  const submitShiftForm = () => {
+    allowShiftSubmit = true;
+    shiftFormEl.requestSubmit();
+    allowShiftSubmit = false;
+  };
+  shiftFormEl.addEventListener('submit', (e) => {
+    if (!allowShiftSubmit) {
+      e.preventDefault();
+      return;
+    }
+    saveShiftFromModal(e);
+  });
+  const btnSaveShiftEl = document.getElementById('btnSaveShift');
+  if (btnSaveShiftEl) {
+    btnSaveShiftEl.addEventListener('click', submitShiftForm);
+  }
+  const btnToggleShiftExtras = document.getElementById('btnToggleShiftExtras');
+  if (btnToggleShiftExtras) {
+    btnToggleShiftExtras.addEventListener('click', () => {
+      const expanded = btnToggleShiftExtras.getAttribute('aria-expanded') === 'true';
+      setShiftExtrasExpanded(!expanded);
+    });
+  }
+  const shiftEnterOrder = {
+    shiftRateInput: 'shiftStart',
+    shiftStart: 'shiftEnd',
+    shiftAllowance: 'shiftDeduction',
+    shiftDeduction: 'shiftOtRate',
+    shiftOtRate: 'shiftNote'
+  };
+  const handleShiftEnter = (e) => {
+    if (e.key !== 'Enter' && e.code !== 'Enter' && e.code !== 'NumpadEnter' && e.keyCode !== 13) return;
+    const target = e.target;
+    if (!target || target.tagName !== 'INPUT') return;
+    const nextId = shiftEnterOrder[target.id];
+    if (nextId) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (target.id === 'shiftStart') {
+        const formatted = parseSmartTime(target.value.trim());
+        if (formatted) target.value = formatted;
+        updateAutoShiftType();
+        updateModalComputedPreview();
+      }
+      const nextEl = document.getElementById(nextId);
+      if (nextEl) {
+        nextEl.focus();
+        nextEl.select();
+      }
+      return;
+    }
+    if (target.id === 'shiftEnd' || target.id === 'shiftNote') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (target.id === 'shiftEnd') {
+        const formatted = parseSmartTime(target.value.trim());
+        if (formatted) target.value = formatted;
+        updateAutoShiftType();
+        updateModalComputedPreview();
+      }
+      submitShiftForm();
+    }
+  };
+  shiftFormEl.addEventListener('keydown', handleShiftEnter, true);
   const updateAutoShiftType = () => {
     const rawStart = document.getElementById('shiftStart')?.value || '';
     const rawEnd = document.getElementById('shiftEnd')?.value || '';
@@ -650,39 +781,6 @@ const bindEvents = () => {
     }
   };
 
-  const scaleAndFormatTimeValue = (raw) => {
-    if (!raw) return '';
-    const digits = String(raw).replace(/\D/g, '').slice(0, 4);
-    if (!digits) return '';
-    const num = parseInt(digits, 10);
-    if (num > 2400) return '24:00';
-    if (num < 0) return '00:00';
-
-    if (digits.length === 1 || digits.length === 2) {
-      const h = Math.min(24, Math.max(0, parseInt(digits, 10)));
-      return String(h).padStart(2, '0') + ':00';
-    }
-
-    if (digits.length === 3) {
-      const h = Math.min(24, Math.max(0, parseInt(digits[0], 10)));
-      let m = parseInt(digits.slice(1), 10);
-      if (m > 59) m = 59;
-      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
-    }
-
-    if (digits.length === 4) {
-      let h = parseInt(digits.slice(0, 2), 10);
-      let m = parseInt(digits.slice(2, 4), 10);
-      if (h > 24 || (h === 24 && m > 0)) {
-        return '24:00';
-      }
-      if (m > 59) m = 59;
-      return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
-    }
-
-    return '00:00';
-  };
-
   const bindTimeInputField = (inputEl) => {
     if (!inputEl) return;
     inputEl.setAttribute('maxlength', '5');
@@ -695,9 +793,7 @@ const bindEvents = () => {
         val = digits.slice(0, 4);
       }
       const num = parseInt(digits, 10);
-      if (!isNaN(num) && num > 2400) {
-        val = '24:00';
-      } else if (!isNaN(num) && digits.length === 2 && num > 24) {
+      if (digits.length === 4 && !isNaN(num) && num > 2400) {
         val = '24:00';
       }
       if (val !== inputEl.value) {
@@ -708,8 +804,9 @@ const bindEvents = () => {
     });
 
     const handleFormat = () => {
-      if (inputEl.value.trim()) {
-        const formatted = scaleAndFormatTimeValue(inputEl.value);
+      const raw = inputEl.value.trim();
+      if (raw) {
+        const formatted = parseSmartTime(raw);
         if (formatted) inputEl.value = formatted;
       }
       updateAutoShiftType();

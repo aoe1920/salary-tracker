@@ -1,5 +1,5 @@
 import { state, getCurrentWeek, hasWorkplaces, getDefaultWorkplace, getWorkplaceColor, normalizeWorkplacesAndRates } from '../state.js';
-import { fmtCurrency, fmtHours, parseTimeToMinutes, parseSmartTime, parseSmartDate, calculateHoursDiff, getShiftRate, getShiftEarnings, calculateSmartShiftDefaults, detectShiftType, getVietnameseDayOfWeek, getMondayDate, getShiftDateObj, getShiftDateShort, getWeekDateRangeDisplay, ensureWeekStartDate, getDayClass, escapeHtml, calculateWeekTotalSalary, sortShiftsChronologically } from '../calculator.js';
+import { fmtNumber, fmtCurrency, fmtHours, parseTimeToMinutes, parseSmartTime, parseSmartDate, calculateHoursDiff, getShiftRate, getShiftEarnings, calculateSmartShiftDefaults, detectShiftType, getVietnameseDayOfWeek, getMondayDate, getShiftDateObj, getShiftDateShort, getWeekDateRangeDisplay, ensureWeekStartDate, getDayClass, escapeHtml, calculateWeekTotalSalary, sortShiftsChronologically } from '../calculator.js';
 import { t, getLocalizedWeekName, getLocalizedShiftType, getLocalizedDayName, formatShiftType } from '../i18n.js';
 import { saveWeeks, saveSettings, updateSyncStatusUI, updateHeaderAuthUI, supabaseClient, handleLinkGoogleAccount, setLocalEmailForUsername } from '../services/supabase.js';
 import { showToast, showToastWithAction } from './toast.js';
@@ -60,7 +60,7 @@ export const parseWpRate = (raw) => {
 export const formatWpRateDisplay = (num) => {
   const val = Number(num);
   if (!val || isNaN(val) || val <= 0) return '';
-  return new Intl.NumberFormat('vi-VN').format(val);
+  return fmtNumber(val);
 };
 
 export const bindNumericFormatInput = (elOrId, { emptyOnZeroBlur = false, maxDigits = 12, onValueChange = null, onBlurChange = null } = {}) => {
@@ -154,6 +154,45 @@ const updateWorkplaceInputOptions = (currentVal = '') => {
   syncCustomSelect('shiftWorkplace');
 };
 
+let shiftVvBound = false;
+
+const syncShiftModalViewport = () => {
+  const modal = document.getElementById('shiftModal');
+  if (!modal || modal.style.display === 'none' || !window.visualViewport) return;
+  const vv = window.visualViewport;
+  const keyboardOpen = window.innerHeight - vv.height > 80;
+  modal.style.setProperty('--shift-vv-height', `${Math.round(vv.height)}px`);
+  modal.style.setProperty('--shift-vv-top', `${Math.round(vv.offsetTop)}px`);
+  modal.classList.toggle('is-vv-active', keyboardOpen);
+};
+
+const bindShiftModalViewport = () => {
+  if (!window.visualViewport || shiftVvBound) return;
+  shiftVvBound = true;
+  window.visualViewport.addEventListener('resize', syncShiftModalViewport);
+  window.visualViewport.addEventListener('scroll', syncShiftModalViewport);
+};
+
+const unbindShiftModalViewport = () => {
+  const modal = document.getElementById('shiftModal');
+  if (modal) {
+    modal.classList.remove('is-vv-active');
+    modal.style.removeProperty('--shift-vv-height');
+    modal.style.removeProperty('--shift-vv-top');
+  }
+  if (!window.visualViewport || !shiftVvBound) return;
+  shiftVvBound = false;
+  window.visualViewport.removeEventListener('resize', syncShiftModalViewport);
+  window.visualViewport.removeEventListener('scroll', syncShiftModalViewport);
+};
+
+export const setShiftExtrasExpanded = (expanded) => {
+  const btn = document.getElementById('btnToggleShiftExtras');
+  const section = document.getElementById('shiftExtrasSection');
+  if (btn) btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  if (section) section.hidden = !expanded;
+};
+
 export const openAddShiftModal = (prefill = null) => {
   if (!hasWorkplaces()) {
     openUserProfileModal();
@@ -207,9 +246,12 @@ export const openAddShiftModal = (prefill = null) => {
   const deductionInput = document.getElementById('shiftDeduction');
   if (deductionInput) deductionInput.value = '0';
   document.getElementById('shiftNote').value = smartDefaults.note;
+  setShiftExtrasExpanded(false);
 
   updateModalComputedPreview();
   modal.style.display = 'flex';
+  bindShiftModalViewport();
+  syncShiftModalViewport();
 };
 
 export const openEditShiftModal = (shift) => {
@@ -269,9 +311,13 @@ export const openEditShiftModal = (shift) => {
     deductionInput.value = ded > 0 ? formatWpRateDisplay(ded) : '0';
   }
   document.getElementById('shiftNote').value = shift.note || '';
+  const hasExtras = Number(shift.allowance || 0) > 0 || Number(shift.deduction || 0) > 0 || (parseFloat(shift.otRate) || 1) > 1 || Boolean((shift.note || '').trim());
+  setShiftExtrasExpanded(hasExtras);
 
   updateModalComputedPreview();
   modal.style.display = 'flex';
+  bindShiftModalViewport();
+  syncShiftModalViewport();
 };
 
 export const updateModalComputedPreview = () => {
@@ -2211,6 +2257,9 @@ export const closeModal = (modalId) => {
     modal.style.display = 'none';
     modal.querySelector('.modal-surface')?.classList.remove('modal-liquid-stretch');
   }
+  if (modalId === 'shiftModal') {
+    unbindShiftModalViewport();
+  }
   if (modalId === 'userProfileModal') {
     collapseAvatarPicker();
     collapsePasswordSection();
@@ -2248,17 +2297,7 @@ export const openLegalModal = (targetTab = 'terms') => {
   }
 };
 
-export const triggerModalLiquidStretch = (modalOrSurface) => {
-  if (!modalOrSurface) return;
-  const surface = modalOrSurface.classList?.contains('modal-surface')
-    ? modalOrSurface
-    : modalOrSurface.querySelector?.('.modal-surface');
-  if (!surface) return;
-  surface.classList.remove('modal-liquid-stretch');
-  requestAnimationFrame(() => {
-    surface.classList.add('modal-liquid-stretch');
-  });
-};
+export const triggerModalLiquidStretch = () => {};
 
 export const syncSlimeGlider = (barEl, immediate = false) => {
   if (!barEl) return;
