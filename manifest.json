@@ -5,8 +5,8 @@
   "description": "Quản lý chấm công và tính lương linh hoạt, chính xác",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#f8fafc",
+  "background_color": "#fafafa",
+  "theme_color": "#fafafa",
   "orientation": "portrait",
   "icons": [
     {

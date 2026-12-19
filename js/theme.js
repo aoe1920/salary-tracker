@@ -28,7 +28,7 @@ export const applyTheme = (theme, save = true, clickEvent = null) => {
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#05070d' : '#8bb8f0');
+      metaTheme.setAttribute('content', isDark ? '#09090b' : '#fafafa');
     }
     const morphIcon = document.getElementById('themeMorphIcon');
     if (morphIcon) {
@@ -73,6 +73,7 @@ export const applyTheme = (theme, save = true, clickEvent = null) => {
       const thisVTId = ++currentVTId;
       document.documentElement.classList.add('theme-vt-active', isDark ? 'theme-vt-to-dark' : 'theme-vt-to-light');
 
+      persistThemeSettings();
       const transition = document.startViewTransition(() => {
         performThemeChange();
       });
@@ -80,7 +81,6 @@ export const applyTheme = (theme, save = true, clickEvent = null) => {
       const cleanupVT = () => {
         if (thisVTId !== currentVTId) return;
         document.documentElement.classList.remove('theme-vt-active', 'theme-vt-to-dark', 'theme-vt-to-light');
-        persistThemeSettings();
       };
 
       if (transition && typeof transition.finished?.then === 'function') {

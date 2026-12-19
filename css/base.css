@@ -1,34 +1,35 @@
 :root {
-  --bg-app: #8bb8f0;
-  --bg-card: rgba(255, 255, 255, 0.84);
-  --bg-card-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.68) 100%);
-  --bg-card-hover: rgba(255, 255, 255, 0.94);
-  --bg-card-active: rgba(255, 255, 255, 0.98);
+  --bg-app: #fafafa;
+  --bg-card: #ffffff;
+  --bg-card-gradient: #ffffff;
+  --bg-card-hover: #f4f4f5;
+  --bg-card-active: #f4f4f5;
   --bg-input: #ffffff;
-  --bg-subtle: rgba(241, 245, 249, 0.85);
+  --bg-subtle: #f4f4f5;
 
-  --border-subtle: rgba(15, 23, 42, 0.09);
-  --border-default: rgba(15, 23, 42, 0.16);
-  --border-focus: #2563eb;
+  --border-subtle: #e4e4e7;
+  --border-default: #d4d4d8;
+  --border-focus: #18181b;
 
-  --text-main: #0f172a;
-  --text-muted: #334155;
-  --text-dim: #475569;
+  --text-main: #09090b;
+  --text-muted: #52525b;
+  --text-dim: #71717a;
   --text-white: #ffffff;
 
-  --primary: #2563eb;
-  --primary-gradient: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-subtle: rgba(37, 99, 235, 0.08);
-  --primary-border: rgba(37, 99, 235, 0.25);
+  --primary: #18181b;
+  --primary-gradient: #18181b;
+  --primary-hover: #27272a;
+  --primary-foreground: #fafafa;
+  --primary-subtle: rgba(24, 24, 27, 0.06);
+  --primary-border: rgba(24, 24, 27, 0.16);
 
-  --danger: #ef4444;
-  --danger-gradient: #ef4444;
-  --danger-hover: #dc2626;
-  --danger-subtle: rgba(239, 68, 68, 0.08);
-  --danger-border: rgba(239, 68, 68, 0.25);
+  --danger: #dc2626;
+  --danger-gradient: #dc2626;
+  --danger-hover: #b91c1c;
+  --danger-subtle: rgba(220, 38, 38, 0.08);
+  --danger-border: rgba(220, 38, 38, 0.22);
 
-  --color-money: #047857;
+  --color-money: #15803d;
 
   --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
@@ -41,34 +42,35 @@
 
   --btn-size: 36px;
 
-  --shadow-sm: -2px 3px 8px -1px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-  --shadow-md: -5px 10px 22px -2px rgba(15, 23, 42, 0.12), inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
-  --shadow-lg: -8px 16px 32px -4px rgba(15, 23, 42, 0.16), inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+  --shadow-sm: 0 1px 2px 0 rgba(9, 9, 11, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(9, 9, 11, 0.06), 0 1px 3px 0 rgba(9, 9, 11, 0.04);
+  --shadow-lg: 0 12px 28px -6px rgba(9, 9, 11, 0.12), 0 4px 10px -2px rgba(9, 9, 11, 0.05);
 }
 
 html.dark-mode,
 body.dark-mode {
-  --bg-app: #05070d;
-  --bg-card: rgba(18, 20, 28, 0.82);
-  --bg-card-gradient: linear-gradient(135deg, rgba(22, 24, 34, 0.85) 0%, rgba(14, 16, 24, 0.78) 100%);
-  --bg-card-hover: rgba(24, 26, 38, 0.9);
-  --bg-card-active: rgba(30, 32, 46, 0.95);
-  --bg-input: rgba(10, 11, 16, 0.85);
-  --bg-subtle: rgba(22, 24, 34, 0.6);
+  --bg-app: #09090b;
+  --bg-card: #111113;
+  --bg-card-gradient: #111113;
+  --bg-card-hover: #18181b;
+  --bg-card-active: #27272a;
+  --bg-input: #09090b;
+  --bg-subtle: #18181b;
 
-  --border-subtle: rgba(255, 255, 255, 0.12);
-  --border-default: rgba(255, 255, 255, 0.18);
-  --border-focus: #3b82f6;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-default: rgba(255, 255, 255, 0.16);
+  --border-focus: #fafafa;
 
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-dim: #94a3b8;
+  --text-main: #fafafa;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
 
-  --primary: #3b82f6;
-  --primary-gradient: #3b82f6;
-  --primary-hover: #2563eb;
-  --primary-subtle: rgba(59, 130, 246, 0.12);
-  --primary-border: rgba(59, 130, 246, 0.3);
+  --primary: #fafafa;
+  --primary-gradient: #fafafa;
+  --primary-hover: #e4e4e7;
+  --primary-foreground: #09090b;
+  --primary-subtle: rgba(250, 250, 250, 0.08);
+  --primary-border: rgba(250, 250, 250, 0.2);
 
   --danger: #ef4444;
   --danger-gradient: #ef4444;
@@ -78,28 +80,9 @@ body.dark-mode {
 
   --color-money: #34d399;
 
-  --shadow-sm: -2px 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --shadow-md: -5px 10px 24px -2px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --shadow-lg: -10px 18px 36px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-
-@supports (color: oklch(0% 0 0)) {
-  :root {
-    --primary: oklch(0.546 0.245 262.881);
-    --primary-hover: oklch(0.488 0.243 264.376);
-    --danger: oklch(0.637 0.237 25.331);
-    --danger-hover: oklch(0.577 0.245 27.325);
-    --color-money: oklch(0.508 0.118 165.612);
-  }
-
-  html.dark-mode,
-  body.dark-mode {
-    --primary: oklch(0.623 0.214 259.815);
-    --primary-hover: oklch(0.546 0.245 262.881);
-    --danger: oklch(0.637 0.237 25.331);
-    --danger-hover: oklch(0.577 0.245 27.325);
-    --color-money: oklch(0.765 0.177 163.223);
-  }
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 16px 36px -6px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 *, *::before, *::after {
@@ -143,7 +126,7 @@ input[type="date"]::-webkit-date-and-time-value {
 
 html {
   font-size: 16px;
-  background-color: #8bb8f0;
+  background-color: var(--bg-app);
   color: var(--text-main);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -159,7 +142,7 @@ body {
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
   line-height: 1.5;
-  background-color: transparent;
+  background-color: var(--bg-app);
   color: var(--text-main);
   caret-color: var(--primary);
   overscroll-behavior-x: none;
@@ -170,36 +153,13 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-color: #8bb8f0;
-  background-image: url('../assets/backgrounds/bg-liquid-light.svg?v=20261111m');
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
-  contain: strict;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform: translateZ(0);
-}
-
 html.dark-mode {
-  background-color: #05070d;
+  background-color: var(--bg-app);
 }
 
 html.dark-mode body,
 body.dark-mode {
-  background-color: transparent;
-}
-
-html.dark-mode body::before,
-body.dark-mode::before {
-  background-color: #05070d;
-  background-image: url('../assets/backgrounds/bg-liquid-dark.svg?v=20261111m');
+  background-color: var(--bg-app);
 }
 
 ::view-transition-old(root),
@@ -272,13 +232,13 @@ body.theme-transitioning .toast-capsule {
 }
 
 ::selection {
-  background-color: rgba(37, 99, 235, 0.18);
+  background-color: rgba(24, 24, 27, 0.14);
   color: inherit;
 }
 
 body.dark-mode ::selection {
-  background-color: rgba(59, 130, 246, 0.28);
-  color: #ffffff;
+  background-color: rgba(250, 250, 250, 0.22);
+  color: #fafafa;
 }
 
 :focus-visible {
@@ -356,23 +316,19 @@ body::-webkit-scrollbar {
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--shadow-sm);
   margin-bottom: 0.75rem;
 }
 
 html.dark-mode .app-header,
 body.dark-mode .app-header {
-  background: rgba(18, 20, 29, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  color: #f8fafc;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-main);
 }
 
 .app-header .btn-morphic {
@@ -428,8 +384,8 @@ body.dark-mode .brand-badge {
 .brand-logo-img {
   width: 32px;
   height: 32px;
-  border-radius: 9px;
-  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.45), 0 2px 6px rgba(15, 23, 42, 0.2);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
   flex-shrink: 0;
   display: block;
   user-select: none;

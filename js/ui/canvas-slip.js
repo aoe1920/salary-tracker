@@ -97,8 +97,8 @@ export const renderSlipCanvas = () => {
   }
 
   const thGrad = ctx.createLinearGradient(padX, tableY, padX + contentWidth, tableY);
-  thGrad.addColorStop(0, '#2563eb');
-  thGrad.addColorStop(1, '#3b82f6');
+  thGrad.addColorStop(0, '#18181b');
+  thGrad.addColorStop(1, '#27272a');
   drawRoundedRect(ctx, padX, tableY, contentWidth, thHeight, { tl: 8, tr: 8, br: 0, bl: 0 });
   ctx.fillStyle = thGrad;
   ctx.fill();
@@ -151,7 +151,7 @@ export const renderSlipCanvas = () => {
     ctx.fillText(hoursToColonFormat(s.hours), colX[3] + colWidths[3] / 2, curY + 22);
 
     if (includeMoney) {
-      ctx.fillStyle = '#2563eb';
+      ctx.fillStyle = '#09090b';
       ctx.font = '600 12.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'right';
       ctx.fillText(fmtCurrency(shiftWage), colX[4] + colWidths[4] - 12, curY + 22);
@@ -161,36 +161,36 @@ export const renderSlipCanvas = () => {
   });
 
   drawRoundedRect(ctx, padX, curY, contentWidth, totalRowHeight, { tl: 0, tr: 0, br: 8, bl: 8 });
-  ctx.fillStyle = '#eff6ff';
+  ctx.fillStyle = '#f4f4f5';
   ctx.fill();
 
-  ctx.strokeStyle = '#bfdbfe';
+  ctx.strokeStyle = '#e4e4e7';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(padX, curY + 0.5);
   ctx.lineTo(padX + contentWidth, curY + 0.5);
   ctx.stroke();
 
-  ctx.fillStyle = '#1e40af';
+  ctx.fillStyle = '#09090b';
   ctx.font = '700 13px "Be Vietnam Pro", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText(t('slip_total', 'Tổng'), colX[0] + 12, curY + 25);
 
-  ctx.fillStyle = '#1e40af';
+  ctx.fillStyle = '#09090b';
   ctx.font = '700 13px "JetBrains Mono", monospace';
   ctx.textAlign = 'center';
   ctx.fillText(hoursToColonFormat(totalHours), colX[3] + colWidths[3] / 2, curY + 25);
 
   if (includeMoney) {
     const totalSalary = shifts.reduce((acc, s) => acc + getShiftEarnings(s, week), 0);
-    ctx.fillStyle = '#2563eb';
+    ctx.fillStyle = '#09090b';
     ctx.font = '700 13.5px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
     ctx.fillText(fmtCurrency(totalSalary), colX[4] + colWidths[4] - 12, curY + 25);
   }
 
   drawRoundedRect(ctx, padX, tableY, contentWidth, thHeight + (shifts.length * rowHeight) + totalRowHeight, 8);
-  ctx.strokeStyle = '#bfdbfe';
+  ctx.strokeStyle = '#e4e4e7';
   ctx.lineWidth = 1;
   ctx.stroke();
 

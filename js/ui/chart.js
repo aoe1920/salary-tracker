@@ -450,8 +450,8 @@ const drawTimelineChart = (data) => {
         grad.addColorStop(0, wpCol.fill);
         grad.addColorStop(1, wpCol.fill + '88');
       } else {
-        grad.addColorStop(0, '#2563eb');
-        grad.addColorStop(1, '#3b82f6');
+        grad.addColorStop(0, isDark ? '#fafafa' : '#18181b');
+        grad.addColorStop(1, isDark ? '#a1a1aa' : '#52525b');
       }
       ctx.fillStyle = grad;
       drawRoundedBar(ctx, barX, barY, barWidth, barHeight, 4);
