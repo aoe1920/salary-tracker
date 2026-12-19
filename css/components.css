@@ -172,7 +172,7 @@ body.dark-mode .btn-morphic.is-logged-in:not(#btnUserAuth) {
 }
 
 .btn-morphic-primary {
-  background: var(--primary) !important;
+  background: var(--primary-gradient) !important;
   border: 1px solid var(--primary) !important;
   color: var(--primary-foreground) !important;
   box-shadow: var(--shadow-sm) !important;
@@ -207,7 +207,7 @@ body.dark-mode .btn-morphic.is-logged-in:not(#btnUserAuth) {
 }
 
 body.dark-mode .btn-morphic-primary {
-  background: var(--primary) !important;
+  background: var(--primary-gradient) !important;
   border: 1px solid var(--primary) !important;
   color: var(--primary-foreground) !important;
   box-shadow: var(--shadow-sm) !important;
@@ -311,7 +311,7 @@ body.dark-mode .btn-morphic-danger:hover {
 }
 
 .btn-action-primary {
-  background: var(--primary);
+  background: var(--primary-gradient);
   color: var(--primary-foreground);
   border: 1px solid var(--primary);
   font-weight: 600;
@@ -1818,10 +1818,10 @@ body.dark-mode .no-workplaces-banner {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.35rem 0.5rem;
+  padding: 5px;
   background: var(--bg-card);
   border: 1px solid var(--border-default);
-  border-radius: 16px;
+  border-radius: 18px;
   box-shadow: var(--shadow-lg);
   contain: layout style;
   backface-visibility: hidden;
@@ -1833,7 +1833,7 @@ body.dark-mode .no-workplaces-banner {
 }
 
 .floating-dock .btn-morphic {
-  border-radius: 10px;
+  border-radius: 13px;
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);

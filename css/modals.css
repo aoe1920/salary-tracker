@@ -102,19 +102,22 @@
 }
 
 .modal-title {
-  font-size: 1.05rem !important;
-  font-weight: 700 !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  font-family: var(--font-sans) !important;
   color: var(--text-main) !important;
-  line-height: 1.25 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.015em !important;
   margin: 0 !important;
 }
 
 .modal-subtitle {
-  font-size: 0.775rem !important;
+  font-size: 0.8125rem !important;
+  font-family: var(--font-sans) !important;
   color: var(--text-muted) !important;
   font-weight: 400 !important;
-  line-height: 1.35 !important;
-  margin-top: 0.15rem !important;
+  line-height: 1.4 !important;
+  margin-top: 0.1rem !important;
 }
 
 .modal-body {
@@ -192,11 +195,10 @@
 
 .form-label {
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--text-muted);
   line-height: 1.35;
-  letter-spacing: 0.01em;
 }
 
 .form-input {
@@ -2202,30 +2204,12 @@ body.dark-mode #userProfileModal .modal-footer {
   justify-content: center;
 }
 
-.profile-avatar-wrap::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border-radius: calc(var(--radius-md) + 6px);
-  background:
-    radial-gradient(circle at 14% 18%, rgba(99, 102, 241, 0.5) 1.5px, transparent 2px),
-    radial-gradient(circle at 86% 14%, rgba(168, 85, 247, 0.5) 1.5px, transparent 2px),
-    radial-gradient(circle at 92% 70%, rgba(59, 130, 246, 0.5) 1.5px, transparent 2px),
-    radial-gradient(circle at 18% 80%, rgba(236, 72, 153, 0.4) 1.5px, transparent 2px),
-    radial-gradient(circle at 50% -6%, rgba(99, 102, 241, 0.4) 1.5px, transparent 2px),
-    radial-gradient(circle at 50% 106%, rgba(139, 92, 246, 0.4) 1.5px, transparent 2px),
-    radial-gradient(circle at -4% 50%, rgba(59, 130, 246, 0.4) 1.5px, transparent 2px);
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.8;
-}
-
 .profile-avatar {
   width: 54px;
   height: 54px;
-  border-radius: var(--radius-md);
+  border-radius: 10px;
   padding: 0;
-  border: 3px solid var(--primary);
+  border: 1.5px solid var(--primary);
   background: var(--primary);
   cursor: pointer;
   display: flex;
@@ -2234,27 +2218,29 @@ body.dark-mode #userProfileModal .modal-footer {
   overflow: hidden;
   position: relative;
   z-index: 1;
-  box-shadow: none;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease;
   touch-action: manipulation;
 }
 
 .profile-avatar:hover {
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+  border-color: var(--primary-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .profile-avatar:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 body.dark-mode .profile-avatar {
   background: var(--primary);
   border-color: var(--primary);
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
 }
 
 body.dark-mode .profile-avatar:hover {
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45);
+  border-color: var(--primary-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .profile-avatar svg {
@@ -2647,58 +2633,62 @@ body.dark-mode .btn-profile-wp-manage.is-active {
 }
 
 .profile-wp-add-box {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 122px 36px;
   align-items: center;
-  gap: 0.35rem;
-  padding: 4px 2px;
+  gap: 0.4rem;
+  padding: 2px 0;
 }
 
 .profile-wp-add-name {
-  flex: 1;
   min-width: 0;
-  height: 28px;
-  min-height: 28px;
-  padding: 0.2rem 0.55rem;
-  font-size: 0.8rem;
-  border-radius: var(--radius-xs);
+  height: 36px;
+  min-height: 36px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.875rem;
+  font-family: var(--font-sans);
+  border-radius: var(--radius-sm);
 }
 
 .profile-wp-add-rate-wrap {
   position: relative;
   display: flex;
   align-items: center;
-  width: 120px;
-  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
 }
 
 .profile-wp-add-rate {
   width: 100%;
-  height: 28px;
-  min-height: 28px;
-  padding: 0.2rem 2.85rem 0.2rem 0.55rem;
-  font-size: 0.8rem;
+  height: 36px;
+  min-height: 36px;
+  padding: 0.35rem 2.65rem 0.35rem 0.55rem;
+  font-size: 0.875rem;
   font-family: var(--font-mono);
-  border-radius: var(--radius-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  border-radius: var(--radius-sm);
 }
 
 .profile-wp-add-unit {
   position: absolute;
   right: 0.55rem;
-  font-size: 0.725rem;
-  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
   color: var(--text-muted);
   pointer-events: none;
 }
 
 .profile-wp-add-btn {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0;
-  font-size: 0.775rem;
-  font-weight: 500;
-  border-radius: var(--radius-xs);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -2706,28 +2696,29 @@ body.dark-mode .btn-profile-wp-manage.is-active {
   cursor: pointer;
   position: relative;
   box-sizing: border-box;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.95) 0%, rgba(37, 99, 235, 0.95) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: #ffffff;
-  box-shadow: 0 4px 12px -1px rgba(37, 99, 235, 0.42), inset 0 1px 1.5px rgba(255, 255, 255, 0.6), inset 0 -1px 2px rgba(0, 0, 0, 0.2);
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  background: var(--primary-gradient);
+  border: 1px solid var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .profile-wp-add-btn:hover {
-  box-shadow: 0 6px 16px -1px rgba(37, 99, 235, 0.55), inset 0 1px 1.5px rgba(255, 255, 255, 0.8);
-  background: linear-gradient(135deg, rgba(96, 165, 250, 0.98) 0%, rgba(37, 99, 235, 1) 100%);
-  border-color: rgba(255, 255, 255, 0.6);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 body.dark-mode .profile-wp-add-btn {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.8) 0%, rgba(37, 99, 235, 0.9) 100%);
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-  box-shadow: 0 6px 16px -2px rgba(37, 99, 235, 0.5), inset 0 1px 1.5px rgba(255, 255, 255, 0.4), inset 0 -1px 2px rgba(0, 0, 0, 0.3);
+  background: var(--primary-gradient);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: var(--shadow-sm);
 }
 
 body.dark-mode .profile-wp-add-btn:hover {
-  background: linear-gradient(135deg, rgba(96, 165, 250, 0.9) 0%, rgba(37, 99, 235, 1) 100%);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
   border-color: rgba(255, 255, 255, 0.4);
   box-shadow: 0 8px 20px -2px rgba(37, 99, 235, 0.65), inset 0 1px 1.5px rgba(255, 255, 255, 0.6);
 }
@@ -2768,13 +2759,13 @@ body.dark-mode .profile-wp-edit-item {
 }
 
 .profile-wp-edit-item.is-default-item {
-  border-color: rgba(37, 99, 235, 0.35);
-  background: linear-gradient(to right, rgba(37, 99, 235, 0.04), transparent);
+  border-color: var(--primary-border);
+  background: var(--primary-subtle);
 }
 
 body.dark-mode .profile-wp-edit-item.is-default-item {
-  border-color: rgba(96, 165, 250, 0.3);
-  background: linear-gradient(to right, rgba(37, 99, 235, 0.1), transparent);
+  border-color: var(--primary-border);
+  background: var(--primary-subtle);
 }
 
 .profile-wp-edit-left {
@@ -2811,7 +2802,6 @@ body.dark-mode .profile-wp-edit-item.is-default-item {
 
 .profile-wp-edit-name-inner {
   display: inline;
-  will-change: transform;
 }
 
 .profile-wp-edit-name.is-marquee-sliding .profile-wp-edit-name-inner {
@@ -2926,48 +2916,39 @@ body.dark-mode .profile-wp-icon-btn.is-danger:hover {
   position: relative;
   display: flex;
   align-items: center;
-  width: 95px;
+  width: 112px;
 }
 
 .profile-wp-rate-input {
   width: 100%;
-  height: 26px;
-  min-height: 26px;
-  padding: 0.15rem 1.95rem 0.15rem 0.4rem;
-  font-size: 13px;
-  font-weight: 700;
+  height: 32px;
+  min-height: 32px;
+  padding: 0.2rem 2.6rem 0.2rem 0.55rem;
+  font-size: 0.875rem;
+  font-weight: 600;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  border: 1px solid rgba(15, 23, 42, 0.18);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-xs);
-  background: #ffffff;
+  background: var(--bg-input);
   color: var(--text-main);
   text-align: right;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: none;
+  transition: border-color 0.15s ease;
 }
 
 body.dark-mode .profile-wp-rate-input {
-  background: #0d0e15;
-  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--bg-input);
+  border-color: var(--border-default);
 }
 
 .profile-wp-rate-tag {
   position: absolute;
-  right: 0.35rem;
-  font-size: 11px;
-  font-weight: 700;
-  font-family: var(--font-mono);
+  right: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-family: var(--font-sans);
   color: var(--text-muted);
-}
-
-.profile-wp-rate-tag {
-  position: absolute;
-  right: 0.55rem;
-  font-size: 14px;
-  font-weight: 700;
-  font-family: var(--font-mono);
-  color: var(--text-main);
   pointer-events: none;
 }
 
@@ -3624,16 +3605,17 @@ body.dark-mode .btn-logout-action {
   gap: 0.52rem !important;
 }
 
-#shiftModal.is-vv-active {
-  top: var(--shift-vv-top, 0px);
+.modal-backdrop.is-vv-active {
+  top: var(--vv-top, 0px);
   bottom: auto;
-  height: var(--shift-vv-height, 100dvh);
+  height: var(--vv-height, 100dvh);
   align-items: flex-end;
   padding-bottom: 0.5rem;
 }
 
+.modal-backdrop.is-vv-active .modal-surface,
 #shiftModal #shiftForm {
-  max-height: calc(var(--shift-vv-height, 100dvh) - 1rem);
+  max-height: calc(var(--vv-height, 100dvh) - 1rem);
   display: flex;
   flex-direction: column;
 }
@@ -3751,8 +3733,8 @@ body.dark-mode .shift-modal-body .input-with-tag input {
 .shift-modal-body .form-label {
   margin-bottom: 0.15rem;
   font-family: var(--font-sans) !important;
-  font-size: 0.8rem !important;
-  font-weight: 600 !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
   color: var(--text-muted);
 }
 
@@ -5528,16 +5510,43 @@ body.dark-mode .input-with-tag .tag {
     min-height: 34px !important;
   }
 
+  .profile-wp-add-box {
+    grid-template-columns: 1fr 36px;
+  }
+
+  .profile-wp-add-name {
+    grid-column: 1 / -1;
+    font-size: 16px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+
+  .profile-wp-add-rate {
+    font-size: 16px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0.35rem 2.75rem 0.35rem 0.65rem !important;
+    text-align: right !important;
+  }
+
+  .profile-wp-add-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+
   .profile-wp-rate-input-wrap {
     flex: 1;
     width: auto;
-    max-width: 155px;
+    max-width: 165px;
   }
 
   .profile-wp-rate-input {
-    height: 30px !important;
-    min-height: 30px !important;
-    padding: 0.15rem 2.35rem 0.15rem 0.55rem !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0.2rem 2.75rem 0.2rem 0.55rem !important;
+    text-align: right !important;
   }
 
   .profile-wp-edit-item {
@@ -5934,10 +5943,37 @@ body.dark-mode .app-dialog-detail-card {
 }
 
 .avatar-choice-btn.is-active {
-  border: 3px solid var(--primary);
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
   background: var(--primary);
-  box-shadow: none;
-  transform: scale(1.05);
+  box-shadow: var(--shadow-sm);
+  transform: scale(1.04);
+}
+
+.btn-avatar-random {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 28px;
+  padding: 0 0.6rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-default);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-avatar-random:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-focus);
+}
+
+.btn-avatar-random:active {
+  transform: scale(0.96);
 }
 
 .avatar-choice-btn svg {

@@ -8,7 +8,7 @@ import { triggerHaptic, triggerFieldError, clearFieldErrors } from './haptic.js'
 import { setupCustomSelect, syncCustomSelect } from './select.js';
 import { renderAnalyticsDashboard, resetTimelineScrollFilter } from './chart.js';
 import { EYE_OPEN_SVG, EYE_OFF_SVG, EYE_OPEN_PATH, EYE_OFF_PATH } from '../config.js';
-import { AVATARS, getAvatarSvg } from './avatars.js';
+import { AVATARS, getAvatarSvg, getRandomAvatar } from './avatars.js';
 
 let appRenderer = null;
 export const setModalAppRenderer = (fn) => {
@@ -154,36 +154,55 @@ const updateWorkplaceInputOptions = (currentVal = '') => {
   syncCustomSelect('shiftWorkplace');
 };
 
-let shiftVvBound = false;
+let modalVvBound = false;
 
-const syncShiftModalViewport = () => {
-  const modal = document.getElementById('shiftModal');
-  if (!modal || modal.style.display === 'none' || !window.visualViewport) return;
+const syncActiveModalViewport = () => {
+  if (!window.visualViewport) return;
   const vv = window.visualViewport;
   const keyboardOpen = window.innerHeight - vv.height > 80;
-  modal.style.setProperty('--shift-vv-height', `${Math.round(vv.height)}px`);
-  modal.style.setProperty('--shift-vv-top', `${Math.round(vv.offsetTop)}px`);
-  modal.classList.toggle('is-vv-active', keyboardOpen);
+  const openModals = document.querySelectorAll('.modal-backdrop');
+  openModals.forEach((modal) => {
+    const isVisible = modal.style.display === 'flex' || getComputedStyle(modal).display === 'flex';
+    if (!isVisible) {
+      modal.classList.remove('is-vv-active');
+      modal.style.removeProperty('--vv-height');
+      modal.style.removeProperty('--vv-top');
+      return;
+    }
+    modal.style.setProperty('--vv-height', `${Math.round(vv.height)}px`);
+    modal.style.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
+    modal.classList.toggle('is-vv-active', keyboardOpen);
+    if (keyboardOpen && document.activeElement && modal.contains(document.activeElement)) {
+      requestAnimationFrame(() => {
+        try {
+          document.activeElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } catch (_) {}
+      });
+    }
+  });
 };
+
+const bindModalViewport = () => {
+  if (!window.visualViewport || modalVvBound) return;
+  modalVvBound = true;
+  window.visualViewport.addEventListener('resize', syncActiveModalViewport);
+  window.visualViewport.addEventListener('scroll', syncActiveModalViewport);
+};
+
+bindModalViewport();
 
 const bindShiftModalViewport = () => {
-  if (!window.visualViewport || shiftVvBound) return;
-  shiftVvBound = true;
-  window.visualViewport.addEventListener('resize', syncShiftModalViewport);
-  window.visualViewport.addEventListener('scroll', syncShiftModalViewport);
+  bindModalViewport();
+  syncActiveModalViewport();
 };
 
-const unbindShiftModalViewport = () => {
-  const modal = document.getElementById('shiftModal');
+const unbindShiftModalViewport = (modalId) => {
+  const modal = modalId ? document.getElementById(modalId) : null;
   if (modal) {
     modal.classList.remove('is-vv-active');
-    modal.style.removeProperty('--shift-vv-height');
-    modal.style.removeProperty('--shift-vv-top');
+    modal.style.removeProperty('--vv-height');
+    modal.style.removeProperty('--vv-top');
   }
-  if (!window.visualViewport || !shiftVvBound) return;
-  shiftVvBound = false;
-  window.visualViewport.removeEventListener('resize', syncShiftModalViewport);
-  window.visualViewport.removeEventListener('scroll', syncShiftModalViewport);
 };
 
 export const setShiftExtrasExpanded = (expanded) => {
@@ -251,7 +270,7 @@ export const openAddShiftModal = (prefill = null) => {
   updateModalComputedPreview();
   modal.style.display = 'flex';
   bindShiftModalViewport();
-  syncShiftModalViewport();
+  syncActiveModalViewport();
 };
 
 export const openEditShiftModal = (shift) => {
@@ -317,7 +336,7 @@ export const openEditShiftModal = (shift) => {
   updateModalComputedPreview();
   modal.style.display = 'flex';
   bindShiftModalViewport();
-  syncShiftModalViewport();
+  syncActiveModalViewport();
 };
 
 export const updateModalComputedPreview = () => {
@@ -1074,9 +1093,17 @@ export const openAllWeeksModal = (initialTab = 'analytics') => {
   const elAvgWeek = document.getElementById('allTimeAvgWeekEarnings');
   if (elAvgWeek) elAvgWeek.textContent = fmtCurrency(state.weeks.length > 0 ? totalEarnings / state.weeks.length : 0);
 
-  document.getElementById('allWeeksModal').style.display = 'flex';
+  const allWeeksModal = document.getElementById('allWeeksModal');
+  allWeeksModal.style.display = 'flex';
   switchSummaryTab(initialTab, true);
+  const resetAnalyticsScroll = () => {
+    allWeeksModal.querySelectorAll('.modal-body, .analytics-scroll-area, .summary-tab-panel, #allWeeksTableWrap').forEach((el) => {
+      el.scrollTop = 0;
+    });
+  };
+  resetAnalyticsScroll();
   requestAnimationFrame(() => {
+    resetAnalyticsScroll();
     const navBar = document.querySelector('.summary-tab-nav');
     if (navBar) syncSlimeGlider(navBar, true);
     const timePills = document.querySelector('.stats-time-pills');
@@ -1182,6 +1209,37 @@ export const clearAuthErrors = () => {
   clearFieldErrors(document.getElementById('authModal'));
 };
 
+const applySelectedAvatar = (item, grid = document.getElementById('avatarPickerGrid')) => {
+  if (!item) return;
+  triggerHaptic('light');
+  if (!state.settings) state.settings = {};
+  state.settings.avatar = item.id;
+  if (state.currentUser) {
+    state.currentUser.avatar = item.id;
+    try {
+      const raw = localStorage.getItem('salary_tracker_cached_user');
+      if (raw) {
+        const u = JSON.parse(raw);
+        u.avatar = item.id;
+        localStorage.setItem('salary_tracker_cached_user', JSON.stringify(u));
+      }
+    } catch (_) {}
+  }
+  saveSettings();
+
+  const avatarContent = document.getElementById('profileAvatarContent');
+  if (avatarContent) avatarContent.innerHTML = item.svg;
+
+  if (grid) {
+    grid.querySelectorAll('.avatar-choice-btn').forEach(b => {
+      b.classList.toggle('is-active', b.getAttribute('data-avatar-id') === item.id);
+    });
+  }
+
+  updateHeaderAuthUI();
+  showToast(t('toast_avatar_saved', 'Đã lưu ảnh đại diện.'), 'success');
+};
+
 export const renderAvatarPickerGrid = () => {
   const grid = document.getElementById('avatarPickerGrid');
   if (!grid) return;
@@ -1199,35 +1257,20 @@ export const renderAvatarPickerGrid = () => {
 
     btn.addEventListener('click', (e) => {
       e.preventDefault();
-      triggerHaptic('light');
-      if (!state.settings) state.settings = {};
-      state.settings.avatar = item.id;
-      if (state.currentUser) {
-        state.currentUser.avatar = item.id;
-        try {
-          const raw = localStorage.getItem('salary_tracker_cached_user');
-          if (raw) {
-            const u = JSON.parse(raw);
-            u.avatar = item.id;
-            localStorage.setItem('salary_tracker_cached_user', JSON.stringify(u));
-          }
-        } catch (_) {}
-      }
-      saveSettings();
-
-      const avatarContent = document.getElementById('profileAvatarContent');
-      if (avatarContent) avatarContent.innerHTML = item.svg;
-
-      grid.querySelectorAll('.avatar-choice-btn').forEach(b => {
-        b.classList.toggle('is-active', b.getAttribute('data-avatar-id') === item.id);
-      });
-
-      updateHeaderAuthUI();
-      showToast(t('toast_avatar_saved', 'Đã lưu ảnh đại diện.'), 'success');
+      applySelectedAvatar(item, grid);
     });
 
     grid.appendChild(btn);
   });
+
+  const btnRandom = document.getElementById('btnRandomAvatar');
+  if (btnRandom && !btnRandom.dataset.bound) {
+    btnRandom.dataset.bound = '1';
+    btnRandom.addEventListener('click', (e) => {
+      e.preventDefault();
+      applySelectedAvatar(getRandomAvatar(), grid);
+    });
+  }
 };
 
 export const collapsePasswordSection = () => {
@@ -2257,9 +2300,7 @@ export const closeModal = (modalId) => {
     modal.style.display = 'none';
     modal.querySelector('.modal-surface')?.classList.remove('modal-liquid-stretch');
   }
-  if (modalId === 'shiftModal') {
-    unbindShiftModalViewport();
-  }
+  unbindShiftModalViewport(modalId);
   if (modalId === 'userProfileModal') {
     collapseAvatarPicker();
     collapsePasswordSection();
