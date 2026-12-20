@@ -1,0 +1,1137 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig } from 'motion/react';
+import { Briefcase, Coffee, Shuffle, Smile, Star, Trash2, User, Zap } from 'lucide-react';
+import { LegalModal } from '@/components/LegalModal';
+import { BottomBar, SheetModal, ToastBar } from '@/components/ui/primitives';
+import {
+  WORKPLACE_PALETTES,
+  addDaysIso,
+  buildCsvContent,
+  createId,
+  formatHoursLong,
+  formatIsoToDisplay,
+  formatMoney,
+  formatNumberInput,
+  getLatestWeek,
+  getMondayIso,
+  getWeekTotals,
+  normalizeState,
+  parseNumericInput,
+  parseSmartDate,
+  slugify,
+  sortShifts,
+  validateBackupJson
+} from '@/lib/core';
+import { t } from '@/lib/i18n';
+import {
+  bindAppUrlOpen,
+  bindBackButton,
+  hapticNotify,
+  hapticTap,
+  sharePngDataUrl,
+  shareTextFile,
+  syncStatusBar
+} from '@/lib/native';
+import {
+  isPendingSync,
+  loadAppState,
+  loadCurrentWeekId,
+  loadLang,
+  loadTheme,
+  saveAppState,
+  saveCurrentWeekId,
+  saveLang,
+  saveTheme
+} from '@/lib/storage';
+import {
+  changeUserPassword,
+  deleteAccountAndData,
+  handleAuthCallbackUrl,
+  isSupabaseReady,
+  mapAuthUser,
+  pullCloudState,
+  pushCloudState,
+  registerCredentials,
+  restoreSession,
+  sendPasswordReset,
+  signInCredentials,
+  signInGoogle,
+  signOutAccount,
+  supabase
+} from '@/lib/supabase';
+import { AnalyticsView } from '@/views/AnalyticsView';
+import { AuthView } from '@/views/AuthView';
+import { DashboardView } from '@/views/DashboardView';
+import { PaySlipView, renderPaySlipCanvas } from '@/views/PaySlipView';
+import { ProfileView } from '@/views/ProfileView';
+import { ShiftFormView } from '@/views/ShiftFormView';
+
+const AVATAR_OPTIONS = [
+  { id: 'user', icon: User },
+  { id: 'smile', icon: Smile },
+  { id: 'zap', icon: Zap },
+  { id: 'coffee', icon: Coffee },
+  { id: 'briefcase', icon: Briefcase },
+  { id: 'star', icon: Star }
+];
+
+export function App() {
+  const [ready, setReady] = useState(false);
+  const [view, setView] = useState('dashboard');
+  const [viewKey, setViewKey] = useState(0);
+  const [theme, setTheme] = useState('light');
+  const [user, setUser] = useState(null);
+  const [syncState, setSyncState] = useState('guest');
+  const [state, setState] = useState(() => normalizeState(null, 'vi'));
+  const [currentWeekId, setCurrentWeekId] = useState('');
+  const [editingShift, setEditingShift] = useState(null);
+  const [avatarIcon, setAvatarIcon] = useState('user');
+
+  const [dialog, setDialog] = useState(null);
+  const [editWeekOpen, setEditWeekOpen] = useState(false);
+  const [allWeeksOpen, setAllWeeksOpen] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [wpModal, setWpModal] = useState(null);
+  const [goalModalOpen, setGoalModalOpen] = useState(false);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+
+  const [ewName, setEwName] = useState('');
+  const [ewStart, setEwStart] = useState('');
+  const [wpName, setWpName] = useState('');
+  const [wpRate, setWpRate] = useState('');
+  const [wpColor, setWpColor] = useState(WORKPLACE_PALETTES[0].id);
+  const [goalPeriod, setGoalPeriod] = useState('monthly');
+  const [goalAmount, setGoalAmount] = useState('');
+  const [resetEmail, setResetEmail] = useState('');
+
+  const [toast, setToast] = useState(null);
+  const toastTimerRef = useRef(null);
+  const stateRef = useRef(state);
+  const userRef = useRef(user);
+  stateRef.current = state;
+  userRef.current = user;
+
+  const currentWeek = state.weeks.find((w) => w.id === currentWeekId) || getLatestWeek(state.weeks) || state.weeks[0];
+  const txt = t(state.settings.language);
+  const cur = state.settings.currency;
+
+  const showToast = useCallback((message, actionLabel = '', onAction = null, tone = 'default') => {
+    clearTimeout(toastTimerRef.current);
+    setToast({ id: Date.now() + Math.random(), message, actionLabel, onAction, tone });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, actionLabel ? 4200 : 2200);
+  }, []);
+
+  const closeAllOverlays = useCallback(() => {
+    setDialog(null);
+    setEditWeekOpen(false);
+    setAllWeeksOpen(false);
+    setAvatarModalOpen(false);
+    setWpModal(null);
+    setGoalModalOpen(false);
+    setResetModalOpen(false);
+    setLegalModalOpen(false);
+    setResetEmail('');
+  }, []);
+
+  const navigate = useCallback((nextView) => {
+    closeAllOverlays();
+    if (nextView !== 'shift-form') setEditingShift(null);
+    setView(nextView);
+    setViewKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [closeAllOverlays]);
+
+  const persistState = useCallback(async (nextState, overrideUser) => {
+    const activeUser = overrideUser !== undefined ? overrideUser : userRef.current;
+    setState(nextState);
+    const normalized = await saveAppState(nextState, activeUser?.id);
+    setState(normalized);
+    if (!activeUser?.id || !isSupabaseReady) {
+      setSyncState('guest');
+      return normalized;
+    }
+    if (!navigator.onLine) {
+      setSyncState('offline');
+      return normalized;
+    }
+    setSyncState('syncing');
+    const ok = await pushCloudState(normalized, activeUser);
+    setSyncState(ok ? 'synced' : 'pending');
+    return normalized;
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const [savedTheme, savedLang, savedWeekId] = await Promise.all([
+        loadTheme(),
+        loadLang(),
+        loadCurrentWeekId()
+      ]);
+      if (!mounted) return;
+      setTheme(savedTheme);
+      document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+      void syncStatusBar(savedTheme);
+
+      const sessionUser = await restoreSession();
+      if (!mounted) return;
+      setUser(sessionUser);
+      let loaded = await loadAppState(sessionUser?.id, savedLang);
+      loaded = { ...loaded, settings: { ...loaded.settings, language: savedLang } };
+
+      if (sessionUser?.id) {
+        setSyncState(navigator.onLine ? 'syncing' : 'offline');
+        const cloud = await pullCloudState(sessionUser, savedLang);
+        if (cloud) {
+          loaded = cloud;
+          setSyncState('synced');
+        } else if (navigator.onLine) {
+          setSyncState('synced');
+        }
+      }
+
+      if (!mounted) return;
+      setState(loaded);
+      const matched = savedWeekId && loaded.weeks.find((w) => w.id === savedWeekId);
+      const pick = sessionUser ? getLatestWeek(loaded.weeks) : matched || getLatestWeek(loaded.weeks) || loaded.weeks[0];
+      setCurrentWeekId(pick.id);
+      setReady(true);
+    })();
+
+    const sub = supabase
+      ? supabase.auth.onAuthStateChange((_ev, session) => {
+          setUser(mapAuthUser(session?.user || null));
+        })
+      : null;
+
+    bindAppUrlOpen((rawUrl) => {
+      void (async () => {
+        try {
+          const signed = await handleAuthCallbackUrl(rawUrl);
+          if (!signed) return;
+          setUser(signed);
+          setSyncState(navigator.onLine ? 'syncing' : 'offline');
+          const lang = stateRef.current.settings.language;
+          const cloud = await pullCloudState(signed, lang);
+          const next = cloud || (await loadAppState(signed.id, lang));
+          setState(next);
+          setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
+          setSyncState(navigator.onLine ? 'synced' : 'offline');
+          showToast(t(lang).synced, '', null, 'success');
+          navigate('dashboard');
+        } catch (err) {
+          showToast(err.message || 'Auth error', '', null, 'error');
+        }
+      })();
+    });
+
+    const onOnline = () => {
+      const activeUser = userRef.current;
+      if (!activeUser?.id) return;
+      void (async () => {
+        if (await isPendingSync(activeUser.id)) {
+          setSyncState('syncing');
+          const ok = await pushCloudState(stateRef.current, activeUser);
+          setSyncState(ok ? 'synced' : 'pending');
+        } else {
+          setSyncState('synced');
+        }
+      })();
+    };
+    const onOffline = () => {
+      if (userRef.current?.id) setSyncState('offline');
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+
+    return () => {
+      mounted = false;
+      clearTimeout(toastTimerRef.current);
+      sub?.data?.subscription?.unsubscribe();
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [navigate, showToast]);
+
+  useEffect(() => {
+    bindBackButton(() => {
+      if (dialog || editWeekOpen || allWeeksOpen || avatarModalOpen || wpModal || goalModalOpen || resetModalOpen || legalModalOpen) {
+        closeAllOverlays();
+        return true;
+      }
+      if (view === 'auth') {
+        navigate('profile');
+        return true;
+      }
+      if (view !== 'dashboard') {
+        navigate('dashboard');
+        return true;
+      }
+      return false;
+    });
+  }, [
+    allWeeksOpen,
+    avatarModalOpen,
+    closeAllOverlays,
+    dialog,
+    editWeekOpen,
+    goalModalOpen,
+    legalModalOpen,
+    navigate,
+    resetModalOpen,
+    view,
+    wpModal
+  ]);
+
+  const handleToggleTheme = useCallback(() => {
+    void hapticTap('light');
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      void saveTheme(next);
+      void syncStatusBar(next);
+      return next;
+    });
+  }, []);
+
+  const handleStepWeek = (delta) => {
+    const idx = state.weeks.findIndex((w) => w.id === currentWeek.id);
+    const next = state.weeks[idx + delta];
+    if (!next) return;
+    void hapticTap('light');
+    setCurrentWeekId(next.id);
+    void saveCurrentWeekId(next.id);
+  };
+
+  const handleSelectWeek = (wid) => {
+    void hapticTap('light');
+    setCurrentWeekId(wid);
+    setAllWeeksOpen(false);
+    void saveCurrentWeekId(wid);
+    if (view !== 'dashboard') navigate('dashboard');
+  };
+
+  const handleNewWeek = () => {
+    void hapticTap('medium');
+    const last = state.weeks[state.weeks.length - 1];
+    const startDate = last?.startDate ? addDaysIso(last.startDate, 7) : getMondayIso();
+    const w = { id: createId('week'), name: `Week ${state.weeks.length + 1}`, startDate, shifts: [] };
+    const next = { ...state, weeks: [...state.weeks, w] };
+    setCurrentWeekId(w.id);
+    void saveCurrentWeekId(w.id);
+    void persistState(next);
+    showToast(w.name, '', null, 'success');
+  };
+
+  const handleOpenEditWeek = () => {
+    setEwName(currentWeek.name);
+    setEwStart(formatIsoToDisplay(currentWeek.startDate));
+    setEditWeekOpen(true);
+  };
+
+  const handleSaveEditWeek = (e) => {
+    e.preventDefault();
+    const cleanName = ewName.trim();
+    const parsed = parseSmartDate(ewStart);
+    if (!cleanName) return;
+    if (!parsed) {
+      showToast(txt.invalidDate, '', null, 'error');
+      return;
+    }
+    const next = {
+      ...state,
+      weeks: state.weeks.map((w) => (w.id === currentWeek.id ? { ...w, name: cleanName, startDate: parsed } : w))
+    };
+    setEditWeekOpen(false);
+    void persistState(next);
+    showToast(txt.savedToast, '', null, 'success');
+  };
+
+  const handleDeleteWeek = (wid) => {
+    const found = state.weeks.find((w) => w.id === wid);
+    if (!found) return;
+    setEditWeekOpen(false);
+    setDialog({
+      title: txt.delete,
+      message: txt.confirmDeleteWeek,
+      confirmLabel: txt.delete,
+      danger: true,
+      onConfirm: () => {
+        const snapshot = stateRef.current.weeks.map((w) => ({ ...w, shifts: [...w.shifts] }));
+        const remaining = normalizeState(
+          { ...stateRef.current, weeks: stateRef.current.weeks.filter((w) => w.id !== wid) },
+          stateRef.current.settings.language
+        ).weeks;
+        const next = { ...stateRef.current, weeks: remaining };
+        const nextId = (getLatestWeek(remaining) || remaining[0]).id;
+        setCurrentWeekId(nextId);
+        setDialog(null);
+        void saveCurrentWeekId(nextId);
+        void persistState(next);
+        void hapticNotify('warning');
+        showToast(txt.deletedToast, txt.undo, () => {
+          const restored = { ...stateRef.current, weeks: snapshot };
+          setCurrentWeekId(found.id);
+          void saveCurrentWeekId(found.id);
+          void persistState(restored);
+        });
+      }
+    });
+  };
+
+  const handleSaveShift = (shift) => {
+    const settings = {
+      ...state.settings,
+      workplaces: [...state.settings.workplaces],
+      workplaceRates: { ...state.settings.workplaceRates }
+    };
+    if (!settings.workplaces.includes(shift.workplace)) {
+      settings.workplaces.push(shift.workplace);
+      settings.workplaceRates[shift.workplace] = shift.rate;
+      if (!settings.defaultWorkplace) settings.defaultWorkplace = shift.workplace;
+    }
+    const nextWeeks = state.weeks.map((w) => {
+      if (w.id !== currentWeek.id) return w;
+      const list = editingShift
+        ? w.shifts.map((s) => (s.id === editingShift.id ? shift : s))
+        : [...w.shifts, shift];
+      return { ...w, shifts: sortShifts(list) };
+    });
+    void persistState({ ...state, settings, weeks: nextWeeks });
+    void hapticNotify('success');
+    showToast(txt.savedToast, '', null, 'success');
+    navigate('dashboard');
+  };
+
+  const handleDeleteShift = (shift) => {
+    const weekId = currentWeek.id;
+    setDialog({
+      title: txt.deleteShift,
+      message: txt.confirmDeleteShift,
+      confirmLabel: txt.delete,
+      danger: true,
+      onConfirm: () => {
+        const weekSnapshot = stateRef.current.weeks.find((w) => w.id === weekId);
+        const shiftSnapshot = weekSnapshot ? [...weekSnapshot.shifts] : [];
+        const nextWeeks = stateRef.current.weeks.map((w) =>
+          w.id === weekId ? { ...w, shifts: w.shifts.filter((s) => s.id !== shift.id) } : w
+        );
+        setDialog(null);
+        void persistState({ ...stateRef.current, weeks: nextWeeks });
+        void hapticNotify('warning');
+        navigate('dashboard');
+        showToast(txt.deletedToast, txt.undo, () => {
+          const restoredWeeks = stateRef.current.weeks.map((w) =>
+            w.id === weekId ? { ...w, shifts: sortShifts(shiftSnapshot) } : w
+          );
+          void persistState({ ...stateRef.current, weeks: restoredWeeks });
+        });
+      }
+    });
+  };
+
+  const handleOpenWpModal = (origName) => {
+    if (origName) {
+      setWpModal({ origName });
+      setWpName(origName);
+      setWpRate(formatNumberInput(state.settings.workplaceRates[origName] || 0));
+      setWpColor(state.settings.workplaceColors?.[origName] || WORKPLACE_PALETTES[0].id);
+    } else {
+      setWpModal({ origName: '' });
+      setWpName('');
+      setWpRate('');
+      setWpColor(WORKPLACE_PALETTES[0].id);
+    }
+  };
+
+  const handleSaveWp = (e) => {
+    e.preventDefault();
+    const clean = wpName.trim().slice(0, 60);
+    if (!clean) return;
+    const rate = parseNumericInput(wpRate);
+    const orig = wpModal?.origName || '';
+    const settings = {
+      ...state.settings,
+      workplaces: [...state.settings.workplaces],
+      workplaceRates: { ...state.settings.workplaceRates },
+      workplaceColors: { ...(state.settings.workplaceColors || {}) }
+    };
+    let nextWeeks = state.weeks;
+    if (orig && orig !== clean) {
+      settings.workplaces = settings.workplaces.map((x) => (x === orig ? clean : x));
+      delete settings.workplaceRates[orig];
+      delete settings.workplaceColors[orig];
+      if (settings.defaultWorkplace === orig) settings.defaultWorkplace = clean;
+      nextWeeks = state.weeks.map((w) => ({
+        ...w,
+        shifts: w.shifts.map((s) => (s.workplace === orig ? { ...s, workplace: clean } : s))
+      }));
+    } else if (!settings.workplaces.includes(clean)) {
+      settings.workplaces.push(clean);
+    }
+    settings.workplaceRates[clean] = rate;
+    settings.workplaceColors[clean] = wpColor;
+    if (!settings.defaultWorkplace) settings.defaultWorkplace = clean;
+    setWpModal(null);
+    void persistState({ ...state, settings, weeks: nextWeeks });
+    void hapticNotify('success');
+    showToast(txt.savedToast, '', null, 'success');
+  };
+
+  const handleOpenGoalModal = () => {
+    setGoalPeriod(state.settings.goalPeriod === 'weekly' ? 'weekly' : 'monthly');
+    setGoalAmount(formatNumberInput(state.settings.goalAmount || 0));
+    setGoalModalOpen(true);
+  };
+
+  const handleSaveGoal = (e) => {
+    e.preventDefault();
+    const next = {
+      ...state,
+      settings: {
+        ...state.settings,
+        goalPeriod: goalPeriod === 'weekly' ? 'weekly' : 'monthly',
+        goalAmount: parseNumericInput(goalAmount)
+      }
+    };
+    setGoalModalOpen(false);
+    void persistState(next);
+    void hapticNotify('success');
+    showToast(txt.savedToast, '', null, 'success');
+  };
+
+  const handleImportJson = async (file) => {
+    const parsed = validateBackupJson(await file.text(), state.settings.language);
+    if (!parsed) {
+      showToast(txt.invalidJson, '', null, 'error');
+      return;
+    }
+    setDialog({
+      title: txt.importJson,
+      message: txt.confirmRestore,
+      confirmLabel: txt.save,
+      onConfirm: () => {
+        const nextId = (getLatestWeek(parsed.weeks) || parsed.weeks[0]).id;
+        setCurrentWeekId(nextId);
+        setDialog(null);
+        void saveCurrentWeekId(nextId);
+        void persistState(parsed);
+        showToast(txt.restoredToast, '', null, 'success');
+      }
+    });
+  };
+
+  const handleSubmitAuth = async ({ mode, email, password, agreed }) => {
+    try {
+      if (mode === 'register') {
+        if (!agreed) {
+          showToast(txt.agreeTerms, '', null, 'error');
+          return;
+        }
+        const created = await registerCredentials(email, password);
+        if (created) {
+          setUser(created);
+          const loaded = await loadAppState(created.id, state.settings.language);
+          setState(loaded);
+          setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
+          navigate('dashboard');
+        } else {
+          showToast('Kiểm tra email để xác nhận tài khoản', '', null, 'success');
+        }
+        return;
+      }
+      const signed = await signInCredentials(email, password);
+      if (signed) {
+        setUser(signed);
+        const cloud = await pullCloudState(signed, state.settings.language);
+        const loaded = cloud || (await loadAppState(signed.id, state.settings.language));
+        setState(loaded);
+        setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
+        setSyncState(navigator.onLine ? 'synced' : 'offline');
+        navigate('dashboard');
+      }
+    } catch (err) {
+      showToast(err.message || 'Auth error', '', null, 'error');
+    }
+  };
+
+  if (!ready || !currentWeek) {
+    return <div className="min-h-[100dvh] bg-bg" />;
+  }
+
+  const showBottomBar = view === 'dashboard' || view === 'slip' || view === 'analytics' || view === 'profile';
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-[100dvh] bg-bg text-on-surface">
+        <AnimatePresence mode="wait">
+          {view === 'dashboard' && (
+            <DashboardView
+              key={`dashboard-${viewKey}`}
+              state={state}
+              currentWeek={currentWeek}
+              theme={theme}
+              syncState={syncState}
+              onToggleTheme={handleToggleTheme}
+              onEditWeek={handleOpenEditWeek}
+              onNewWeek={handleNewWeek}
+              onOpenAllWeeks={() => setAllWeeksOpen(true)}
+              onJumpCurrentWeek={() => handleSelectWeek(getLatestWeek(state.weeks).id)}
+              onStepWeek={handleStepWeek}
+              onAddShift={() => {
+                void hapticTap('medium');
+                setEditingShift(null);
+                navigate('shift-form');
+              }}
+              onEditShift={(s) => {
+                void hapticTap('light');
+                setEditingShift(s);
+                navigate('shift-form');
+              }}
+            />
+          )}
+
+          {view === 'shift-form' && (
+            <ShiftFormView
+              key={`shift-${editingShift?.id || 'new'}-${viewKey}`}
+              state={state}
+              currentWeek={currentWeek}
+              editingShift={editingShift}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+              onCancel={() => navigate('dashboard')}
+              onSave={handleSaveShift}
+              onDelete={handleDeleteShift}
+            />
+          )}
+
+          {view === 'analytics' && (
+            <AnalyticsView
+              key={`analytics-${viewKey}`}
+              state={state}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+              onOpenWeek={handleSelectWeek}
+              onExportJson={() => {
+                const name = `SalaryTracker_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+                void shareTextFile(name, JSON.stringify({ version: '3.3', ...state }, null, 2), 'application/json');
+                showToast(name, '', null, 'success');
+              }}
+              onImportJson={handleImportJson}
+              onExportCsv={() => {
+                const name = `SalaryTracker_Export_${new Date().toISOString().slice(0, 10)}.csv`;
+                void shareTextFile(name, buildCsvContent(state), 'text/csv;charset=utf-8;');
+                showToast(name, '', null, 'success');
+              }}
+            />
+          )}
+
+          {view === 'slip' && (
+            <PaySlipView
+              key={`slip-${viewKey}`}
+              state={state}
+              currentWeek={currentWeek}
+              theme={theme}
+              user={user}
+              onToggleTheme={handleToggleTheme}
+              onCopy={(opts) => {
+                if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+                  showToast('Clipboard unavailable', '', null, 'error');
+                  return;
+                }
+                const canvas = renderPaySlipCanvas(state, currentWeek, {
+                  ...opts,
+                  theme,
+                  username: user?.username || 'guest'
+                });
+                canvas.toBlob(async (blob) => {
+                  if (!blob) return;
+                  try {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    showToast(txt.copyPng, '', null, 'success');
+                  } catch {
+                    showToast('Clipboard unavailable', '', null, 'error');
+                  }
+                }, 'image/png');
+              }}
+              onShare={(opts) => {
+                const canvas = renderPaySlipCanvas(state, currentWeek, {
+                  ...opts,
+                  theme,
+                  username: user?.username || 'guest'
+                });
+                const fname = `PaySlip_${slugify(currentWeek.name)}.png`;
+                void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
+                showToast(fname, '', null, 'success');
+              }}
+            />
+          )}
+
+          {view === 'profile' && (
+            <ProfileView
+              key={`profile-${viewKey}`}
+              state={state}
+              user={user}
+              theme={theme}
+              syncState={syncState}
+              avatarIcon={avatarIcon}
+              onToggleTheme={handleToggleTheme}
+              onOpenAuth={() => navigate('auth')}
+              onSyncNow={() => {
+                void (async () => {
+                  await persistState(state);
+                  showToast(txt.synced, '', null, 'success');
+                })();
+              }}
+              onSaveUsername={(val) => {
+                if (user) setUser({ ...user, username: val });
+                showToast(txt.savedToast, '', null, 'success');
+              }}
+              onOpenAvatarPicker={() => setAvatarModalOpen(true)}
+              onOpenGoalModal={handleOpenGoalModal}
+              onSetLang={(lang) => {
+                void saveLang(lang);
+                void persistState({ ...state, settings: { ...state.settings, language: lang } });
+              }}
+              onSetCurrency={(currency) => {
+                void persistState({ ...state, settings: { ...state.settings, currency } });
+              }}
+              onOpenWpModal={handleOpenWpModal}
+              onSetDefaultWp={(wp) => {
+                void persistState({ ...state, settings: { ...state.settings, defaultWorkplace: wp } });
+              }}
+              onDeleteWp={(wp) => {
+                const nextWorkplaces = state.settings.workplaces.filter((x) => x !== wp);
+                const nextRates = { ...state.settings.workplaceRates };
+                const nextColors = { ...(state.settings.workplaceColors || {}) };
+                delete nextRates[wp];
+                delete nextColors[wp];
+                const nextDefault = state.settings.defaultWorkplace === wp ? nextWorkplaces[0] || '' : state.settings.defaultWorkplace;
+                void persistState({
+                  ...state,
+                  settings: {
+                    ...state.settings,
+                    workplaces: nextWorkplaces,
+                    workplaceRates: nextRates,
+                    workplaceColors: nextColors,
+                    defaultWorkplace: nextDefault
+                  }
+                });
+              }}
+              onChangePassword={async (p1, p2, onDone) => {
+                if (p1.length < 6 || p1 !== p2) {
+                  showToast('Mật khẩu không khớp', '', null, 'error');
+                  return;
+                }
+                try {
+                  await changeUserPassword(p1);
+                  void hapticNotify('success');
+                  onDone();
+                  showToast(txt.savedToast, '', null, 'success');
+                } catch (err) {
+                  showToast(err.message || 'Error', '', null, 'error');
+                }
+              }}
+              onSignOut={() => {
+                void (async () => {
+                  await signOutAccount();
+                  setUser(null);
+                  setSyncState('guest');
+                  const guest = await loadAppState(null, state.settings.language);
+                  setState(guest);
+                  setCurrentWeekId((getLatestWeek(guest.weeks) || guest.weeks[0]).id);
+                  navigate('dashboard');
+                })();
+              }}
+              onDeleteAccount={() => {
+                setDialog({
+                  title: txt.deleteAccount,
+                  message: txt.confirmDeleteAccount,
+                  confirmLabel: txt.delete,
+                  danger: true,
+                  onConfirm: () => {
+                    const uid = userRef.current?.id;
+                    setDialog(null);
+                    void (async () => {
+                      try {
+                        await deleteAccountAndData(uid);
+                        setUser(null);
+                        setSyncState('guest');
+                        const guest = await loadAppState(null, stateRef.current.settings.language);
+                        setState(guest);
+                        setCurrentWeekId((getLatestWeek(guest.weeks) || guest.weeks[0]).id);
+                        navigate('dashboard');
+                      } catch (err) {
+                        showToast(err.message || 'Error', '', null, 'error');
+                      }
+                    })();
+                  }
+                });
+              }}
+            />
+          )}
+
+          {view === 'auth' && (
+            <AuthView
+              key={`auth-${viewKey}`}
+              state={state}
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
+              onBack={() => navigate('dashboard')}
+              onSubmitAuth={handleSubmitAuth}
+              onGoogleAuth={() => {
+                void signInGoogle().catch((err) => showToast(err.message || 'Error', '', null, 'error'));
+              }}
+              onOpenReset={() => {
+                setResetEmail('');
+                setResetModalOpen(true);
+              }}
+              onOpenLegal={() => setLegalModalOpen(true)}
+            />
+          )}
+        </AnimatePresence>
+
+        {showBottomBar && (
+          <BottomBar
+            view={view}
+            onNavigate={(next) => {
+              void hapticTap('light');
+              navigate(next);
+            }}
+            onAddShift={() => {
+              void hapticTap('medium');
+              setEditingShift(null);
+              navigate('shift-form');
+            }}
+            labels={{
+              home: state.settings.language === 'en' ? 'Home' : state.settings.language === 'ja' ? 'ホーム' : 'Trang chủ',
+              paySlip: state.settings.language === 'en' ? 'Pay Slip' : state.settings.language === 'ja' ? '明細' : 'Phiếu lương',
+              addShift: txt.addShift,
+              analytics: state.settings.language === 'en' ? 'Stats' : state.settings.language === 'ja' ? '統計' : 'Thống kê',
+              profile: state.settings.language === 'en' ? 'Profile' : state.settings.language === 'ja' ? '設定' : 'Hồ sơ'
+            }}
+          />
+        )}
+
+        <SheetModal
+          open={Boolean(dialog)}
+          onClose={() => setDialog(null)}
+          title={dialog?.title}
+        >
+          <p className="text-[14px] text-on-surface-variant">{dialog?.message}</p>
+          <footer className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setDialog(null)}
+              className="min-h-[44px] px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
+            >
+              {txt.cancel}
+            </button>
+            <button
+              type="button"
+              onClick={() => dialog?.onConfirm?.()}
+              className={`min-h-[44px] px-5 py-2 rounded-full text-[13px] font-semibold cursor-pointer ${dialog?.danger ? 'bg-error text-surface' : 'bg-primary text-on-primary'}`}
+            >
+              {dialog?.confirmLabel || txt.save}
+            </button>
+          </footer>
+        </SheetModal>
+
+        <SheetModal
+          open={allWeeksOpen}
+          onClose={() => setAllWeeksOpen(false)}
+          align="bottom"
+          title={txt.allWeeksTitle}
+        >
+          <div className="overflow-y-auto flex flex-col gap-2 max-h-[60dvh] no-scrollbar">
+            {[...state.weeks].reverse().map((w) => {
+              const wt = getWeekTotals(w, state.settings);
+              const active = w.id === currentWeek.id;
+              return (
+                <button
+                  key={w.id}
+                  type="button"
+                  onClick={() => handleSelectWeek(w.id)}
+                  className={`w-full p-3.5 rounded-[14px] border flex items-center justify-between gap-2 text-left cursor-pointer ${active ? 'bg-primary-container/50 border-primary/50' : 'bg-surface-low border-outline-variant/60 hover:bg-surface-container'}`}
+                >
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-semibold truncate">{w.name}</p>
+                    <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">
+                      {wt.shiftCount} {txt.shifts.toLowerCase()} · {formatHoursLong(wt.hours)}
+                    </p>
+                  </div>
+                  <span className="font-mono text-[13px] font-semibold tabular-nums shrink-0">{formatMoney(wt.salary, cur)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </SheetModal>
+
+        <SheetModal
+          open={editWeekOpen}
+          onClose={() => setEditWeekOpen(false)}
+          align="bottom"
+          title={txt.editWeek}
+        >
+          <form onSubmit={handleSaveEditWeek} className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weekName}</span>
+              <input
+                type="text"
+                required
+                value={ewName}
+                onChange={(e) => setEwName(e.target.value)}
+                placeholder={txt.weekName}
+                className="min-h-[44px] rounded-[12px] bg-surface-low border border-outline-variant px-3.5 text-[14px] outline-none focus:ring-2 focus:ring-primary"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weekStart}</span>
+              <input
+                inputMode="numeric"
+                required
+                value={ewStart}
+                onChange={(e) => setEwStart(e.target.value)}
+                placeholder="DD/MM/YYYY"
+                className="min-h-[44px] rounded-[12px] bg-surface-low border border-outline-variant px-3.5 font-mono text-[14px] tabular-nums outline-none focus:ring-2 focus:ring-primary"
+              />
+            </label>
+            <footer className="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => handleDeleteWeek(currentWeek.id)}
+                aria-label={txt.delete}
+                className="w-11 h-11 rounded-full border border-error/40 text-error inline-flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <Trash2 size={17} />
+              </button>
+              <button
+                type="submit"
+                className="flex-1 min-h-[44px] rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+              >
+                {txt.save}
+              </button>
+            </footer>
+          </form>
+        </SheetModal>
+
+        <SheetModal
+          open={avatarModalOpen}
+          onClose={() => setAvatarModalOpen(false)}
+          title={txt.chooseAvatar}
+        >
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                const pick = AVATAR_OPTIONS[Math.floor(Math.random() * AVATAR_OPTIONS.length)];
+                setAvatarIcon(pick.id);
+              }}
+              className="inline-flex items-center gap-1 min-h-8 px-3 rounded-full bg-surface-container text-[12px] font-semibold cursor-pointer"
+            >
+              <Shuffle size={14} />
+              <span>{txt.random}</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-2.5">
+            {AVATAR_OPTIONS.map((opt) => {
+              const Comp = opt.icon;
+              const active = avatarIcon === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setAvatarIcon(opt.id);
+                    setAvatarModalOpen(false);
+                  }}
+                  className={`h-14 rounded-full border flex items-center justify-center cursor-pointer ${active ? 'bg-primary text-on-primary border-primary' : 'bg-surface-low border-outline-variant text-on-surface'}`}
+                >
+                  <Comp size={24} />
+                </button>
+              );
+            })}
+          </div>
+          <footer className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setAvatarModalOpen(false)}
+              className="min-h-10 px-4 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
+            >
+              {txt.done}
+            </button>
+          </footer>
+        </SheetModal>
+
+        <SheetModal
+          open={Boolean(wpModal)}
+          onClose={() => setWpModal(null)}
+          title={wpModal?.origName ? txt.editWp : txt.addWp}
+        >
+          <form onSubmit={handleSaveWp} className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.wpNamePh}</span>
+              <input
+                type="text"
+                required
+                value={wpName}
+                onChange={(e) => setWpName(e.target.value)}
+                placeholder={txt.wpNamePh}
+                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.rate}</span>
+              <input
+                inputMode="numeric"
+                required
+                value={wpRate}
+                onChange={(e) => setWpRate(formatNumberInput(parseNumericInput(e.target.value)))}
+                placeholder="0"
+                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] tabular-nums"
+              />
+            </label>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.colorTag}</span>
+              <div className="flex items-center gap-2.5">
+                {WORKPLACE_PALETTES.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setWpColor(p.id)}
+                    aria-label={p.id}
+                    className={`w-8 h-8 rounded-full cursor-pointer ${wpColor === p.id ? 'ring-2 ring-offset-2 ring-primary' : ''}`}
+                    style={{ background: p.hex }}
+                  />
+                ))}
+              </div>
+            </div>
+            <footer className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setWpModal(null)}
+                className="min-h-[44px] px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
+              >
+                {txt.cancel}
+              </button>
+              <button
+                type="submit"
+                className="min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+              >
+                {txt.save}
+              </button>
+            </footer>
+          </form>
+        </SheetModal>
+
+        <SheetModal
+          open={goalModalOpen}
+          onClose={() => setGoalModalOpen(false)}
+          title={txt.setGoal}
+        >
+          <form onSubmit={handleSaveGoal} className="flex flex-col gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.period}</span>
+              <select
+                value={goalPeriod}
+                onChange={(e) => setGoalPeriod(e.target.value)}
+                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+              >
+                <option value="monthly">{txt.monthly}</option>
+                <option value="weekly">{txt.weekly}</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.targetAmount}</span>
+              <input
+                inputMode="numeric"
+                required
+                value={goalAmount}
+                onChange={(e) => setGoalAmount(formatNumberInput(parseNumericInput(e.target.value)))}
+                placeholder="0"
+                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] tabular-nums"
+              />
+            </label>
+            <footer className="flex items-center justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setGoalModalOpen(false)}
+                className="min-h-[44px] px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
+              >
+                {txt.cancel}
+              </button>
+              <button
+                type="submit"
+                className="min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+              >
+                {txt.saveGoal}
+              </button>
+            </footer>
+          </form>
+        </SheetModal>
+
+        <SheetModal
+          open={resetModalOpen}
+          onClose={() => {
+            setResetModalOpen(false);
+            setResetEmail('');
+          }}
+          title={txt.resetPassword}
+          subtitle={txt.resetDesc}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const email = resetEmail.trim();
+              setResetModalOpen(false);
+              setResetEmail('');
+              void sendPasswordReset(email)
+                .then(() => showToast(txt.savedToast, '', null, 'success'))
+                .catch((err) => showToast(err.message || 'Error', '', null, 'error'));
+            }}
+            className="flex flex-col gap-3"
+          >
+            <input
+              type="email"
+              inputMode="email"
+              required
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+              placeholder="Email"
+              className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+            />
+            <footer className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setResetModalOpen(false);
+                  setResetEmail('');
+                }}
+                className="min-h-[44px] px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
+              >
+                {txt.cancel}
+              </button>
+              <button
+                type="submit"
+                className="min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+              >
+                {txt.sendResetLink}
+              </button>
+            </footer>
+          </form>
+        </SheetModal>
+
+        <LegalModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
+
+        <ToastBar
+          toast={toast}
+          onDismiss={() => setToast(null)}
+          onAction={toast?.onAction}
+        />
+      </div>
+    </MotionConfig>
+  );
+}

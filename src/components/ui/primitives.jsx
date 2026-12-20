@@ -1,0 +1,259 @@
+import React, { useEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BarChart3, Check, Home, Moon, Plus, ReceiptText, Sun, User, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' }) {
+  if (lang === 'vi') {
+    return (
+      <svg viewBox="0 0 30 20" className={className} aria-hidden="true">
+        <rect width="30" height="20" fill="#DA251D" />
+        <polygon
+          fill="#FFCD00"
+          points="15,4.2 16.5,8.9 21.4,8.9 17.4,11.7 18.9,16.4 15,13.5 11.1,16.4 12.6,11.7 8.6,8.9 13.5,8.9"
+        />
+      </svg>
+    );
+  }
+  if (lang === 'ja') {
+    return (
+      <svg viewBox="0 0 30 20" className={cn(className, 'ring-1 ring-black/10 dark:ring-white/15')} aria-hidden="true">
+        <rect width="30" height="20" fill="#FFFFFF" />
+        <circle cx="15" cy="10" r="5.5" fill="#BC002D" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 30 20" className={className} aria-hidden="true">
+      <rect width="30" height="20" fill="#012169" />
+      <path d="M0,0 L30,20 M30,0 L0,20" stroke="#FFFFFF" strokeWidth="4" />
+      <path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" strokeWidth="2" />
+      <path d="M15,0 V20 M0,10 H30" stroke="#FFFFFF" strokeWidth="6" />
+      <path d="M15,0 V20 M0,10 H30" stroke="#C8102E" strokeWidth="3.5" />
+    </svg>
+  );
+}
+
+export function GliderTabs({ options, value, onChange, layoutId, variant = 'surface', className, size = 'md' }) {
+  const isPrimary = variant === 'primary';
+  return (
+    <div
+      role="tablist"
+      className={cn(
+        'relative p-1 rounded-full bg-surface-container border border-outline-variant/60 glider-track inline-grid',
+        className
+      )}
+      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
+    >
+      {options.map((opt) => {
+        const active = opt.value === value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            aria-label={opt.ariaLabel || (typeof opt.label === 'string' ? opt.label : undefined)}
+            onClick={() => onChange(opt.value)}
+            className={cn(
+              'relative z-10 rounded-full font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 select-none',
+              size === 'sm' ? 'min-h-8 px-2.5 text-[12px]' : 'min-h-9 px-3 text-[12px]',
+              active
+                ? isPrimary
+                  ? 'text-on-primary'
+                  : 'text-on-surface'
+                : 'text-on-surface-variant hover:text-on-surface'
+            )}
+          >
+            {active && (
+              <motion.span
+                layoutId={layoutId}
+                transition={{ type: 'spring', stiffness: 460, damping: 34, mass: 0.7 }}
+                className={cn(
+                  'absolute inset-0 rounded-full -z-10',
+                  isPrimary
+                    ? 'bg-primary glider-thumb-primary'
+                    : 'bg-surface border border-outline-variant/60 glider-thumb'
+                )}
+              />
+            )}
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ThemeToggleButton({ theme, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label="Toggle theme"
+      className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface text-on-surface border border-outline-variant shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 transition-transform"
+    >
+      {theme === 'dark' ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
+    </button>
+  );
+}
+
+export function SheetModal({ open, onClose, title, subtitle, align = 'center', children, maxWidth = 'max-w-[390px]' }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.14 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+          className={cn(
+            'fixed inset-0 z-[55] flex justify-center bg-[var(--scrim)] backdrop-blur-[2px]',
+            align === 'bottom' ? 'items-end sm:items-center' : 'items-center px-4'
+          )}
+        >
+          <motion.div
+            initial={align === 'bottom' ? { y: 36, opacity: 0.85 } : { scale: 0.95, opacity: 0 }}
+            animate={align === 'bottom' ? { y: 0, opacity: 1 } : { scale: 1, opacity: 1 }}
+            exit={align === 'bottom' ? { y: 28, opacity: 0 } : { scale: 0.96, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 440, damping: 34, mass: 0.75 }}
+            role="dialog"
+            aria-modal="true"
+            className={cn(
+              'w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3',
+              align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[85dvh]' : `${maxWidth} rounded-[24px]`
+            )}
+          >
+            {title && (
+              <header className="shrink-0 flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="font-display text-[18px] font-semibold leading-tight">{title}</h2>
+                  {subtitle && <p className="text-[12px] text-on-surface-variant mt-0.5 leading-snug">{subtitle}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close"
+                  className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer shrink-0"
+                >
+                  <X size={18} strokeWidth={1.9} />
+                </button>
+              </header>
+            )}
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export function BottomBar({ view, onNavigate, onAddShift, labels }) {
+  const items = [
+    { id: 'dashboard', label: labels.home, icon: Home },
+    { id: 'slip', label: labels.paySlip, icon: ReceiptText },
+    { id: 'add', label: labels.addShift, icon: Plus, isCreate: true },
+    { id: 'analytics', label: labels.analytics, icon: BarChart3 },
+    { id: 'profile', label: labels.profile, icon: User }
+  ];
+
+  return (
+    <nav
+      aria-label="Primary navigation"
+      className="fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-outline-variant pb-safe"
+    >
+      <div className="mx-auto w-full max-w-[430px] h-[56px] grid grid-cols-5 items-center px-1">
+        {items.map((item) => {
+          const IconComp = item.icon;
+          if (item.isCreate) {
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={onAddShift}
+                aria-label={item.label}
+                className="flex items-center justify-center h-full cursor-pointer"
+              >
+                <span className="w-10 h-10 rounded-full bg-primary text-on-primary inline-flex items-center justify-center glider-thumb-primary active:scale-92 transition-transform">
+                  <IconComp size={22} strokeWidth={2.2} />
+                </span>
+              </button>
+            );
+          }
+          const active = view === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.id)}
+              aria-label={item.label}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'flex flex-col items-center justify-center gap-0.5 h-full px-1 cursor-pointer active:scale-95 transition-colors',
+                active ? 'text-primary' : 'text-on-surface-variant'
+              )}
+            >
+              <IconComp size={20} strokeWidth={active ? 2.25 : 1.75} />
+              <span className={cn('text-[10px] leading-tight truncate max-w-full', active ? 'font-semibold' : 'font-medium')}>
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+export function ToastBar({ toast, onDismiss, onAction }) {
+  return (
+    <AnimatePresence>
+      {toast && (
+        <motion.div
+          key={toast.id}
+          initial={{ opacity: 0, y: -12, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -8, scale: 0.97 }}
+          transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          role="status"
+          aria-live="polite"
+          className={cn(
+            'fixed top-safe left-1/2 -translate-x-1/2 z-[70] max-w-[calc(100%-32px)] px-3.5 py-2 rounded-full border shadow-lg inline-flex items-center gap-2.5 text-[13px] font-medium',
+            toast.tone === 'error'
+              ? 'bg-error-container text-on-error-container border-error/30'
+              : 'bg-surface text-on-surface border-outline-variant'
+          )}
+        >
+          <span className="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+            <Check size={13} strokeWidth={2.4} />
+          </span>
+          <span className="truncate">{toast.message}</span>
+          {toast.actionLabel && (
+            <button
+              type="button"
+              onClick={() => {
+                onAction?.();
+                onDismiss?.();
+              }}
+              className="px-2.5 py-0.5 rounded-full bg-surface-low border border-outline-variant/60 text-[12px] font-semibold text-primary shrink-0 cursor-pointer"
+            >
+              {toast.actionLabel}
+            </button>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

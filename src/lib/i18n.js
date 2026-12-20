@@ -13,6 +13,7 @@ export const SHIFT_TYPE_LABELS = {
 const DICT = {
   vi: {
     appName: 'Salary Tracker',
+    home: 'Trang chủ',
     weekIncome: 'Thu nhập tuần',
     totalHours: 'Tổng giờ',
     shiftsCount: 'Số ca',
@@ -37,7 +38,7 @@ const DICT = {
     deduction: 'Khấu trừ',
     otRate: 'Hệ số OT',
     note: 'Ghi chú',
-    notePh: 'Nhập ghi chú...',
+    notePh: 'Ghi chú',
     estPay: 'Dự tính thu nhập',
     editWeek: 'Sửa tuần',
     weekName: 'Tên tuần',
@@ -152,6 +153,7 @@ const DICT = {
   },
   en: {
     appName: 'Salary Tracker',
+    home: 'Home',
     weekIncome: 'Weekly Income',
     totalHours: 'Total Hours',
     shiftsCount: 'Shifts',
@@ -291,6 +293,7 @@ const DICT = {
   },
   ja: {
     appName: 'Salary Tracker',
+    home: 'ホーム',
     weekIncome: '今週の収入',
     totalHours: '合計時間',
     shiftsCount: 'シフト数',

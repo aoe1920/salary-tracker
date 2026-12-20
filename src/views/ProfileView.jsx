@@ -1,0 +1,468 @@
+import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  Briefcase,
+  ChevronDown,
+  Coffee,
+  Flag,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  Smile,
+  Star,
+  Trash2,
+  User,
+  Zap
+} from 'lucide-react';
+import { FlagIcon, GliderTabs, ThemeToggleButton } from '@/components/ui/primitives';
+import {
+  formatMoney,
+  formatRate,
+  getMonthlySeries,
+  getWeekTotals,
+  getWorkplaceColor
+} from '@/lib/core';
+import { t } from '@/lib/i18n';
+
+const AVATAR_MAP = {
+  user: User,
+  smile: Smile,
+  zap: Zap,
+  coffee: Coffee,
+  briefcase: Briefcase,
+  star: Star
+};
+
+export function ProfileView({
+  state,
+  user,
+  theme,
+  syncState,
+  avatarIcon,
+  onToggleTheme,
+  onOpenAuth,
+  onSyncNow,
+  onSaveUsername,
+  onOpenAvatarPicker,
+  onOpenGoalModal,
+  onSetLang,
+  onSetCurrency,
+  onOpenWpModal,
+  onSetDefaultWp,
+  onDeleteWp,
+  onChangePassword,
+  onSignOut,
+  onDeleteAccount
+}) {
+  const [editingUsername, setEditingUsername] = useState(false);
+  const [usernameDraft, setUsernameDraft] = useState(user?.username || 'guest');
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pw1, setPw1] = useState('');
+  const [pw2, setPw2] = useState('');
+
+  const lang = state.settings.language;
+  const cur = state.settings.currency;
+  const txt = t(lang);
+  const AvatarComp = AVATAR_MAP[avatarIcon] || User;
+
+  const totalsAll = state.weeks.reduce(
+    (acc, w) => {
+      const wt = getWeekTotals(w, state.settings);
+      return { shifts: acc.shifts + wt.shiftCount, hours: acc.hours + wt.hours, salary: acc.salary + wt.salary };
+    },
+    { shifts: 0, hours: 0, salary: 0 }
+  );
+  const months = getMonthlySeries(state);
+  const currentMonth = months[months.length - 1];
+  const currentWeek = state.weeks[state.weeks.length - 1];
+  const currentWeekSalary = currentWeek ? getWeekTotals(currentWeek, state.settings).salary : 0;
+  const isWeeklyGoal = state.settings.goalPeriod === 'weekly';
+  const goalAmount = Number(state.settings.goalAmount) || 0;
+  const goalCurrent = isWeeklyGoal ? currentWeekSalary : currentMonth?.salary || 0;
+  const goalPct = goalAmount > 0 ? Math.min(100, Math.round((goalCurrent / goalAmount) * 100)) : 0;
+  const goalRemaining = Math.max(0, goalAmount - goalCurrent);
+  const displayName = user?.username || 'guest';
+
+  const syncLabel =
+    syncState === 'synced'
+      ? txt.synced
+      : syncState === 'syncing'
+        ? txt.syncing
+        : syncState === 'pending'
+          ? txt.pending
+          : syncState === 'offline'
+            ? txt.offline
+            : txt.guestMode;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-[80px]"
+    >
+      <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="font-display text-[17px] font-semibold leading-tight truncate">{txt.profile}</h1>
+          <p className="text-[12px] text-on-surface-variant truncate">{txt.profileSub}</p>
+        </div>
+        <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
+      </header>
+
+      <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
+        <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
+          <div className="flex items-center gap-3.5">
+            <button
+              type="button"
+              onClick={onOpenAvatarPicker}
+              aria-label={txt.chooseAvatar}
+              className="relative w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:scale-95"
+            >
+              <AvatarComp size={26} />
+              <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-surface border border-outline-variant text-on-surface flex items-center justify-center">
+                <Pencil size={12} />
+              </span>
+            </button>
+            <div className="flex-1 min-w-0">
+              {editingUsername ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const clean = usernameDraft.trim().replace(/^@+/, '');
+                    if (clean) onSaveUsername(clean);
+                    setEditingUsername(false);
+                  }}
+                  className="flex items-center gap-1.5"
+                >
+                  <input
+                    type="text"
+                    required
+                    value={usernameDraft}
+                    onChange={(e) => setUsernameDraft(e.target.value)}
+                    placeholder="Tên người dùng"
+                    className="w-full min-h-9 px-2.5 py-1 rounded-[10px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface"
+                  />
+                  <button
+                    type="submit"
+                    className="min-h-9 px-3 rounded-full bg-primary text-on-primary text-[12px] font-semibold shrink-0 cursor-pointer"
+                  >
+                    {txt.save}
+                  </button>
+                </form>
+              ) : (
+                <div className="flex items-center gap-1">
+                  <span className="font-display text-[18px] font-semibold truncate">@{displayName}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUsernameDraft(displayName);
+                      setEditingUsername(true);
+                    }}
+                    aria-label={txt.edit}
+                    className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer"
+                  >
+                    <Pencil size={14} />
+                  </button>
+                </div>
+              )}
+              <p className="text-[12px] text-on-surface-variant truncate">{syncLabel}</p>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-outline-variant/50 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldCheck size={18} className="text-on-surface-variant shrink-0" />
+              <span className="text-[12px] truncate">{user ? user.email || 'Cloud linked' : txt.guestMode}</span>
+            </div>
+            {!user ? (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="min-h-8 px-3 py-1 rounded-full bg-primary text-on-primary text-[12px] font-semibold shrink-0 cursor-pointer"
+              >
+                {txt.signIn}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onSyncNow}
+                className="min-h-8 px-3 py-1 rounded-full bg-surface-container text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer"
+              >
+                Sync
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section aria-label={txt.accountStats} className="grid grid-cols-3 gap-2">
+          <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-0.5">
+            <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weeks}</span>
+            <span className="font-display text-[18px] font-semibold tabular-nums">{state.weeks.length}</span>
+          </article>
+          <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-0.5">
+            <span className="text-[12px] font-semibold text-on-surface-variant">{txt.shifts}</span>
+            <span className="font-display text-[18px] font-semibold tabular-nums">{totalsAll.shifts}</span>
+          </article>
+          <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-0.5">
+            <span className="text-[12px] font-semibold text-on-surface-variant">{txt.hours}</span>
+            <span className="font-display text-[18px] font-semibold tabular-nums">{Math.round(totalsAll.hours)}h</span>
+          </article>
+        </section>
+
+        <section aria-label={txt.incomeGoals} className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+          <header className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[15px] font-semibold">{txt.incomeGoals}</h2>
+              <p className="text-[12px] text-on-surface-variant">{isWeeklyGoal ? txt.weekly : txt.monthly}</p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenGoalModal}
+              className="inline-flex items-center gap-1 min-h-9 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer active:scale-95"
+            >
+              <Flag size={14} />
+              <span>{txt.setGoal}</span>
+            </button>
+          </header>
+
+          {goalAmount > 0 ? (
+            <div className="p-3 rounded-[12px] bg-surface-low border border-outline-variant/60 flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[12px] tabular-nums">
+                  {formatMoney(goalCurrent, cur)} / {formatMoney(goalAmount, cur)}
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-primary-container font-mono text-[12px] text-on-primary-container tabular-nums">
+                  {goalPct}%
+                </span>
+              </div>
+              <div className="h-2.5 w-full rounded-full bg-surface-high overflow-hidden">
+                <motion.div
+                  initial={false}
+                  animate={{ width: `${goalPct}%` }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 30 }}
+                  className="h-full rounded-full bg-primary"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] text-on-surface-variant tabular-nums">
+                  {goalRemaining > 0 ? `${formatMoney(goalRemaining, cur)} ${txt.toGo}` : txt.goalHit}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-on-secondary-container">
+                  <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
+                  <span>{goalPct >= 100 ? txt.goalHit : txt.onTrack}</span>
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className="text-[12px] text-on-surface-variant">{txt.noData}</p>
+          )}
+        </section>
+
+        <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[13px] font-semibold">{txt.language}</h2>
+            <GliderTabs
+              layoutId="profile-lang-glider"
+              size="sm"
+              value={lang}
+              onChange={onSetLang}
+              options={[
+                { value: 'vi', ariaLabel: 'Tiếng Việt', label: <FlagIcon lang="vi" /> },
+                { value: 'en', ariaLabel: 'English', label: <FlagIcon lang="en" /> },
+                { value: 'ja', ariaLabel: '日本語', label: <FlagIcon lang="ja" /> }
+              ]}
+            />
+          </div>
+          <div className="pt-3 border-t border-outline-variant/50 flex items-center justify-between gap-3">
+            <span className="text-[13px] font-semibold">{txt.currency}</span>
+            <GliderTabs
+              layoutId="profile-cur-glider"
+              variant="primary"
+              size="sm"
+              value={cur}
+              onChange={onSetCurrency}
+              options={[
+                { value: 'VND', label: 'đ' },
+                { value: 'JPY', label: '¥' },
+                { value: 'USD', label: '$' }
+              ]}
+            />
+          </div>
+        </section>
+
+        <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+          <header className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[15px] font-semibold">{txt.workplaceManager}</h2>
+              <p className="text-[12px] text-on-surface-variant">{txt.wpSub}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenWpModal(null)}
+              className="inline-flex items-center gap-1 min-h-9 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer active:scale-95"
+            >
+              <Plus size={15} />
+              <span>{txt.add}</span>
+            </button>
+          </header>
+
+          <div className="flex flex-col gap-2">
+            {state.settings.workplaces.length === 0 ? (
+              <p className="text-[12px] text-on-surface-variant text-center py-2">{txt.noWpHint}</p>
+            ) : (
+              state.settings.workplaces.map((wp) => {
+                const c = getWorkplaceColor(wp, state.settings);
+                const isDef = state.settings.defaultWorkplace === wp;
+                const rate = state.settings.workplaceRates[wp] || 0;
+                return (
+                  <div
+                    key={wp}
+                    className="p-3 rounded-[12px] bg-surface-low border border-outline-variant/60 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: c.hex }} />
+                        <span className="text-[13px] font-semibold truncate">{wp}</span>
+                        {isDef && (
+                          <span className="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container text-[11px] font-semibold shrink-0">
+                            {txt.defaultTag}
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-mono text-[12px] text-on-surface-variant tabular-nums mt-0.5 pl-4">
+                        {formatRate(rate, cur)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {!isDef && (
+                        <button
+                          type="button"
+                          onClick={() => onSetDefaultWp(wp)}
+                          className="min-h-8 px-2.5 rounded-full bg-surface border border-outline-variant text-[11px] font-semibold cursor-pointer"
+                        >
+                          {txt.setDefault}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onOpenWpModal(wp)}
+                        aria-label={txt.edit}
+                        className="w-9 h-9 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer"
+                      >
+                        <Pencil size={16} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteWp(wp)}
+                        aria-label={txt.delete}
+                        className="w-9 h-9 rounded-full inline-flex items-center justify-center text-error hover:bg-surface-container cursor-pointer"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </section>
+
+        {user && (
+          <>
+            <section className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setPwOpen((v) => !v);
+                  setPw1('');
+                  setPw2('');
+                }}
+                aria-expanded={pwOpen}
+                className="w-full p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low"
+              >
+                <div>
+                  <h2 className="text-[15px] font-semibold">{txt.changePassword}</h2>
+                  <p className="text-[12px] text-on-surface-variant">{txt.pwSub}</p>
+                </div>
+                <ChevronDown size={20} className={`text-on-surface-variant transition-transform duration-200 ${pwOpen ? 'rotate-180' : ''}`} />
+              </button>
+              <AnimatePresence initial={false}>
+                {pwOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="overflow-hidden"
+                  >
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        onChangePassword(pw1, pw2, () => {
+                          setPwOpen(false);
+                          setPw1('');
+                          setPw2('');
+                        });
+                      }}
+                      className="px-4 pb-4 pt-3 border-t border-outline-variant/50 flex flex-col gap-2.5"
+                    >
+                      <input
+                        type="password"
+                        minLength={6}
+                        required
+                        value={pw1}
+                        onChange={(e) => setPw1(e.target.value)}
+                        placeholder={txt.newPw}
+                        className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+                      />
+                      <input
+                        type="password"
+                        minLength={6}
+                        required
+                        value={pw2}
+                        onChange={(e) => setPw2(e.target.value)}
+                        placeholder={txt.confirmPw}
+                        className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+                      />
+                      <button
+                        type="submit"
+                        className="min-h-[44px] px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+                      >
+                        {txt.save}
+                      </button>
+                    </form>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </section>
+
+            <section className="pt-1 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-[0.98]"
+              >
+                {txt.signOut}
+              </button>
+              <button
+                type="button"
+                onClick={onDeleteAccount}
+                className="w-full min-h-[44px] px-5 py-2.5 rounded-full border border-error/40 text-error text-[13px] font-semibold cursor-pointer active:scale-[0.98]"
+              >
+                {txt.deleteAccount}
+              </button>
+            </section>
+          </>
+        )}
+
+        <footer className="pt-2 pb-1 flex items-center justify-center gap-2 text-[12px] text-on-surface-variant">
+          <span>© 2026 Salary Tracker</span>
+          <span>·</span>
+          <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:text-on-surface">
+            aoe1920
+          </a>
+        </footer>
+      </main>
+    </motion.div>
+  );
+}
