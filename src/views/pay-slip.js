@@ -9,6 +9,7 @@ import {
 } from '../lib/core.js';
 import { DAY_LABELS, SHIFT_TYPE_LABELS, t } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
+import appLogo from '../assets/logo.png';
 import { renderLangSwitcher, renderThemeButton } from './shared.js';
 
 export function renderPaySlipCanvas(state, week, opts) {
@@ -236,9 +237,7 @@ export function renderPaySlip(ctx) {
         <article class="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
           <header class="flex items-start justify-between gap-3 pb-3 border-b border-dashed border-outline-variant">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-[12px] bg-primary text-on-primary flex items-center justify-center shrink-0">
-                ${icon('wallet', 18)}
-              </div>
+              <img src="${appLogo}" alt="${escapeHtml(txt.appName)}" class="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
               <div class="min-w-0">
                 <p class="text-[13px] font-semibold leading-tight truncate">${escapeHtml(txt.appName)}</p>
                 <p class="font-mono text-[12px] text-on-surface-variant truncate">@${escapeHtml(username)}</p>

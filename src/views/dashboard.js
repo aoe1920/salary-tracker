@@ -14,10 +14,11 @@ import {
 } from '../lib/core.js';
 import { DAY_LABELS, SHIFT_TYPE_LABELS, t } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
-import { renderLangSwitcher, renderThemeButton } from './shared.js';
+import appLogo from '../assets/logo.png';
+import { renderThemeButton } from './shared.js';
 
 export function renderDashboard(ctx) {
-  const { state, currentWeek, theme, user, syncState, langMenuOpen } = ctx;
+  const { state, currentWeek, theme, user, syncState } = ctx;
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
@@ -64,9 +65,7 @@ export function renderDashboard(ctx) {
     <div class="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col relative pb-[104px] animate-view-enter">
       <header class="sticky top-0 z-20 bg-bg/88 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-[12px] bg-primary text-on-primary flex items-center justify-center shrink-0">
-            ${icon('clock', 19)}
-          </div>
+          <img src="${appLogo}" alt="${escapeHtml(txt.appName)}" class="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
           <div class="min-w-0">
             <h1 class="font-display text-[15px] font-semibold leading-tight truncate">${escapeHtml(txt.appName)}</h1>
             <div class="flex items-center gap-1.5">
@@ -77,7 +76,6 @@ export function renderDashboard(ctx) {
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0 relative">
-          ${renderLangSwitcher(lang, langMenuOpen, 'right-12')}
           ${renderThemeButton(theme)}
           <button type="button" data-action="nav" data-to="profile" aria-label="${escapeHtml(txt.profile)}" class="inline-flex items-center justify-center w-10 h-10 rounded-full border shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 transition-transform ${user ? 'bg-primary-container text-on-primary-container border-primary/40' : 'bg-surface text-on-surface border-outline-variant'}">
             ${user ? `<span class="font-display text-[14px] font-bold">${escapeHtml(user.username.charAt(0).toUpperCase())}</span>` : icon('user', 19)}

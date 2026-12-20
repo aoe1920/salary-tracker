@@ -1,10 +1,11 @@
 import { escapeHtml } from '../lib/core.js';
 import { t } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
-import { renderLangSwitcher, renderThemeButton } from './shared.js';
+import appLogo from '../assets/logo.png';
+import { renderThemeButton } from './shared.js';
 
 export function renderAuth(ctx) {
-  const { state, theme, authTab, authShowPw, langMenuOpen } = ctx;
+  const { state, theme, authTab, authShowPw } = ctx;
   const lang = state.settings.language;
   const txt = t(lang);
 
@@ -16,16 +17,13 @@ export function renderAuth(ctx) {
           <span>${escapeHtml(txt.continueGuest)}</span>
         </button>
         <div class="flex items-center gap-1.5 relative">
-          ${renderLangSwitcher(lang, langMenuOpen, 'right-12')}
           ${renderThemeButton(theme)}
         </div>
       </header>
 
       <main class="flex-1 px-4 pt-4 pb-6 flex flex-col justify-center gap-5">
         <div class="flex flex-col items-center text-center gap-2">
-          <div class="w-12 h-12 rounded-[16px] bg-primary text-on-primary flex items-center justify-center">
-            ${icon('clock', 24)}
-          </div>
+          <img src="${appLogo}" alt="${escapeHtml(txt.appName)}" class="w-14 h-14 rounded-[16px] object-cover" />
           <div>
             <h1 class="font-display text-[22px] font-semibold">${escapeHtml(txt.appName)}</h1>
             <p class="text-[12px] text-on-surface-variant">${escapeHtml(txt.guestMode)}</p>
