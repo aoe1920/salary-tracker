@@ -1,0 +1,154 @@
+import { createClient } from '@supabase/supabase-js';
+import { normalizeState } from './core.js';
+import { clearUserStorage, isPendingSync, loadAppState, saveAppState, saveSessionUser, setPendingSync } from './storage.js';
+
+const url = String(import.meta.env.VITE_SUPABASE_URL || '').trim();
+const key = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+
+export const isSupabaseReady = Boolean(url && key);
+
+export const supabase = isSupabaseReady
+  ? createClient(url, key, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    })
+  : null;
+
+export function mapAuthUser(user) {
+  if (!user) return null;
+  const email = user.email || '';
+  const metaName = user.user_metadata?.username || user.user_metadata?.full_name || email.split('@')[0] || 'user';
+  const username = String(metaName).trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24) || 'user';
+  const isGoogleLinked = user.app_metadata?.provider === 'google' || Boolean(user.identities?.some((i) => i.provider === 'google'));
+  return { id: user.id, email, username, isGoogleLinked };
+}
+
+export function toLoginEmail(identifier) {
+  const clean = String(identifier || '').trim().toLowerCase();
+  if (clean.includes('@')) return clean;
+  return `${clean.replace(/[^a-z0-9_.-]/g, '')}@salarytracker.local`;
+}
+
+export async function restoreSession() {
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getSession();
+  const mapped = mapAuthUser(data.session?.user || null);
+  await saveSessionUser(mapped);
+  return mapped;
+}
+
+export async function pushCloudState(state, user) {
+  if (!supabase || !user?.id) return false;
+  if (!navigator.onLine) {
+    await setPendingSync(user.id, true);
+    return false;
+  }
+  const { error } = await supabase.from('user_salary_data').upsert(
+    {
+      user_id: user.id,
+      username: user.username || '',
+      weeks: state.weeks,
+      settings: state.settings,
+      updated_at: new Date().toISOString()
+    },
+    { onConflict: 'user_id' }
+  );
+  await setPendingSync(user.id, Boolean(error));
+  return !error;
+}
+
+export async function pullCloudState(user, fallbackLang = 'vi') {
+  if (!supabase || !user?.id || !navigator.onLine) return null;
+  const { data, error } = await supabase
+    .from('user_salary_data')
+    .select('user_id, username, weeks, settings, updated_at')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (error || !data) return null;
+
+  const local = await loadAppState(user.id, fallbackLang);
+  const cloudTs = data.updated_at ? Date.parse(data.updated_at) || 0 : 0;
+  const pending = await isPendingSync(user.id);
+
+  if (pending && local.updatedAt >= cloudTs) {
+    await pushCloudState(local, user);
+    return local;
+  }
+
+  const merged = normalizeState(
+    {
+      weeks: data.weeks,
+      settings: data.settings,
+      updatedAt: cloudTs || Date.now()
+    },
+    fallbackLang
+  );
+  await saveAppState(merged, user.id);
+  await setPendingSync(user.id, false);
+  if (data.username && data.username !== user.username) {
+    await saveSessionUser({ ...user, username: data.username });
+  }
+  return merged;
+}
+
+export async function signInCredentials(identifier, password) {
+  if (!supabase) throw new Error('Supabase chưa được cấu hình');
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: toLoginEmail(identifier),
+    password
+  });
+  if (error) throw new Error(error.message);
+  const mapped = mapAuthUser(data.user);
+  await saveSessionUser(mapped);
+  return mapped;
+}
+
+export async function registerCredentials(identifier, password) {
+  if (!supabase) throw new Error('Supabase chưa được cấu hình');
+  const clean = String(identifier || '').trim().toLowerCase();
+  const username = clean.includes('@') ? clean.split('@')[0] : clean;
+  const { data, error } = await supabase.auth.signUp({
+    email: toLoginEmail(clean),
+    password,
+    options: { data: { username } }
+  });
+  if (error) throw new Error(error.message);
+  const mapped = mapAuthUser(data.user);
+  if (mapped) await saveSessionUser(mapped);
+  return mapped;
+}
+
+export async function signInGoogle() {
+  if (!supabase) throw new Error('Supabase chưa được cấu hình');
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
+  if (error) throw new Error(error.message);
+}
+
+export async function sendPasswordReset(email) {
+  if (!supabase) throw new Error('Supabase chưa được cấu hình');
+  const { error } = await supabase.auth.resetPasswordForEmail(String(email || '').trim());
+  if (error) throw new Error(error.message);
+}
+
+export async function changeUserPassword(newPassword) {
+  if (!supabase) throw new Error('Supabase chưa được cấu hình');
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error) throw new Error(error.message);
+}
+
+export async function signOutAccount() {
+  if (supabase) await supabase.auth.signOut();
+  await saveSessionUser(null);
+}
+
+export async function deleteAccountAndData(userId) {
+  if (!supabase || !userId) return;
+  const { error } = await supabase.rpc('delete_own_account');
+  if (error) throw new Error(error.message);
+  await clearUserStorage(userId);
+  await saveSessionUser(null);
+  await supabase.auth.signOut();
+}

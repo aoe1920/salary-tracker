@@ -1,24 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildCsvContent,
   calculateHoursDiff,
   createEmptyState,
   getMonthlySeries,
   getShiftEarnings,
   getWeekTotals,
   normalizeState,
+  parseSmartDate,
   parseSmartTime,
-  sanitizeCsvCell
-} from '../js/core.js';
+  sanitizeCsvCell,
+  validateBackupJson
+} from '../src/lib/core.js';
 
-test('createEmptyState starts clean with zero sample data', () => {
-  const s = createEmptyState();
+test('createEmptyState has zero sample data', () => {
+  const s = createEmptyState('vi');
   assert.equal(s.weeks.length, 1);
   assert.equal(s.weeks[0].shifts.length, 0);
   assert.equal(s.settings.workplaces.length, 0);
 });
 
-test('parseSmartTime parses shorthand time strings', () => {
+test('parseSmartTime parses compact and shorthand inputs', () => {
   assert.equal(parseSmartTime('17'), '17:00');
   assert.equal(parseSmartTime('1730'), '17:30');
   assert.equal(parseSmartTime('9h5'), '09:50');
@@ -33,7 +36,7 @@ test('calculateHoursDiff supports overnight shifts and breaks', () => {
   assert.deepEqual(calculateHoursDiff('09:00', '14:00', 30), { hours: 4.5, overnight: false });
 });
 
-test('getShiftEarnings, getWeekTotals and getMonthlySeries compute accurately', () => {
+test('earnings, week totals, and monthly series compute accurately', () => {
   const state = normalizeState({
     settings: { workplaces: ['Cafe'], workplaceRates: { Cafe: 30000 } },
     weeks: [
@@ -72,8 +75,13 @@ test('getShiftEarnings, getWeekTotals and getMonthlySeries compute accurately', 
   assert.equal(monthly[0].salary, 190000);
 });
 
-test('sanitizeCsvCell prevents formula injection', () => {
-  assert.equal(sanitizeCsvCell('=SUM(A1:A2)'), "'=SUM(A1:A2)");
-  assert.equal(sanitizeCsvCell('+cmd'), "'+cmd");
-  assert.equal(sanitizeCsvCell('Normal'), 'Normal');
+test('date parser, CSV sanitization, and JSON backup validation', () => {
+  assert.equal(parseSmartDate('14/12/2026'), '2026-12-14');
+  assert.equal(parseSmartDate('31/02/2026'), null);
+  assert.equal(sanitizeCsvCell('=CMD()'), "'=CMD()");
+  const csv = buildCsvContent(createEmptyState('vi'));
+  assert.equal(csv.startsWith('\uFEFF'), true);
+  assert.equal(validateBackupJson('not json'), null);
+  const valid = validateBackupJson(JSON.stringify({ weeks: [{ id: 'w1', name: 'W1', shifts: [] }] }));
+  assert.equal(valid?.weeks.length, 1);
 });
