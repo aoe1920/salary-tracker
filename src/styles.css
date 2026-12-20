@@ -145,6 +145,10 @@ body,
   padding-bottom: max(env(safe-area-inset-bottom), 14px);
 }
 
+.mb-safe {
+  margin-bottom: max(env(safe-area-inset-bottom), 16px);
+}
+
 @keyframes view-enter {
   from {
     opacity: 0;

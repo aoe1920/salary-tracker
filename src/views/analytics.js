@@ -1,157 +1,225 @@
 import {
   escapeHtml,
+  formatHoursLong,
   formatMoney,
+  formatRate,
   formatShortMoney,
   getMonthlySeries,
-  getWeekDateRange,
   getWeekTotals,
   getWorkplaceBreakdown,
   getWorkplaceColor
 } from '../lib/core.js';
 import { t } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
+import { renderLangSwitcher, renderThemeButton } from './shared.js';
 
 export function renderAnalytics(ctx) {
-  const { state, currentWeek, analyticsTab, analyticsFilter, theme } = ctx;
+  const { state, theme, analyticsTab, analyticsFilter, monthlyRange, selectedMonthKey, langMenuOpen } = ctx;
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
+  const year = new Date().getFullYear();
 
-  const filteredWeeks =
-    analyticsFilter === 'week' ? [currentWeek] : analyticsFilter === 'recent' ? state.weeks.slice(-4) : state.weeks;
-  const totalSalary = filteredWeeks.reduce((acc, w) => acc + getWeekTotals(w, state.settings).salary, 0);
-  const totalHours = Math.round(filteredWeeks.reduce((acc, w) => acc + getWeekTotals(w, state.settings).hours, 0) * 100) / 100;
-  const totalShifts = filteredWeeks.reduce((acc, w) => acc + w.shifts.length, 0);
-  const wpStats = getWorkplaceBreakdown(filteredWeeks, state.settings);
-  const monthly = getMonthlySeries(state).slice(-12);
-  const maxMonth = Math.max(1, ...monthly.map((m) => m.salary));
+  const weeksSlice = analyticsFilter === '4w' ? state.weeks.slice(-4) : state.weeks;
+  const wpRows = getWorkplaceBreakdown(weeksSlice, state.settings);
+  const totalOverviewSalary = wpRows.reduce((s, r) => s + r.salary, 0);
+
+  const monthsAll = getMonthlySeries(state);
+  const months = monthsAll.slice(-monthlyRange);
+  const activeMonth = months.find((m) => m.key === selectedMonthKey) || months[months.length - 1];
+  const activeIdx = months.findIndex((m) => m.key === activeMonth?.key);
+  const prevMonth = activeIdx > 0 ? months[activeIdx - 1] : null;
+  const monthDelta =
+    prevMonth && prevMonth.salary > 0
+      ? Math.round(((activeMonth.salary - prevMonth.salary) / prevMonth.salary) * 1000) / 10
+      : null;
+  const maxMonthSalary = Math.max(1, ...months.map((m) => m.salary));
+  const avgMonthSalary = months.length
+    ? months.reduce((s, m) => s + m.salary, 0) / months.length
+    : 0;
+  const avgLinePct = avgMonthSalary > 0 ? Math.min(90, Math.max(10, Math.round((avgMonthSalary / maxMonthSalary) * 100))) : 0;
 
   return `
-    <div class="min-h-[100dvh] w-full max-w-[430px] mx-auto flex flex-col bg-bg pb-[92px] animate-view-enter">
-      <header class="sticky top-0 z-20 px-4 pt-safe pb-3 bg-bg/92 backdrop-blur-md border-b border-outline-variant/60 flex items-center gap-3">
-        <button type="button" data-action="nav" data-to="dashboard" aria-label="${escapeHtml(txt.back)}" class="w-10 h-10 rounded-full bg-surface border border-outline-variant inline-flex items-center justify-center cursor-pointer shrink-0">
-          ${icon('arrowLeft', 18)}
-        </button>
-        <h1 class="font-display text-[18px] font-bold flex-1 truncate">${escapeHtml(txt.analytics)}</h1>
+    <div class="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-safe animate-view-enter">
+      <header class="sticky top-0 z-20 bg-bg/88 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" data-action="nav" data-to="dashboard" aria-label="${escapeHtml(txt.back)}" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline-variant text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95">
+            ${icon('arrowLeft', 19)}
+          </button>
+          <div class="min-w-0">
+            <h1 class="font-display text-[15px] font-semibold leading-tight truncate">${escapeHtml(txt.analytics)}</h1>
+            <p class="text-[12px] text-on-surface-variant tabular-nums truncate">${year} ${escapeHtml(txt.analyticsSub)}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0 relative">
+          ${renderLangSwitcher(lang, langMenuOpen, 'right-12')}
+          ${renderThemeButton(theme)}
+        </div>
       </header>
 
-      <main class="flex-1 px-4 pt-4 flex flex-col gap-4">
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-surface-low border border-outline-variant/60">
+      <main class="flex-1 px-4 pt-4 pb-6 flex flex-col gap-5">
+        <div class="p-1 rounded-full bg-surface-container border border-outline-variant/60 grid grid-cols-3 gap-1" role="tablist">
           ${[
-            ['overview', txt.tabOverview],
-            ['history', txt.tabHistory],
-            ['monthly', txt.tabMonthly]
+            { id: 'overview', label: txt.tabOverview },
+            { id: 'history', label: txt.tabHistory },
+            { id: 'monthly', label: txt.tabMonthly }
           ]
-            .map(([id, label]) => `<button type="button" data-action="analytics-tab" data-tab="${id}" class="h-9 rounded-full text-[12px] font-semibold cursor-pointer ${analyticsTab === id ? 'bg-primary text-on-primary' : 'text-on-surface-variant'}">${escapeHtml(label)}</button>`)
+            .map(
+              (tab) => `<button type="button" role="tab" aria-selected="${analyticsTab === tab.id ? 'true' : 'false'}" data-action="set-analytics-tab" data-tab="${tab.id}" class="min-h-9 px-2 py-1.5 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${analyticsTab === tab.id ? 'bg-surface text-on-surface border border-outline-variant/60' : 'text-on-surface-variant'}">${escapeHtml(tab.label)}</button>`
+            )
             .join('')}
         </div>
 
+        ${analyticsTab === 'monthly' ? `
+          <section class="flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="set-monthly-range" data-range="6" class="min-h-8 px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer ${monthlyRange === 6 ? 'bg-primary text-on-primary' : 'bg-surface border border-outline-variant text-on-surface-variant'}">6M</button>
+                <button type="button" data-action="set-monthly-range" data-range="12" class="min-h-8 px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer ${monthlyRange === 12 ? 'bg-primary text-on-primary' : 'bg-surface border border-outline-variant text-on-surface-variant'}">${year}</button>
+              </div>
+              <span class="font-mono text-[12px] text-on-surface-variant tabular-nums">Avg: ${escapeHtml(formatShortMoney(avgMonthSalary, cur))}</span>
+            </div>
+
+            ${activeMonth ? `
+              <article class="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1.5">
+                <header class="flex items-center justify-between gap-2">
+                  <span class="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">${escapeHtml(activeMonth.label)}</span>
+                  ${monthDelta !== null ? `
+                    <span class="px-2.5 py-0.5 rounded-full bg-primary-container font-mono text-[12px] text-on-primary-container tabular-nums">${monthDelta >= 0 ? '+' : ''}${monthDelta}%</span>
+                  ` : ''}
+                </header>
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-display text-[28px] font-bold leading-tight tabular-nums">${escapeHtml(formatMoney(activeMonth.salary, cur))}</p>
+                  <span class="font-mono text-[12px] text-on-surface-variant tabular-nums shrink-0">${activeMonth.hours > 0 ? escapeHtml(formatRate(activeMonth.salary / activeMonth.hours, cur)) : '0/h'}</span>
+                </div>
+              </article>
+
+              <div class="grid grid-cols-2 gap-2.5 items-stretch">
+                <article class="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
+                  <span class="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">${escapeHtml(txt.totalHours)}</span>
+                  <p class="font-display text-[22px] font-semibold tabular-nums">${escapeHtml(formatHoursLong(activeMonth.hours))}</p>
+                </article>
+                <article class="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
+                  <span class="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">${escapeHtml(txt.shiftsCount)}</span>
+                  <p class="font-display text-[22px] font-semibold tabular-nums">${activeMonth.shifts} ${escapeHtml(txt.shifts.toLowerCase())}</p>
+                </article>
+              </div>
+            ` : ''}
+
+            <article class="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+              <header class="flex items-center justify-between gap-2">
+                <span class="text-[13px] font-semibold truncate">${escapeHtml(txt.monthlyChart)}</span>
+                <span class="font-mono text-[12px] text-on-surface-variant tabular-nums shrink-0">${escapeHtml(txt.tapBar)}</span>
+              </header>
+              <div class="relative pt-4 pb-1">
+                ${avgLinePct > 0 ? `<div class="absolute left-0 right-0 border-t border-dashed border-outline-variant pointer-events-none" style="bottom: calc(${avgLinePct}% * 0.72 + 24px)"></div>` : ''}
+                <div class="grid ${monthlyRange === 12 ? 'grid-cols-6' : 'grid-cols-6'} gap-2 items-end h-44">
+                  ${months
+                    .slice(monthlyRange === 12 ? -12 : -6)
+                    .map((m) => {
+                      const active = activeMonth && m.key === activeMonth.key;
+                      const pct = m.salary > 0 ? Math.max(10, Math.round((m.salary / maxMonthSalary) * 100)) : 4;
+                      return `<button type="button" data-action="select-month" data-month-key="${escapeHtml(m.key)}" class="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer">
+                        <span class="font-mono text-[11px] tabular-nums ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}">${escapeHtml(formatShortMoney(m.salary, cur))}</span>
+                        <div class="w-full rounded-[10px] transition-colors ${active ? 'bg-primary' : 'bg-surface-high'}" style="height:${pct}%"></div>
+                        <span class="font-mono text-[11px] ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}">${escapeHtml(m.label.split(' ')[0])}</span>
+                      </button>`;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            </article>
+
+            <div class="flex flex-col gap-2">
+              <h2 class="text-[15px] font-semibold">${escapeHtml(txt.monthlyBreakdown)}</h2>
+              <div class="rounded-[16px] overflow-hidden bg-surface border border-outline-variant divide-y divide-outline-variant/50">
+                ${months.length === 0 ? `<p class="p-4 text-[13px] text-on-surface-variant text-center">${escapeHtml(txt.noData)}</p>` : [...months]
+                  .reverse()
+                  .filter((m) => m.shifts > 0 || m.key === activeMonth?.key)
+                  .map(
+                    (m) => `<button type="button" data-action="select-month" data-month-key="${escapeHtml(m.key)}" class="w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low ${activeMonth?.key === m.key ? 'bg-surface-low' : ''}">
+                      <div>
+                        <p class="text-[13px] font-semibold">${escapeHtml(m.label)}</p>
+                        <p class="font-mono text-[12px] text-on-surface-variant tabular-nums">${m.shifts} ${escapeHtml(txt.shifts.toLowerCase())} · ${escapeHtml(formatHoursLong(m.hours))}</p>
+                      </div>
+                      <span class="text-[15px] font-semibold tabular-nums">${escapeHtml(formatMoney(m.salary, cur))}</span>
+                    </button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </section>
+        ` : ''}
+
         ${analyticsTab === 'overview' ? `
-          <div class="flex items-center gap-1.5">
-            ${[
-              ['week', txt.filterWeek],
-              ['recent', txt.filter4w],
-              ['all', txt.filterAll]
-            ]
-              .map(([id, label]) => `<button type="button" data-action="analytics-filter" data-filter="${id}" class="h-8 px-3 rounded-full text-[12px] font-semibold border cursor-pointer ${analyticsFilter === id ? 'bg-primary-container text-on-primary-container border-primary/30' : 'bg-surface text-on-surface-variant border-outline-variant'}">${escapeHtml(label)}</button>`)
-              .join('')}
-          </div>
+          <section class="flex flex-col gap-3">
+            <div class="flex items-center gap-1.5">
+              ${[
+                { id: '4w', label: txt.filter4w },
+                { id: 'all', label: txt.filterAll }
+              ]
+                .map(
+                  (f) => `<button type="button" data-action="set-analytics-filter" data-filter="${f.id}" class="min-h-8 px-3 py-1 rounded-full text-[12px] font-semibold cursor-pointer ${analyticsFilter === f.id ? 'bg-primary text-on-primary' : 'bg-surface border border-outline-variant text-on-surface-variant'}">${escapeHtml(f.label)}</button>`
+                )
+                .join('')}
+            </div>
 
-          <div class="grid grid-cols-3 gap-2">
-            <div class="rounded-[14px] bg-surface border border-outline-variant/80 p-3">
-              <p class="text-[10px] text-on-surface-variant truncate">${escapeHtml(txt.weekIncome)}</p>
-              <p class="font-mono text-[13px] font-bold tabular-nums mt-1 truncate">${escapeHtml(formatMoney(totalSalary, cur))}</p>
-            </div>
-            <div class="rounded-[14px] bg-surface border border-outline-variant/80 p-3">
-              <p class="text-[10px] text-on-surface-variant truncate">${escapeHtml(txt.hours)}</p>
-              <p class="font-mono text-[13px] font-bold tabular-nums mt-1">${totalHours.toFixed(1)}h</p>
-            </div>
-            <div class="rounded-[14px] bg-surface border border-outline-variant/80 p-3">
-              <p class="text-[10px] text-on-surface-variant truncate">${escapeHtml(txt.shifts)}</p>
-              <p class="font-mono text-[13px] font-bold tabular-nums mt-1">${totalShifts}</p>
-            </div>
-          </div>
-
-          <div class="rounded-[16px] bg-surface border border-outline-variant/80 p-4 flex flex-col gap-3">
-            <p class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.workplace)}</p>
-            ${wpStats.length === 0 ? `<p class="text-[13px] text-on-surface-variant py-4 text-center">${escapeHtml(txt.noData)}</p>` : wpStats.map((wp) => {
-              const color = getWorkplaceColor(wp.workplace, state.settings);
-              return `<div class="flex flex-col gap-1">
-                <div class="flex items-center justify-between text-[13px] gap-2">
-                  <span class="inline-flex items-center gap-2 min-w-0 font-medium">
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background:${color.hex}"></span>
-                    <span class="truncate">${escapeHtml(wp.workplace)}</span>
-                  </span>
-                  <span class="font-mono text-[12px] font-semibold tabular-nums shrink-0">${escapeHtml(formatMoney(wp.salary, cur))} (${wp.share}%)</span>
+            <article class="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+              <h2 class="text-[13px] font-semibold">${escapeHtml(txt.wpBreakdown)}</h2>
+              ${wpRows.length === 0 ? `<p class="text-[13px] text-on-surface-variant">${escapeHtml(txt.noData)}</p>` : `
+                <div class="flex flex-col gap-2.5">
+                  ${wpRows
+                    .map((r) => {
+                      const c = getWorkplaceColor(r.name, state.settings);
+                      const pct = totalOverviewSalary > 0 ? Math.round((r.salary / totalOverviewSalary) * 100) : 0;
+                      return `<div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-2 text-[14px] min-w-0">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.hex}"></span>
+                          <span class="truncate">${escapeHtml(r.name)}</span>
+                        </span>
+                        <span class="font-mono text-[13px] tabular-nums shrink-0">${escapeHtml(formatMoney(r.salary, cur))} (${pct}%)</span>
+                      </div>`;
+                    })
+                    .join('')}
                 </div>
-                <div class="h-2 rounded-full bg-surface-container overflow-hidden">
-                  <div class="h-full rounded-full" style="width:${Math.max(4, wp.share)}%;background:${color.hex}"></div>
-                </div>
-              </div>`;
-            }).join('')}
-          </div>
+              `}
+            </article>
+          </section>
         ` : ''}
 
         ${analyticsTab === 'history' ? `
-          <div class="flex flex-col gap-2">
-            ${[...state.weeks].reverse().map((w) => {
-              const wt = getWeekTotals(w, state.settings);
-              return `<div class="rounded-[16px] bg-surface border border-outline-variant/80 p-3 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <p class="text-[14px] font-semibold truncate">${escapeHtml(w.name)}</p>
-                  <p class="font-mono text-[11px] text-on-surface-variant tabular-nums">${escapeHtml(getWeekDateRange(w))} · ${wt.shiftCount} ${escapeHtml(txt.shifts)} · ${wt.hours.toFixed(1)}h</p>
-                </div>
-                <div class="flex items-center gap-1 shrink-0">
-                  <span class="font-mono text-[13px] font-bold tabular-nums mr-1">${escapeHtml(formatMoney(wt.salary, cur))}</span>
-                  <button type="button" data-action="jump-week" data-week-id="${escapeHtml(w.id)}" class="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-surface-container cursor-pointer">${icon('arrowUpRight', 16)}</button>
-                  <button type="button" data-action="delete-week" data-week-id="${escapeHtml(w.id)}" class="w-8 h-8 rounded-full inline-flex items-center justify-center text-error hover:bg-error-container/50 cursor-pointer">${icon('trash2', 15)}</button>
-                </div>
-              </div>`;
-            }).join('')}
-          </div>
+          <section class="flex flex-col gap-3">
+            <div class="rounded-[16px] overflow-hidden bg-surface border border-outline-variant divide-y divide-outline-variant/50">
+              ${[...state.weeks]
+                .reverse()
+                .map((w) => {
+                  const wt = getWeekTotals(w, state.settings);
+                  return `<button type="button" data-action="open-week" data-week-id="${escapeHtml(w.id)}" class="w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low">
+                    <div class="min-w-0">
+                      <p class="text-[13px] font-semibold truncate">${escapeHtml(w.name)}</p>
+                      <p class="font-mono text-[12px] text-on-surface-variant tabular-nums">${wt.shiftCount} ${escapeHtml(txt.shifts.toLowerCase())} · ${escapeHtml(formatHoursLong(wt.hours))}</p>
+                    </div>
+                    <span class="text-[15px] font-semibold tabular-nums shrink-0">${escapeHtml(formatMoney(wt.salary, cur))}</span>
+                  </button>`;
+                })
+                .join('')}
+            </div>
+          </section>
         ` : ''}
 
-        ${analyticsTab === 'monthly' ? `
-          <div class="rounded-[16px] bg-surface border border-outline-variant/80 p-4">
-            ${monthly.length === 0 ? `<p class="text-[13px] text-on-surface-variant py-8 text-center">${escapeHtml(txt.noData)}</p>` : `
-              <div class="flex items-end gap-2 h-[140px] overflow-x-auto no-scrollbar pt-4">
-                ${monthly.map((m) => {
-                  const pct = Math.max(12, Math.round((m.salary / maxMonth) * 100));
-                  return `<div class="flex-1 min-w-[40px] flex flex-col items-center justify-end gap-1.5 h-full">
-                    <span class="font-mono text-[10px] text-on-surface-variant tabular-nums">${escapeHtml(formatShortMoney(m.salary, cur))}</span>
-                    <div class="w-full max-w-[30px] rounded-t-[6px] bg-primary" style="height:${pct}%"></div>
-                    <span class="font-mono text-[10px] text-on-surface-variant">${escapeHtml(m.label)}</span>
-                  </div>`;
-                }).join('')}
-              </div>
-            `}
-          </div>
-          <div class="flex flex-col gap-2">
-            ${[...monthly].reverse().map((m) => `
-              <div class="rounded-[14px] bg-surface border border-outline-variant/80 p-3.5 flex items-center justify-between">
-                <div>
-                  <p class="font-mono text-[14px] font-bold tabular-nums">${escapeHtml(m.label)}</p>
-                  <p class="font-mono text-[11px] text-on-surface-variant tabular-nums">${m.shifts} ${escapeHtml(txt.shifts)} · ${m.hours.toFixed(1)}h</p>
-                </div>
-                <span class="font-mono text-[15px] font-bold tabular-nums" style="color:${theme === 'dark' ? '#8ab4f8' : '#1a73e8'}">${escapeHtml(formatMoney(m.salary, cur))}</span>
-              </div>
-            `).join('')}
-          </div>
-        ` : ''}
+        <footer class="pt-3 border-t border-outline-variant/60 grid grid-cols-3 gap-2">
+          <button type="button" data-action="export-json" class="min-h-[44px] px-2 py-2 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold text-on-surface cursor-pointer hover:bg-surface-container active:scale-95">
+            ${escapeHtml(txt.exportJson)}
+          </button>
+          <label class="min-h-[44px] px-2 py-2 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 inline-flex items-center justify-center text-center">
+            <span>${escapeHtml(txt.importJson)}</span>
+            <input id="an-import-json" type="file" accept="application/json,.json" hidden />
+          </label>
+          <button type="button" data-action="export-csv" class="min-h-[44px] px-2 py-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95">
+            ${escapeHtml(txt.exportCsv)}
+          </button>
+        </footer>
       </main>
-
-      <div class="fixed bottom-0 left-0 right-0 z-30 flex justify-center px-4 pb-safe bg-bg/92 backdrop-blur-md border-t border-outline-variant/60 pt-2.5">
-        <div class="w-full max-w-[398px] flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button type="button" data-action="export-json" class="h-9 px-3 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">${icon('download', 14)}<span>JSON</span></button>
-            <label class="h-9 px-3 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-              ${icon('upload', 14)}<span>Restore</span>
-              <input type="file" accept=".json" id="an-import-json" hidden />
-            </label>
-          </div>
-          <button type="button" data-action="export-csv" class="h-9 px-4 rounded-full bg-primary text-on-primary text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">${icon('fileSpreadsheet', 14)}<span>CSV</span></button>
-        </div>
-      </div>
     </div>
   `;
 }

@@ -1,137 +1,189 @@
 import {
-  calculateHoursDiff,
   DAY_CODES,
+  SHIFT_TYPES,
+  calculateHoursDiff,
   escapeHtml,
+  formatHoursLong,
   formatMoney,
   formatNumberInput,
-  getTodayDayCode,
-  SHIFT_TYPES
+  getShiftEarnings,
+  getTodayDayCode
 } from '../lib/core.js';
 import { DAY_LABELS, SHIFT_TYPE_LABELS, t } from '../lib/i18n.js';
 import { icon } from '../lib/icons.js';
+import { renderLangSwitcher, renderThemeButton } from './shared.js';
 
 export function renderShiftForm(ctx) {
-  const { state, editingShift } = ctx;
+  const { state, currentWeek, editingShift, theme, extrasOpen, langMenuOpen } = ctx;
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
-  const wps = state.settings.workplaces;
-  const defWp = editingShift?.workplace || state.settings.defaultWorkplace || wps[0] || '';
-  const defRate = editingShift?.rate ?? state.settings.workplaceRates[defWp] ?? 0;
-  const defDay = editingShift?.day || getTodayDayCode();
-  const defType = editingShift?.type || 'Evening';
-  const defStart = editingShift?.start || '17:00';
-  const defEnd = editingShift?.end || '21:00';
-  const { hours, overnight } = calculateHoursDiff(defStart, defEnd, 0);
-  const est = Math.max(0, Math.round(hours * defRate * (editingShift?.otRate || 1) + (editingShift?.allowance || 0) - (editingShift?.deduction || 0)));
-  const extrasOpen = Boolean(editingShift && (editingShift.otRate !== 1 || editingShift.allowance > 0 || editingShift.deduction > 0 || editingShift.note));
+  const isEdit = Boolean(editingShift);
+  const workplaces = state.settings.workplaces || [];
+  const defaultWp = editingShift?.workplace || state.settings.defaultWorkplace || workplaces[0] || '';
+  const defaultRate = editingShift ? editingShift.rate : state.settings.workplaceRates[defaultWp] || 0;
+  const start = editingShift?.start || '17:00';
+  const end = editingShift?.end || '21:00';
+  const day = editingShift?.day || getTodayDayCode();
+  const type = editingShift?.type || 'Evening';
+  const otRate = Number(editingShift?.otRate) || 1;
+  const allowance = Number(editingShift?.allowance) || 0;
+  const deduction = Number(editingShift?.deduction) || 0;
+  const note = editingShift?.note || '';
+  const { hours, overnight } = calculateHoursDiff(start, end, 0);
+  const previewEarned = getShiftEarnings(
+    { hours, rate: defaultRate, otRate, allowance, deduction, workplace: defaultWp },
+    state.settings
+  );
+  const hasExtras = otRate !== 1 || allowance > 0 || deduction > 0 || Boolean(note);
+  const showExtras = extrasOpen || hasExtras;
 
   return `
-    <div class="min-h-[100dvh] w-full max-w-[430px] mx-auto flex flex-col bg-bg animate-view-enter">
-      <header class="sticky top-0 z-20 px-4 pt-safe pb-3 bg-bg/92 backdrop-blur-md border-b border-outline-variant/60 flex items-center gap-3">
-        <button type="button" data-action="nav" data-to="dashboard" aria-label="${escapeHtml(txt.back)}" class="w-10 h-10 rounded-full bg-surface border border-outline-variant inline-flex items-center justify-center cursor-pointer shrink-0">
-          ${icon('arrowLeft', 18)}
-        </button>
-        <h1 class="font-display text-[18px] font-bold flex-1 truncate">${escapeHtml(editingShift ? txt.editShift : txt.addShift)}</h1>
-        ${editingShift ? `
-          <button type="button" data-action="delete-shift" data-shift-id="${escapeHtml(editingShift.id)}" aria-label="${escapeHtml(txt.deleteShift)}" class="w-10 h-10 rounded-full bg-error-container text-on-error-container inline-flex items-center justify-center cursor-pointer shrink-0">
-            ${icon('trash2', 17)}
+    <div class="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-safe animate-view-enter">
+      <header class="sticky top-0 z-20 bg-bg/88 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" data-action="nav" data-to="dashboard" aria-label="${escapeHtml(txt.back)}" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline-variant text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95">
+            ${icon('arrowLeft', 19)}
           </button>
-        ` : ''}
+          <div class="min-w-0">
+            <h1 class="font-display text-[15px] font-semibold leading-tight truncate">${escapeHtml(isEdit ? txt.editShift : txt.addShift)}</h1>
+            <p class="text-[12px] text-on-surface-variant tabular-nums truncate">${escapeHtml(currentWeek.name)}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0 relative">
+          ${renderLangSwitcher(lang, langMenuOpen, 'right-12')}
+          ${renderThemeButton(theme)}
+        </div>
       </header>
 
-      <form id="spa-shift-form" class="flex-1 px-4 py-4 flex flex-col gap-4 pb-[110px]">
-        <div class="rounded-[16px] bg-surface border border-outline-variant/80 p-4 flex flex-col gap-3">
-          <div class="flex flex-col gap-1.5">
-            <label for="sf-workplace" class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.workplace)}</label>
-            ${wps.length > 0 ? `
-              <select id="sf-workplace" class="w-full h-11 rounded-[12px] bg-surface-low border border-outline-variant px-3 text-[14px] outline-none focus:border-primary">
-                ${wps.map((wp) => `<option value="${escapeHtml(wp)}" ${wp === defWp ? 'selected' : ''}>${escapeHtml(wp)}</option>`).join('')}
-              </select>
-            ` : `
-              <input id="sf-workplace" type="text" value="${escapeHtml(defWp)}" placeholder="${escapeHtml(txt.noWpHint)}" class="w-full h-11 rounded-[12px] bg-surface-low border border-outline-variant px-3.5 text-[14px] outline-none focus:border-primary" required />
-            `}
-          </div>
+      <main class="flex-1 px-4 pt-4 pb-6 flex flex-col gap-4">
+        <form id="spa-shift-form" class="flex flex-col gap-4">
+          <section class="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+            <h2 class="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">${escapeHtml(txt.sourceRate)}</h2>
 
-          <div class="flex flex-col gap-1.5">
-            <label for="sf-rate" class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.rate)}</label>
-            <input id="sf-rate" inputmode="numeric" value="${escapeHtml(formatNumberInput(defRate))}" placeholder="25.000" class="w-full h-11 rounded-[12px] bg-surface-low border border-outline-variant px-3.5 font-mono text-[14px] tabular-nums outline-none focus:border-primary" />
-          </div>
-        </div>
+            <label class="flex flex-col gap-1.5">
+              <span class="text-[13px] font-semibold">${escapeHtml(txt.workplace)}</span>
+              ${workplaces.length > 0 ? `
+                <select id="sf-workplace" class="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                  ${workplaces
+                    .map(
+                      (wp) => `<option value="${escapeHtml(wp)}" ${defaultWp === wp ? 'selected' : ''}>${escapeHtml(wp)} (${escapeHtml(formatMoney(state.settings.workplaceRates[wp] || 0, cur))}/h)</option>`
+                    )
+                    .join('')}
+                </select>
+              ` : `
+                <input id="sf-workplace" type="text" required value="${escapeHtml(defaultWp)}" placeholder="${escapeHtml(txt.wpNamePh)}" class="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                <span class="text-[12px] text-on-surface-variant">${escapeHtml(txt.noWpHint)}</span>
+              `}
+            </label>
 
-        <div class="rounded-[16px] bg-surface border border-outline-variant/80 p-4 flex flex-col gap-3.5">
-          <div class="flex flex-col gap-1.5">
-            <span class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.day)}</span>
-            <div class="grid grid-cols-7 gap-1" id="sf-day-group">
-              ${DAY_CODES.map((d) => `<button type="button" data-sf-day="${d}" class="h-10 rounded-full text-[12px] font-semibold border cursor-pointer transition-colors ${d === defDay ? 'bg-primary text-on-primary border-primary' : 'bg-surface-low text-on-surface-variant border-outline-variant/60'}">${DAY_LABELS[lang][d]}</button>`).join('')}
+            <label class="flex flex-col gap-1.5">
+              <span class="text-[13px] font-semibold">${escapeHtml(txt.rate)}</span>
+              <input id="sf-rate" inputmode="numeric" value="${escapeHtml(formatNumberInput(defaultRate))}" class="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary">
+            </label>
+          </section>
+
+          <section class="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">${escapeHtml(txt.schedule)}</h2>
+              <span id="sf-overnight" ${overnight ? '' : 'hidden'} class="px-2 py-0.5 rounded-full bg-surface-container font-mono text-[12px] text-on-surface">${escapeHtml(txt.overnight)} +1d</span>
             </div>
-          </div>
 
-          <div class="flex flex-col gap-1.5">
-            <span class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.shiftType)}</span>
-            <div class="grid grid-cols-4 gap-1.5" id="sf-type-group">
-              ${SHIFT_TYPES.map((st) => `<button type="button" data-sf-type="${st}" class="h-9 rounded-full text-[12px] font-semibold border cursor-pointer transition-colors ${st === defType ? 'bg-primary-container text-on-primary-container border-primary/40' : 'bg-surface-low text-on-surface-variant border-outline-variant/60'}">${SHIFT_TYPE_LABELS[lang][st]}</button>`).join('')}
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
             <div class="flex flex-col gap-1.5">
-              <label for="sf-start" class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.start)}</label>
-              <input id="sf-start" inputmode="numeric" value="${escapeHtml(defStart)}" placeholder="17:00" class="w-full h-11 rounded-[12px] bg-surface-low border border-outline-variant px-3.5 font-mono text-[14px] tabular-nums outline-none focus:border-primary" required />
+              <span class="text-[13px] font-semibold">${escapeHtml(txt.day)}</span>
+              <div class="grid grid-cols-7 gap-1" role="radiogroup">
+                ${DAY_CODES.map(
+                  (d) => `<button type="button" data-sf-day="${d}" class="min-h-[40px] rounded-full border text-[12px] font-semibold cursor-pointer transition-colors ${day === d ? 'bg-primary text-on-primary border-primary' : 'bg-surface-low text-on-surface-variant border-outline-variant/60'}">${DAY_LABELS[lang][d]}</button>`
+                ).join('')}
+              </div>
             </div>
-            <div class="flex flex-col gap-1.5">
-              <label for="sf-end" class="flex items-center justify-between text-[12px] font-semibold text-on-surface-variant">
-                <span>${escapeHtml(txt.end)}</span>
-                <span id="sf-overnight" ${overnight ? '' : 'hidden'} class="text-[10px] px-1.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container">${escapeHtml(txt.overnight)}</span>
-              </label>
-              <input id="sf-end" inputmode="numeric" value="${escapeHtml(defEnd)}" placeholder="21:00" class="w-full h-11 rounded-[12px] bg-surface-low border border-outline-variant px-3.5 font-mono text-[14px] tabular-nums outline-none focus:border-primary" required />
-            </div>
-          </div>
-        </div>
 
-        <div class="rounded-[16px] bg-surface border border-outline-variant/80 overflow-hidden">
-          <button type="button" id="sf-extras-toggle" class="w-full px-4 py-3 flex items-center justify-between text-[13px] font-semibold cursor-pointer">
-            <span>${escapeHtml(txt.extras)}</span>
-            <span id="sf-extras-chevron" class="transition-transform ${extrasOpen ? 'rotate-180' : ''}">${icon('chevronDown', 16)}</span>
-          </button>
-          <div id="sf-extras-body" ${extrasOpen ? '' : 'hidden'} class="px-4 pb-4 flex flex-col gap-3 border-t border-outline-variant/50 pt-3">
+            <div class="flex flex-col gap-1.5">
+              <span class="text-[13px] font-semibold">${escapeHtml(txt.shiftType)}</span>
+              <div class="grid grid-cols-4 gap-1.5" role="radiogroup">
+                ${SHIFT_TYPES.map(
+                  (tp) => `<button type="button" data-sf-type="${tp}" class="min-h-[40px] rounded-full border text-[12px] font-semibold cursor-pointer transition-colors ${type === tp ? 'bg-primary text-on-primary border-primary' : 'bg-surface-low text-on-surface-variant border-outline-variant/60'}">${escapeHtml(SHIFT_TYPE_LABELS[lang][tp])}</button>`
+                ).join('')}
+              </div>
+            </div>
+
             <div class="grid grid-cols-2 gap-2.5">
-              <div class="flex flex-col gap-1">
-                <label for="sf-allowance" class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.allowance)}</label>
-                <input id="sf-allowance" inputmode="numeric" value="${escapeHtml(formatNumberInput(editingShift?.allowance || 0))}" placeholder="0" class="w-full h-10 rounded-[12px] bg-surface-low border border-outline-variant px-3 font-mono text-[13px] tabular-nums outline-none focus:border-primary" />
-              </div>
-              <div class="flex flex-col gap-1">
-                <label for="sf-deduction" class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.deduction)}</label>
-                <input id="sf-deduction" inputmode="numeric" value="${escapeHtml(formatNumberInput(editingShift?.deduction || 0))}" placeholder="0" class="w-full h-10 rounded-[12px] bg-surface-low border border-outline-variant px-3 font-mono text-[13px] tabular-nums outline-none focus:border-primary" />
-              </div>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.start)}</span>
+                <input id="sf-start" type="text" inputmode="numeric" value="${escapeHtml(start)}" class="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.end)}</span>
+                <input id="sf-end" type="text" inputmode="numeric" value="${escapeHtml(end)}" class="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary">
+              </label>
             </div>
-            <div class="grid grid-cols-3 gap-2.5">
-              <div class="flex flex-col gap-1">
-                <label for="sf-ot" class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.otRate)}</label>
-                <input id="sf-ot" inputmode="decimal" value="${escapeHtml(String(editingShift?.otRate || 1))}" class="w-full h-10 rounded-[12px] bg-surface-low border border-outline-variant px-3 font-mono text-[13px] tabular-nums outline-none focus:border-primary" />
+          </section>
+
+          <section class="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
+            <button type="button" id="sf-extras-toggle" aria-expanded="${showExtras ? 'true' : 'false'}" class="w-full p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low transition-colors">
+              <div>
+                <span class="text-[13px] font-semibold">${escapeHtml(txt.extras)}</span>
+                <p class="text-[12px] text-on-surface-variant">${escapeHtml(txt.extrasSub)}</p>
               </div>
-              <div class="col-span-2 flex flex-col gap-1">
-                <label for="sf-note" class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.note)}</label>
-                <input id="sf-note" type="text" value="${escapeHtml(editingShift?.note || '')}" placeholder="${escapeHtml(txt.notePh)}" class="w-full h-10 rounded-[12px] bg-surface-low border border-outline-variant px-3 text-[13px] outline-none focus:border-primary" />
+              <span id="sf-extras-chevron" class="text-on-surface-variant transition-transform ${showExtras ? 'rotate-180' : ''}">${icon('chevronDown', 20)}</span>
+            </button>
+
+            <div id="sf-extras-body" ${showExtras ? '' : 'hidden'} class="px-4 pb-4 pt-3 border-t border-outline-variant/50 flex flex-col gap-3">
+              <div class="flex flex-col gap-1.5">
+                <span class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.otRate)}</span>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${[1, 1.25, 1.5, 2]
+                    .map(
+                      (ot) => `<button type="button" data-sf-ot="${ot}" class="min-h-10 rounded-full border font-mono text-[12px] tabular-nums cursor-pointer ${otRate === ot ? 'bg-primary text-on-primary border-primary' : 'bg-surface-low text-on-surface-variant border-outline-variant/60'}">${ot}x</button>`
+                    )
+                    .join('')}
+                </div>
+                <input id="sf-ot" type="hidden" value="${otRate}">
               </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <label class="flex flex-col gap-1">
+                  <span class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.allowance)}</span>
+                  <input id="sf-allowance" inputmode="numeric" value="${escapeHtml(formatNumberInput(allowance))}" class="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums">
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.deduction)}</span>
+                  <input id="sf-deduction" inputmode="numeric" value="${escapeHtml(formatNumberInput(deduction))}" class="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums">
+                </label>
+              </div>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-[12px] font-semibold text-on-surface-variant">${escapeHtml(txt.note)}</span>
+                <input id="sf-note" type="text" value="${escapeHtml(note)}" placeholder="${escapeHtml(txt.notePh)}" class="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface">
+              </label>
             </div>
-          </div>
-        </div>
+          </section>
 
-        <div class="rounded-[14px] bg-primary-container/60 border border-primary/20 px-4 py-3 flex items-center justify-between">
-          <span class="text-[13px] font-semibold text-on-primary-container">${escapeHtml(txt.estPay)}</span>
-          <div class="flex items-center gap-2 font-mono tabular-nums text-on-primary-container">
-            <span id="sf-preview-hours" class="text-[12px] opacity-80">${hours.toFixed(1)}h</span>
-            <span id="sf-preview-total" class="text-[16px] font-bold">${escapeHtml(formatMoney(est, cur))}</span>
-          </div>
-        </div>
+          <article class="p-4 rounded-[16px] bg-surface border border-outline-variant flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <span class="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">${escapeHtml(txt.estPay)}</span>
+              <span id="sf-preview-hours" class="font-mono text-[13px] tabular-nums">${escapeHtml(formatHoursLong(hours))}</span>
+            </div>
+            <p id="sf-preview-total" class="font-display text-[28px] font-bold leading-tight tabular-nums">${escapeHtml(formatMoney(previewEarned, cur))}</p>
+          </article>
 
-        <div class="fixed bottom-0 left-0 right-0 z-30 flex justify-center px-4 pb-safe pointer-events-none">
-          <div class="w-full max-w-[398px] pointer-events-auto">
-            <button type="submit" class="w-full h-12 rounded-full bg-primary text-on-primary font-semibold text-[15px] shadow-md cursor-pointer active:scale-[0.98]">${escapeHtml(txt.saveShift)}</button>
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            ${isEdit ? `
+              <button type="button" data-action="delete-shift" data-shift-id="${escapeHtml(editingShift.id)}" class="min-h-[44px] px-4 py-2.5 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer active:scale-[0.98]">
+                ${escapeHtml(txt.delete)}
+              </button>
+            ` : `
+              <button type="button" data-action="nav" data-to="dashboard" class="min-h-[44px] px-4 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:bg-surface-container active:scale-[0.98]">
+                ${escapeHtml(txt.cancel)}
+              </button>
+            `}
+            <button type="submit" class="col-span-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90 active:scale-[0.98]">
+              ${icon('check', 18)}
+              <span>${escapeHtml(txt.saveShift)}</span>
+            </button>
           </div>
-        </div>
-      </form>
+        </form>
+      </main>
     </div>
   `;
 }
