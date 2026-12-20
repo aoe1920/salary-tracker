@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Wix Madefor Display", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+}
+
+:root {
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --surface-low: #f1f3f4;
+  --surface-container: #e8eaed;
+  --surface-high: #dadce0;
+  --surface-highest: #bdc1c6;
+  --on-surface: #202124;
+  --on-surface-variant: #5f6368;
+  --outline: #80868b;
+  --outline-variant: #dadce0;
+  --primary: #1a73e8;
+  --on-primary: #ffffff;
+  --primary-container: #d2e3fc;
+  --on-primary-container: #174ea6;
+  --secondary: #1e8e3e;
+  --on-secondary: #ffffff;
+  --secondary-container: #ceead6;
+  --on-secondary-container: #0d652d;
+  --tertiary: #e37400;
+  --tertiary-container: #fef7e0;
+  --on-tertiary-container: #ab5e00;
+  --error: #d93025;
+  --on-error: #ffffff;
+  --error-container: #fad2cf;
+  --on-error-container: #a50e0e;
+  --scrim: rgba(32, 33, 36, 0.45);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #131314;
+  --surface: #1e1f20;
+  --surface-low: #1a1b1e;
+  --surface-container: #28292c;
+  --surface-high: #333538;
+  --surface-highest: #444746;
+  --on-surface: #e3e3e3;
+  --on-surface-variant: #b0b5bd;
+  --outline: #8e918f;
+  --outline-variant: #3c4043;
+  --primary: #8ab4f8;
+  --on-primary: #041e49;
+  --primary-container: #174ea6;
+  --on-primary-container: #d2e3fc;
+  --secondary: #81c995;
+  --on-secondary: #072711;
+  --secondary-container: #0d652d;
+  --on-secondary-container: #ceead6;
+  --tertiary: #fdd663;
+  --tertiary-container: #5c3400;
+  --on-tertiary-container: #fef7e0;
+  --error: #f28b82;
+  --on-error: #601410;
+  --error-container: #8c1d18;
+  --on-error-container: #f9dedc;
+  --scrim: rgba(0, 0, 0, 0.65);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--on-surface);
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 8px);
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 12px);
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fade-in 160ms ease-out forwards;
+}

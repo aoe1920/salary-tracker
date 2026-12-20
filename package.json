@@ -1,32 +1,43 @@
 {
-  "name": "salary-tracker",
-  "version": "1.29.0",
-  "description": "An offline-first, zero-build Progressive Web App (PWA) for personal shift and salary tracking with Supabase PostgreSQL cloud sync.",
+  "name": "salary-tracker-android",
+  "private": true,
+  "version": "3.0.0",
   "type": "module",
-  "homepage": "https://aoe1920.github.io/salary-tracker/",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/aoe1920/salary-tracker.git"
-  },
-  "bugs": {
-    "url": "https://github.com/aoe1920/salary-tracker/issues"
-  },
   "scripts": {
-    "start": "npx serve -l 8080 .",
-    "check": "node --check js/app.js",
-    "test": "node --check js/app.js"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "cap:sync": "npm run build && npx cap sync android",
+    "cap:open": "npx cap open android"
   },
-  "keywords": [
-    "salary-tracker",
-    "pwa",
-    "vanilla-js",
-    "es-modules",
-    "supabase",
-    "offline-first"
-  ],
-  "author": "Tien Dang",
-  "license": "MIT",
   "dependencies": {
-    "morphicons": "^2.0.2"
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/app": "^7.0.1",
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/filesystem": "^7.1.0",
+    "@capacitor/haptics": "^7.0.1",
+    "@capacitor/keyboard": "^7.0.1",
+    "@capacitor/preferences": "^7.0.1",
+    "@capacitor/share": "^7.0.1",
+    "@capacitor/status-bar": "^7.0.1",
+    "@supabase/supabase-js": "^2.49.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.487.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.0.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0",
+    "@tailwindcss/vite": "^4.0.14",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.14",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
   }
 }
