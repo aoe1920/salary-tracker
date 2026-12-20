@@ -46,6 +46,13 @@ export function bindBackButton(handler) {
   });
 }
 
+export function bindAppUrlOpen(handler) {
+  if (!Capacitor.isNativePlatform()) return;
+  void CapApp.addListener('appUrlOpen', (ev) => {
+    if (ev?.url) handler(ev.url);
+  });
+}
+
 export async function shareTextFile(fileName, content, mimeType) {
   if (Capacitor.isNativePlatform()) {
     const saved = await Filesystem.writeFile({

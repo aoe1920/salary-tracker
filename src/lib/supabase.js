@@ -1,6 +1,10 @@
+import { Capacitor } from '@capacitor/core';
 import { createClient } from '@supabase/supabase-js';
 import { normalizeState } from './core.js';
 import { clearUserStorage, isPendingSync, loadAppState, saveAppState, saveSessionUser, setPendingSync } from './storage.js';
+
+export const APP_CALLBACK_URL = 'com.aoe1920.salarytracker://login-callback';
+const OAUTH_REDIRECT_URL = Capacitor.isNativePlatform() ? APP_CALLBACK_URL : window.location.origin;
 
 const url = String(import.meta.env.VITE_SUPABASE_URL || '').trim();
 const key = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
@@ -123,13 +127,46 @@ export async function registerCredentials(identifier, password) {
 
 export async function signInGoogle() {
   if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: OAUTH_REDIRECT_URL }
+  });
   if (error) throw new Error(error.message);
+}
+
+export async function handleAuthCallbackUrl(rawUrl) {
+  if (!supabase || !rawUrl || !rawUrl.startsWith(APP_CALLBACK_URL)) return null;
+  const parsed = new URL(rawUrl);
+  const code = parsed.searchParams.get('code');
+  if (code) {
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) throw new Error(error.message);
+    const mapped = mapAuthUser(data.user || data.session?.user || null);
+    await saveSessionUser(mapped);
+    return mapped;
+  }
+  const hash = parsed.hash ? parsed.hash.slice(1) : '';
+  const hashParams = new URLSearchParams(hash);
+  const accessToken = hashParams.get('access_token');
+  const refreshToken = hashParams.get('refresh_token');
+  if (accessToken && refreshToken) {
+    const { data, error } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken
+    });
+    if (error) throw new Error(error.message);
+    const mapped = mapAuthUser(data.user || data.session?.user || null);
+    await saveSessionUser(mapped);
+    return mapped;
+  }
+  return null;
 }
 
 export async function sendPasswordReset(email) {
   if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  const { error } = await supabase.auth.resetPasswordForEmail(String(email || '').trim());
+  const { error } = await supabase.auth.resetPasswordForEmail(String(email || '').trim(), {
+    redirectTo: OAUTH_REDIRECT_URL
+  });
   if (error) throw new Error(error.message);
 }
 

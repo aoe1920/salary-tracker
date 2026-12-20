@@ -25,7 +25,7 @@ import {
 } from './lib/core.js';
 import { t } from './lib/i18n.js';
 import { icon } from './lib/icons.js';
-import { bindBackButton, hapticNotify, hapticTap, sharePngDataUrl, shareTextFile, syncStatusBar } from './lib/native.js';
+import { bindAppUrlOpen, bindBackButton, hapticNotify, hapticTap, sharePngDataUrl, shareTextFile, syncStatusBar } from './lib/native.js';
 import {
   isPendingSync,
   loadAppState,
@@ -40,6 +40,7 @@ import {
 import {
   changeUserPassword,
   deleteAccountAndData,
+  handleAuthCallbackUrl,
   isSupabaseReady,
   mapAuthUser,
   pullCloudState,
@@ -1113,6 +1114,25 @@ bindBackButton(() => {
       ctx.user = mapAuthUser(session?.user || null);
     });
   }
+
+  bindAppUrlOpen((rawUrl) => {
+    void (async () => {
+      try {
+        const signed = await handleAuthCallbackUrl(rawUrl);
+        if (!signed) return;
+        ctx.user = signed;
+        ctx.syncState = navigator.onLine ? 'syncing' : 'offline';
+        const cloud = await pullCloudState(signed, ctx.state.settings.language);
+        ctx.state = cloud || (await loadAppState(signed.id, ctx.state.settings.language));
+        ctx.currentWeekId = (getLatestWeek(ctx.state.weeks) || ctx.state.weeks[0]).id;
+        ctx.syncState = navigator.onLine ? 'synced' : 'offline';
+        showToast(t(ctx.state.settings.language).synced, '', null, 'success');
+        navigate('dashboard');
+      } catch (err) {
+        showToast(err.message || 'Auth error', '', null, 'error');
+      }
+    })();
+  });
 
   render();
 })();
