@@ -108,22 +108,22 @@ export function SplashIntro({ onDone }) {
       {phase === 'dock' && (
         <>
           <motion.div
-            initial={{ x: target.dx, y: target.dy, scale: 0.65, opacity: 0 }}
-            animate={{ x: target.dx, y: target.dy, scale: [0.65, 1.85], opacity: [0, 0.42, 0] }}
-            transition={{ duration: 0.46, delay: 0.74, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute w-9 h-9 rounded-full bg-primary/40 blur-[6px]"
+            initial={{ x: target.dx, y: target.dy, scale: 0.72, opacity: 0 }}
+            animate={{ x: target.dx, y: target.dy, scale: [0.72, 1.9], opacity: [0, 0.34, 0] }}
+            transition={{ duration: 0.5, delay: 0.74, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute w-9 h-9 rounded-full bg-primary/35 blur-[8px]"
           />
           <motion.div
             initial={{ x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }}
-            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.62], opacity: [0, 0.85, 0] }}
+            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.56], opacity: [0, 0.65, 0] }}
             transition={{ duration: 0.44, delay: 0.78, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute w-9 h-9 rounded-[10px] border-2 border-primary"
+            className="absolute w-9 h-9 rounded-[10px] border border-primary/80"
           />
           <motion.div
             initial={{ x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }}
-            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.9], opacity: [0, 0.45, 0] }}
-            transition={{ duration: 0.48, delay: 0.84, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute w-9 h-9 rounded-[12px] border border-primary/70"
+            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.88], opacity: [0, 0.32, 0] }}
+            transition={{ duration: 0.5, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute w-9 h-9 rounded-[12px] border border-primary/55"
           />
         </>
       )}
