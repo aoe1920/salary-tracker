@@ -1,2 +1,3 @@
-- Đồng bộ toàn bộ nút xóa sang nền đỏ nổi bật (xác nhận xóa, xóa tuần, xóa ảnh đại diện, xóa cache tạm, xóa ca, xóa mục tiêu, xóa tài khoản)
-- Ô nhập ngày tháng giới hạn tối đa 8 chữ số, tự động chèn dấu / theo định dạng DD/MM/YYYY và tự chuẩn hóa ngày/tháng không hợp lệ ở mọi nơi
+- Bỏ dòng chữ Thực nhận ước tính trên thẻ Thu nhập tuần
+- Đổi badge % chênh lệch sang kiểu chứng khoán (tăng xanh, giảm đỏ) và đổi nhãn thành "so với tuần trước" / "vs last week" / "先週比"
+- Đổi nhãn số ca đã ghi từ "đã ghi" / "logged" / "件記録" sang "ca" / "shifts" / "件"

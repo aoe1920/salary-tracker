@@ -124,15 +124,18 @@ export function DashboardView({
             <header className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.weekIncome}</span>
               {deltaPct !== null && (
-                <span className="px-2.5 py-0.5 rounded-full bg-primary-container font-mono text-[12px] text-on-primary-container tabular-nums">
-                  {deltaPct >= 0 ? '+' : ''}{deltaPct}% vs W{currentIdx}
+                <span
+                  className={`px-2.5 py-0.5 rounded-full font-mono text-[12px] font-semibold tabular-nums ${
+                    deltaPct >= 0
+                      ? 'bg-secondary-container text-on-secondary-container'
+                      : 'bg-error-container text-on-error-container'
+                  }`}
+                >
+                  {deltaPct >= 0 ? '+' : ''}{deltaPct}% {lang === 'en' ? 'vs last week' : lang === 'ja' ? '先週比' : 'so với tuần trước'}
                 </span>
               )}
             </header>
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totals.salary, cur)}</p>
-              <span className="text-[12px] text-on-surface-variant tabular-nums shrink-0">{txt.netEst}</span>
-            </div>
+            <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totals.salary, cur)}</p>
             {state.settings.goalPeriod === 'weekly' && state.settings.goalAmount > 0 && (
               <div className="pt-2 mt-1 border-t border-outline-variant/50 flex flex-col gap-1">
                 <div className="flex justify-between font-mono text-[11px] text-on-surface-variant tabular-nums">
