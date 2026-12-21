@@ -828,12 +828,6 @@ export function App() {
               syncState={syncState}
               avatarDataUrl={avatarDataUrl}
               onOpenAuth={() => navigate('auth')}
-              onSyncNow={() => {
-                void (async () => {
-                  await persistState(state);
-                  showToast(txt.synced, '', null, 'success');
-                })();
-              }}
               onSaveUsername={(val) => {
                 if (!user) return;
                 void (async () => {

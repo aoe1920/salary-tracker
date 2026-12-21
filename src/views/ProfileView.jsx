@@ -4,7 +4,6 @@ import {
   ChevronDown,
   Pencil,
   Plus,
-  RefreshCw,
   ShieldCheck,
   Star,
   Target,
@@ -29,7 +28,6 @@ export function ProfileView({
   syncState,
   avatarDataUrl,
   onOpenAuth,
-  onSyncNow,
   onSaveUsername,
   onOpenAvatarPicker,
   onOpenGoalModal,
@@ -175,22 +173,13 @@ export function ProfileView({
               <ShieldCheck size={18} className="text-on-surface-variant shrink-0" />
               <span className="text-[12px] truncate">{user ? user.email || 'Cloud linked' : txt.guestMode}</span>
             </div>
-            {!user ? (
+            {!user && (
               <button
                 type="button"
                 onClick={onOpenAuth}
                 className="h-9 px-3.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold shrink-0 cursor-pointer"
               >
                 {txt.signIn}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onSyncNow}
-                className="h-9 px-3.5 rounded-full bg-surface-container text-on-surface text-[12px] font-semibold shrink-0 inline-flex items-center gap-1.5 cursor-pointer hover:bg-surface-high active:scale-95"
-              >
-                <RefreshCw size={14} strokeWidth={2.1} className={syncState === 'syncing' ? 'animate-spin' : ''} />
-                <span>{txt.syncNow}</span>
               </button>
             )}
           </div>
