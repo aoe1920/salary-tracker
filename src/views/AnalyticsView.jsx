@@ -2,10 +2,14 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { GliderTabs } from '@/components/ui/primitives';
 import {
+  DAY_CODES,
+  addDaysIso,
   formatHoursLong,
   formatMoney,
-  formatShortMoney,
-  getMonthlySeries
+  getMondayIso,
+  getMonthlySeries,
+  getWorkplaceBreakdown,
+  getWorkplaceColor
 } from '@/lib/core';
 import { t } from '@/lib/i18n';
 
@@ -16,64 +20,64 @@ export function AnalyticsView({
   onImportJson,
   onExportCsv
 }) {
-  const [monthlyRange, setMonthlyRange] = useState(6);
+  const currentYear = new Date().getFullYear();
+  const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonthKey, setSelectedMonthKey] = useState('');
 
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
-  const year = new Date().getFullYear();
 
   const rawMonths = getMonthlySeries(state);
+  const yearSet = new Set([currentYear]);
+  for (const m of rawMonths) {
+    const y = Number(m.monthKey.slice(0, 4));
+    if (Number.isFinite(y) && y > 0) yearSet.add(y);
+  }
+  const years = Array.from(yearSet).sort((a, b) => a - b);
+  const activeYear = years.includes(selectedYear) ? selectedYear : currentYear;
+
   const monthMap = new Map(rawMonths.map((m) => [m.monthKey, m]));
-  const months = rawMonths.slice(-monthlyRange);
-  const chartMonths =
-    monthlyRange === 12
-      ? Array.from({ length: 12 }, (_, i) => {
-          const monthNum = i + 1;
-          const key = `${year}-${String(monthNum).padStart(2, '0')}`;
-          return monthMap.get(key) || {
-            monthKey: key,
-            label: `T${monthNum}`,
-            salary: 0,
-            hours: 0,
-            shifts: 0,
-            isEmpty: true
-          };
-        })
-      : months.length > 0
-        ? months.slice(-6)
-        : Array.from({ length: 6 }, (_, i) => {
-            const d = new Date();
-            d.setMonth(d.getMonth() - (5 - i));
-            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-            return {
-              monthKey: key,
-              label: `T${d.getMonth() + 1}`,
-              salary: 0,
-              hours: 0,
-              shifts: 0,
-              isEmpty: true
-            };
-          });
-  const rangeMonths = monthlyRange === 12 ? chartMonths : months;
-  const totalRangeSalary = rangeMonths.reduce((s, m) => s + (m.salary || 0), 0);
-  const totalRangeHours = Math.round(rangeMonths.reduce((s, m) => s + (m.hours || 0), 0) * 100) / 100;
-  const totalRangeShifts = rangeMonths.reduce((s, m) => s + (m.shifts || 0), 0);
-  const rangeLabel = monthlyRange === 12 ? String(year) : txt.range6m;
-  const activeMonth = months.find((m) => m.monthKey === selectedMonthKey) || months[months.length - 1];
-  const activeIdx = months.findIndex((m) => m.monthKey === activeMonth?.monthKey);
-  const prevMonth = activeIdx > 0 ? months[activeIdx - 1] : null;
-  const monthDelta = activeMonth
-    ? prevMonth && prevMonth.salary > 0
-      ? Math.round(((activeMonth.salary - prevMonth.salary) / prevMonth.salary) * 1000) / 10
-      : activeMonth.salary > 0
-        ? 100
-        : 0
-    : null;
+  const chartMonths = Array.from({ length: 12 }, (_, i) => {
+    const monthNum = i + 1;
+    const key = `${activeYear}-${String(monthNum).padStart(2, '0')}`;
+    return monthMap.get(key) || {
+      monthKey: key,
+      label: `T${monthNum}`,
+      salary: 0,
+      hours: 0,
+      shifts: 0,
+      isEmpty: true
+    };
+  });
+  const yearActiveMonths = rawMonths.filter((m) => m.monthKey.startsWith(`${activeYear}-`));
+
+  const totalYearSalary = chartMonths.reduce((s, m) => s + (m.salary || 0), 0);
+  const totalYearHours = Math.round(chartMonths.reduce((s, m) => s + (m.hours || 0), 0) * 100) / 100;
+  const totalYearShifts = chartMonths.reduce((s, m) => s + (m.shifts || 0), 0);
+
+  const activeMonth =
+    yearActiveMonths.find((m) => m.monthKey === selectedMonthKey) ||
+    yearActiveMonths[yearActiveMonths.length - 1];
+
   const maxMonthSalary = Math.max(1, ...chartMonths.map((m) => m.salary));
-  const avgMonthSalary = months.length ? months.reduce((s, m) => s + m.salary, 0) / months.length : 0;
+  const avgMonthSalary = yearActiveMonths.length
+    ? yearActiveMonths.reduce((s, m) => s + m.salary, 0) / yearActiveMonths.length
+    : 0;
   const avgLinePct = avgMonthSalary > 0 ? Math.min(90, Math.max(10, Math.round((avgMonthSalary / maxMonthSalary) * 100))) : 0;
+
+  const yearPrefix = `${activeYear}-`;
+  const yearWeeks = state.weeks
+    .map((w) => {
+      const baseIso = w.startDate || getMondayIso();
+      const shifts = w.shifts.filter((s) => {
+        const idx = Math.max(0, DAY_CODES.indexOf(s.day));
+        return addDaysIso(baseIso, idx).startsWith(yearPrefix);
+      });
+      return { ...w, shifts };
+    })
+    .filter((w) => w.shifts.length > 0);
+  const wpRows = getWorkplaceBreakdown(yearWeeks, state.settings);
 
   return (
     <motion.main
@@ -84,44 +88,28 @@ export function AnalyticsView({
     >
       <div>
         <GliderTabs
-          layoutId="monthly-range-glider"
+          layoutId="analytics-year-glider"
           variant="primary"
           size="sm"
-          value={monthlyRange}
-          onChange={setMonthlyRange}
-          options={[
-            { value: 6, label: txt.range6m },
-            { value: 12, label: String(year) }
-          ]}
+          value={activeYear}
+          onChange={setSelectedYear}
+          options={years.map((y) => ({ value: y, label: String(y) }))}
         />
       </div>
 
       <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1.5">
-        <header className="flex items-center justify-between gap-2">
-          <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{rangeLabel}</span>
-          {monthDelta !== null && (
-            <span
-              className={`px-2.5 py-0.5 rounded-full font-mono text-[12px] font-semibold tabular-nums ${
-                monthDelta >= 0
-                  ? 'bg-secondary-container text-on-secondary-container'
-                  : 'bg-error-container text-on-error-container'
-              }`}
-            >
-              {monthDelta >= 0 ? '+' : ''}{monthDelta}%
-            </span>
-          )}
-        </header>
-        <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totalRangeSalary, cur)}</p>
+        <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.yearIncome}</span>
+        <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totalYearSalary, cur)}</p>
       </article>
 
       <div className="grid grid-cols-2 gap-3 items-stretch">
         <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
           <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.totalHours}</span>
-          <p className="font-display text-[22px] font-semibold tabular-nums">{formatHoursLong(totalRangeHours)}</p>
+          <p className="font-display text-[22px] font-semibold tabular-nums">{formatHoursLong(totalYearHours)}</p>
         </article>
         <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
           <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.shiftsCount}</span>
-          <p className="font-display text-[22px] font-semibold tabular-nums">{totalRangeShifts} {txt.shifts.toLowerCase()}</p>
+          <p className="font-display text-[22px] font-semibold tabular-nums">{totalYearShifts} {txt.shifts.toLowerCase()}</p>
         </article>
       </div>
 
@@ -137,11 +125,11 @@ export function AnalyticsView({
               style={{ bottom: `calc(${avgLinePct}% * 0.72 + 24px)` }}
             />
           )}
-          <div className={`grid items-end h-44 ${monthlyRange === 12 ? 'grid-cols-12 gap-1' : 'grid-cols-6 gap-2'}`}>
+          <div className="grid grid-cols-12 gap-1 items-end h-44">
             {chartMonths.map((m) => {
               const active = !m.isEmpty && activeMonth && m.monthKey === activeMonth.monthKey;
               const pct = m.salary > 0 ? Math.max(10, Math.round((m.salary / maxMonthSalary) * 100)) : 0;
-              const shortLabel = monthlyRange === 12 ? String(Number(m.monthKey.split('-')[1])) : m.label.split(' ')[0];
+              const shortLabel = String(Number(m.monthKey.split('-')[1]));
               return (
                 <button
                   key={m.monthKey}
@@ -150,20 +138,15 @@ export function AnalyticsView({
                   onClick={() => !m.isEmpty && setSelectedMonthKey(m.monthKey)}
                   className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer disabled:cursor-default"
                 >
-                  {monthlyRange !== 12 && m.salary > 0 && (
-                    <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
-                      {formatShortMoney(m.salary, cur)}
-                    </span>
-                  )}
                   <motion.div
                     initial={false}
                     animate={{ height: m.salary > 0 ? `${pct}%` : '4px' }}
                     transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-                    className={`w-full transition-colors duration-200 ${
-                      monthlyRange === 12 ? 'rounded-[4px]' : 'rounded-[8px]'
-                    } ${m.salary > 0 && active ? 'bg-primary' : 'bg-surface-high'}`}
+                    className={`w-full rounded-[4px] transition-colors duration-200 ${
+                      m.salary > 0 && active ? 'bg-primary' : 'bg-surface-high'
+                    }`}
                   />
-                  <span className={`font-mono ${monthlyRange === 12 ? 'text-[10px]' : 'text-[11px]'} ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
+                  <span className={`font-mono text-[10px] ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
                     {shortLabel}
                   </span>
                 </button>
@@ -173,15 +156,54 @@ export function AnalyticsView({
         </div>
       </article>
 
+      <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+        <h2 className="text-[13px] font-semibold">{txt.wpBreakdown}</h2>
+        {wpRows.length === 0 ? (
+          <p className="text-[13px] text-on-surface-variant text-center py-2">{txt.emptyLabel}</p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {wpRows.map((r) => {
+              const c = getWorkplaceColor(r.workplace, state.settings);
+              const pct = totalYearSalary > 0 ? Math.round((r.salary / totalYearSalary) * 100) : 0;
+              return (
+                <div key={r.workplace} className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-[14px] font-medium min-w-0">
+                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: c.hex }} />
+                      <span className="truncate">{r.workplace}</span>
+                    </span>
+                    <span className="font-mono text-[13px] font-semibold tabular-nums shrink-0 text-secondary">
+                      {formatMoney(r.salary, cur)}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-surface-container overflow-hidden">
+                    <motion.div
+                      initial={false}
+                      animate={{ width: `${Math.max(4, pct)}%` }}
+                      transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                      className="h-full rounded-full"
+                      style={{ background: c.hex }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-on-surface-variant tabular-nums">
+                    <span>{r.shifts} {txt.shifts.toLowerCase()} · {formatHoursLong(r.hours)}</span>
+                    <span>{pct}%</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </article>
+
       <div className="flex flex-col gap-2">
         <h2 className="text-[15px] font-semibold">{txt.monthlyBreakdown}</h2>
         <div className="rounded-[16px] overflow-hidden bg-surface border border-outline-variant divide-y divide-outline-variant/50">
-          {months.length === 0 ? (
+          {yearActiveMonths.length === 0 ? (
             <p className="p-4 text-[13px] text-on-surface-variant text-center">{txt.emptyLabel}</p>
           ) : (
-            [...months]
+            [...yearActiveMonths]
               .reverse()
-              .filter((m) => m.shifts > 0 || m.monthKey === activeMonth?.monthKey)
               .map((m) => (
                 <button
                   key={m.monthKey}
