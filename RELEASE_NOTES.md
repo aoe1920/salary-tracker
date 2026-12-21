@@ -1,1 +1,3 @@
-- Bỏ bộ đếm số ca cạnh tiêu đề Danh sách ca trên Trang chủ cho gọn gàng
+- Sửa hiệu ứng tụt cột biểu đồ tuần và tháng là đảo ngược chính xác của hiệu ứng tăng
+- Bỏ nút Hủy và nút X trên các hộp thoại xác nhận (chạm ngoài hoặc nhấn Back để đóng)
+- Thêm hộp thoại xác nhận khi xóa nơi làm việc
