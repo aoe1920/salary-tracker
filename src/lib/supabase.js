@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { createClient } from '@supabase/supabase-js';
 import { normalizeState } from './core.js';
 import { clearUserStorage, isPendingSync, loadAppState, saveAppState, saveSessionUser, setPendingSync } from './storage.js';
@@ -8,6 +8,8 @@ const OAUTH_REDIRECT_URL = Capacitor.isNativePlatform() ? APP_CALLBACK_URL : win
 
 const url = String(import.meta.env.VITE_SUPABASE_URL || '').trim();
 const key = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
+const googleWebClientId = String(import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || '').trim();
+const GoogleAuth = registerPlugin('GoogleAuth');
 
 export const isSupabaseReady = Boolean(url && key);
 
@@ -128,11 +130,24 @@ export async function registerCredentials(identifier, password) {
 
 export async function signInGoogle() {
   if (!supabase) throw new Error('Supabase chưa được cấu hình');
+  if (Capacitor.isNativePlatform() && googleWebClientId) {
+    const res = await GoogleAuth.signIn({ serverClientId: googleWebClientId });
+    if (!res?.idToken) throw new Error('Không nhận được token Google');
+    const { data, error } = await supabase.auth.signInWithIdToken({
+      provider: 'google',
+      token: res.idToken
+    });
+    if (error) throw new Error(error.message);
+    const mapped = mapAuthUser(data.user || data.session?.user || null);
+    if (mapped) await saveSessionUser(mapped);
+    return mapped;
+  }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: OAUTH_REDIRECT_URL }
   });
   if (error) throw new Error(error.message);
+  return null;
 }
 
 export async function handleAuthCallbackUrl(rawUrl) {

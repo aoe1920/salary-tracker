@@ -852,7 +852,25 @@ export function App() {
               onBack={() => navigate('dashboard')}
               onSubmitAuth={handleSubmitAuth}
               onGoogleAuth={() => {
-                void signInGoogle().catch((err) => showToast(err.message || 'Error', '', null, 'error'));
+                void (async () => {
+                  try {
+                    const signed = await signInGoogle();
+                    if (!signed) return;
+                    setUser(signed);
+                    setSyncState(navigator.onLine ? 'syncing' : 'offline');
+                    const lang = stateRef.current.settings.language;
+                    const cloud = await pullCloudState(signed, lang);
+                    const next = cloud || (await loadAppState(signed.id, lang));
+                    setState(next);
+                    setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
+                    setSyncState(navigator.onLine ? 'synced' : 'offline');
+                    showToast(t(lang).synced, '', null, 'success');
+                    navigate('dashboard');
+                  } catch (err) {
+                    if (err?.message === 'cancelled' || err?.code === 'CANCELLED') return;
+                    showToast(err.message || 'Error', '', null, 'error');
+                  }
+                })();
               }}
               onOpenReset={() => {
                 setResetEmail('');
