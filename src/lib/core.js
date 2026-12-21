@@ -522,24 +522,7 @@ export function getGoalProgress(state, now = new Date()) {
   }
   const pct = amount > 0 ? Math.min(100, Math.round((current / amount) * 100)) : 0;
   const remaining = Math.max(0, amount - current);
-  const todayIso = getTodayIso(now);
-  let elapsedPct = 0;
-  if (todayIso > endDate) {
-    elapsedPct = 100;
-  } else if (todayIso >= startDate) {
-    const [sy, sm, sd] = startDate.split('-').map(Number);
-    const [ty, tm, td] = todayIso.split('-').map(Number);
-    const diffDays = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(sy, sm - 1, sd)) / 86_400_000);
-    elapsedPct = Math.min(100, ((diffDays + 1) / goalDays) * 100);
-  }
-  const pace = pct >= 100
-    ? 'hit'
-    : pct >= elapsedPct + 10
-      ? 'ahead'
-      : pct >= elapsedPct - 10
-        ? 'onTrack'
-        : 'behind';
-  return { goalDays, startDate, endDate, amount, current, pct, remaining, elapsedPct, pace };
+  return { goalDays, startDate, endDate, amount, current, pct, remaining };
 }
 
 export function getMonthlySeries(state) {

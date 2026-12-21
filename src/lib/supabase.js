@@ -229,10 +229,19 @@ export async function handleAuthCallbackUrl(rawUrl) {
 
 export async function sendPasswordReset(email) {
   if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  const { error } = await supabase.auth.resetPasswordForEmail(String(email || '').trim(), {
-    redirectTo: OAUTH_REDIRECT_URL
+  const { error } = await supabase.auth.resetPasswordForEmail(String(email || '').trim());
+  if (error) throw new Error(error.message);
+}
+
+export async function verifyPasswordResetOtp(email, token) {
+  if (!supabase) throw new Error('Supabase chưa được cấu hình');
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: String(email || '').trim(),
+    token: String(token || '').trim(),
+    type: 'recovery'
   });
   if (error) throw new Error(error.message);
+  return mapAuthUser(data?.user || data?.session?.user || null);
 }
 
 export async function changeUserPassword(newPassword, currentPassword = '', email = '') {

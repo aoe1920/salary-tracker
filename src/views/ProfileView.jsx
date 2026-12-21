@@ -6,7 +6,6 @@ import {
   Plus,
   ShieldCheck,
   Star,
-  Target,
   Trash2,
   User
 } from 'lucide-react';
@@ -95,14 +94,6 @@ export function ProfileView({
   const goalRemaining = goal.remaining;
   const goalDaysLabel = lang === 'en' ? `${goal.goalDays} days` : lang === 'ja' ? `${goal.goalDays}日間` : `${goal.goalDays} ngày`;
   const goalRangeLabel = `${goalDaysLabel} · ${formatIsoToDisplay(goal.startDate)} – ${formatIsoToDisplay(goal.endDate)}`;
-  const goalPace =
-    goal.pace === 'hit'
-      ? { label: txt.goalHit, dot: 'bg-secondary', text: 'text-on-secondary-container' }
-      : goal.pace === 'ahead'
-        ? { label: txt.aheadPace, dot: 'bg-primary', text: 'text-primary' }
-        : goal.pace === 'onTrack'
-          ? { label: txt.onTrack, dot: 'bg-secondary', text: 'text-on-secondary-container' }
-          : { label: txt.behindPace, dot: 'bg-error', text: 'text-error' };
   const displayName = user?.username || 'guest';
 
   const syncLabel =
@@ -142,7 +133,7 @@ export function ProfileView({
               className="relative w-[62px] h-[62px] rounded-full p-[2.5px] shrink-0 cursor-pointer active:scale-95 transition-transform"
             >
               <span className="live-avatar-ring absolute inset-0 rounded-full" aria-hidden="true" />
-              <span className="relative z-10 w-full h-full rounded-full bg-primary text-on-primary ring-2 ring-surface flex items-center justify-center overflow-hidden">
+              <span className="relative z-10 w-full h-full rounded-full bg-white text-[#5f6368] ring-2 ring-surface flex items-center justify-center overflow-hidden">
                 {avatarDataUrl ? (
                   <img src={avatarDataUrl} alt="" className="w-full h-full rounded-full object-cover" />
                 ) : (
@@ -180,20 +171,17 @@ export function ProfileView({
                   </button>
                 </form>
               ) : (
-                <div className="flex items-center gap-1">
-                  <span className="font-display text-[18px] font-semibold truncate">@{displayName}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUsernameDraft(displayName);
-                      setEditingUsername(true);
-                    }}
-                    aria-label={txt.edit}
-                    className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer"
-                  >
-                    <Pencil size={14} />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUsernameDraft(displayName);
+                    setEditingUsername(true);
+                  }}
+                  aria-label={txt.edit}
+                  className="font-display text-[18px] font-semibold truncate text-left cursor-pointer hover:opacity-80 active:opacity-60 max-w-full block"
+                >
+                  @{displayName}
+                </button>
               )}
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncDotColor}`} />
@@ -360,7 +348,7 @@ export function ProfileView({
               title={txt.setGoal}
               className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary shrink-0 cursor-pointer hover:opacity-90 active:scale-95"
             >
-              <Target size={17} />
+              <Pencil size={16} />
             </button>
           </header>
 
@@ -382,18 +370,12 @@ export function ProfileView({
                   className="h-full rounded-full bg-primary"
                 />
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] text-on-surface-variant tabular-nums">
-                  {goalRemaining > 0 ? `${formatMoney(goalRemaining, cur)} ${txt.toGo}` : txt.goalHit}
-                </span>
-                <span className={`inline-flex items-center gap-1.5 text-[12px] font-semibold ${goalPace.text}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${goalPace.dot}`} />
-                  <span>{goalPace.label}</span>
-                </span>
-              </div>
+              <span className="text-[12px] text-on-surface-variant tabular-nums">
+                {goalRemaining > 0 ? `${formatMoney(goalRemaining, cur)} ${txt.toGo}` : txt.goalHit}
+              </span>
             </div>
           ) : (
-            <p className="text-[12px] text-on-surface-variant">{txt.noData}</p>
+            <p className="font-mono text-[14px] text-on-surface-variant text-center py-2">null</p>
           )}
         </section>
 
@@ -449,7 +431,7 @@ export function ProfileView({
 
           <div className="flex flex-col gap-2">
             {state.settings.workplaces.length === 0 ? (
-              <p className="text-[12px] text-on-surface-variant text-center py-2">{txt.noWpHint}</p>
+              <p className="font-mono text-[14px] text-on-surface-variant text-center py-2">null</p>
             ) : (
               state.settings.workplaces.map((wp) => {
                 const c = getWorkplaceColor(wp, state.settings);
@@ -609,10 +591,10 @@ export function ProfileView({
           </>
         )}
 
-        <footer className="py-1 flex items-center justify-center gap-2 text-[12px] font-bold text-on-surface">
+        <footer className="py-1 flex items-center justify-center gap-2 text-[12px] text-on-surface-variant">
           <span>© 2026 Salary Tracker</span>
           <span>·</span>
-          <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:opacity-80">
+          <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:text-on-surface">
             aoe1920
           </a>
         </footer>

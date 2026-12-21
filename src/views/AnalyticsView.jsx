@@ -138,25 +138,44 @@ export function AnalyticsView({
                   />
                 )}
                 <div className="grid grid-cols-6 gap-2 items-end h-44">
-                  {months.slice(-6).map((m) => {
-                    const active = activeMonth && m.monthKey === activeMonth.monthKey;
-                    const pct = m.salary > 0 ? Math.max(10, Math.round((m.salary / maxMonthSalary) * 100)) : 4;
+                  {(months.length > 0
+                    ? months.slice(-6)
+                    : Array.from({ length: 6 }, (_, i) => {
+                        const d = new Date();
+                        d.setMonth(d.getMonth() - (5 - i));
+                        return {
+                          monthKey: `empty-${i}`,
+                          label: `T${d.getMonth() + 1}`,
+                          salary: 0,
+                          isEmpty: true
+                        };
+                      })
+                  ).map((m) => {
+                    const active = !m.isEmpty && activeMonth && m.monthKey === activeMonth.monthKey;
+                    const pct = m.salary > 0 ? Math.max(10, Math.round((m.salary / maxMonthSalary) * 100)) : 0;
                     return (
                       <button
                         key={m.monthKey}
                         type="button"
-                        onClick={() => setSelectedMonthKey(m.monthKey)}
-                        className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer"
+                        disabled={Boolean(m.isEmpty)}
+                        onClick={() => !m.isEmpty && setSelectedMonthKey(m.monthKey)}
+                        className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer disabled:cursor-default"
                       >
-                        <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
-                          {formatShortMoney(m.salary, cur)}
-                        </span>
-                        <motion.div
-                          initial={{ height: 0 }}
-                          animate={{ height: `${pct}%` }}
-                          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                          className={`w-full rounded-[10px] transition-colors ${active ? 'bg-primary' : 'bg-surface-high'}`}
-                        />
+                        {m.salary > 0 ? (
+                          <>
+                            <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
+                              {formatShortMoney(m.salary, cur)}
+                            </span>
+                            <motion.div
+                              initial={{ height: 0 }}
+                              animate={{ height: `${pct}%` }}
+                              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                              className={`w-full rounded-[10px] transition-colors ${active ? 'bg-primary' : 'bg-surface-high'}`}
+                            />
+                          </>
+                        ) : (
+                          <div className="w-full rounded-full bg-surface-high" style={{ height: 4 }} />
+                        )}
                         <span className={`font-mono text-[11px] ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
                           {m.label.split(' ')[0]}
                         </span>
@@ -171,7 +190,7 @@ export function AnalyticsView({
               <h2 className="text-[15px] font-semibold">{txt.monthlyBreakdown}</h2>
               <div className="rounded-[16px] overflow-hidden bg-surface border border-outline-variant divide-y divide-outline-variant/50">
                 {months.length === 0 ? (
-                  <p className="p-4 text-[13px] text-on-surface-variant text-center">{txt.noData}</p>
+                  <p className="p-4 font-mono text-[14px] text-on-surface-variant text-center">null</p>
                 ) : (
                   [...months]
                     .reverse()
@@ -252,7 +271,7 @@ export function AnalyticsView({
             <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
               <h2 className="text-[13px] font-semibold">{txt.wpBreakdown}</h2>
               {wpRows.length === 0 ? (
-                <p className="text-[13px] text-on-surface-variant">{txt.noData}</p>
+                <p className="font-mono text-[14px] text-on-surface-variant text-center py-2">null</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {wpRows.map((r) => {

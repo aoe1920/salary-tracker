@@ -135,7 +135,7 @@ export function AuthView({
                     className="font-semibold text-on-surface underline underline-offset-2 cursor-pointer"
                   >
                     {lang === 'en'
-                      ? 'Terms & Privacy Policy'
+                      ? 'Terms và Privacy Policy'
                       : lang === 'ja'
                         ? '利用規約・プライバシーポリシー'
                         : 'Điều khoản và chính sách bảo mật'}
@@ -171,7 +171,7 @@ export function AuthView({
               setGoogleLoading(false);
             });
           }}
-          className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer hover:opacity-90 active:scale-[0.98] disabled:opacity-70"
+          className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-white border border-outline-variant text-[#202124] text-[13px] font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer hover:bg-[#f8f9fa] active:scale-[0.98] disabled:opacity-70"
         >
           {googleLoading ? (
             <Loader2 size={16} className="animate-spin text-primary" />

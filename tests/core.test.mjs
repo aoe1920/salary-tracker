@@ -186,7 +186,6 @@ test('getGoalProgress sums shifts inside custom start and day window', () => {
   assert.equal(prog.current, 600);
   assert.equal(prog.pct, 60);
   assert.equal(prog.remaining, 400);
-  assert.equal(prog.pace, 'ahead');
 
   const migrated = normalizeState({ settings: { goalPeriod: 'weekly', goalAmount: 500 } });
   assert.equal(migrated.settings.goalDays, 7);

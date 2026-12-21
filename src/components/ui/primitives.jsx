@@ -75,7 +75,7 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
                 layoutId={layoutId}
                 style={{ borderRadius: 9999 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
-                className="absolute inset-0 -z-10 bg-primary glider-thumb-primary"
+                className="absolute inset-0 -z-10 bg-primary glider-thumb-primary transform-gpu"
               />
             )}
             {opt.label}
@@ -127,10 +127,11 @@ export function PasswordToggleIcon({ visible }) {
   return <MorphIcon icon={visible ? EyeOff : Eye} size={18} strokeWidth={1.9} />;
 }
 
-export function PasswordField({ className, ...props }) {
+export function PasswordField({ className, value, ...props }) {
   const [visible, setVisible] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const timerRef = useRef(null);
+  const textValue = value == null ? '' : String(value);
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
@@ -147,15 +148,28 @@ export function PasswordField({ className, ...props }) {
     <div className="relative flex items-center w-full">
       <input
         type={visible ? 'text' : 'password'}
+        value={value}
         className={cn(
           'password-input',
           INPUT_CLASS,
           'pr-11',
+          !visible && textValue && 'is-masked',
           revealing && 'is-revealing',
           className
         )}
         {...props}
       />
+      {!visible && textValue && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute left-3.5 right-11 font-mono text-[14px] leading-none tracking-[0.14em] text-on-surface overflow-hidden whitespace-nowrap',
+            revealing && 'opacity-30 blur-[3px] transition-all duration-100'
+          )}
+        >
+          {'*'.repeat(textValue.length)}
+        </span>
+      )}
       <button
         type="button"
         onClick={handleToggle}

@@ -6,7 +6,7 @@ import { DevToolsModal } from '@/components/DevToolsModal';
 import { LegalModal } from '@/components/LegalModal';
 import { SplashIntro } from '@/components/SplashIntro';
 import { UpdateModal } from '@/components/UpdateModal';
-import { BottomBar, INPUT_CLASS, SelectField, SheetModal, TabHeader, ToastBar, ensureKeyboardTracker } from '@/components/ui/primitives';
+import { BottomBar, INPUT_CLASS, PasswordField, SelectField, SheetModal, TabHeader, ToastBar, ensureKeyboardTracker } from '@/components/ui/primitives';
 import {
   GOAL_DAY_OPTIONS,
   WORKPLACE_PALETTES,
@@ -69,7 +69,8 @@ import {
   signInGoogle,
   signOutAccount,
   supabase,
-  updateUsername
+  updateUsername,
+  verifyPasswordResetOtp
 } from '@/lib/supabase';
 import {
   APP_VERSION,
@@ -154,6 +155,11 @@ export function App() {
   const [goalStart, setGoalStart] = useState('');
   const [goalAmount, setGoalAmount] = useState('');
   const [resetEmail, setResetEmail] = useState('');
+  const [resetStep, setResetStep] = useState('email');
+  const [resetOtp, setResetOtp] = useState('');
+  const [resetPw1, setResetPw1] = useState('');
+  const [resetPw2, setResetPw2] = useState('');
+  const [resetBusy, setResetBusy] = useState(false);
 
   const [updateInfo, setUpdateInfo] = useState(null);
   const [updateStatus, setUpdateStatus] = useState('idle');
@@ -194,6 +200,11 @@ export function App() {
     setLegalModalOpen(false);
     setDevToolsOpen(false);
     setResetEmail('');
+    setResetStep('email');
+    setResetOtp('');
+    setResetPw1('');
+    setResetPw2('');
+    setResetBusy(false);
   }, []);
 
   const navigate = useCallback((nextView) => {
@@ -363,6 +374,11 @@ export function App() {
       if (resetModalOpen) {
         setResetModalOpen(false);
         setResetEmail('');
+        setResetStep('email');
+        setResetOtp('');
+        setResetPw1('');
+        setResetPw2('');
+        setResetBusy(false);
         return true;
       }
       if (legalModalOpen) {
@@ -1086,6 +1102,11 @@ export function App() {
           }}
           onOpenReset={() => {
             setResetEmail('');
+            setResetStep('email');
+            setResetOtp('');
+            setResetPw1('');
+            setResetPw2('');
+            setResetBusy(false);
             setResetModalOpen(true);
           }}
           onOpenLegal={() => setLegalModalOpen(true)}
@@ -1361,10 +1382,31 @@ export function App() {
                 className={INPUT_CLASS}
               />
             </label>
-            <footer className="pt-2">
+            <footer className={state.settings.goalAmount > 0 ? 'grid grid-cols-2 gap-3 pt-2' : 'pt-2'}>
+              {state.settings.goalAmount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = {
+                      ...state,
+                      settings: {
+                        ...state.settings,
+                        goalAmount: 0
+                      }
+                    };
+                    setGoalModalOpen(false);
+                    void persistState(next);
+                    void hapticNotify('warning');
+                    showToast(txt.deletedToast, '', null, 'success');
+                  }}
+                  className="min-h-[44px] px-4 py-2 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+                >
+                  {txt.delete}
+                </button>
+              )}
               <button
                 type="submit"
-                className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+                className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.saveGoal}
               </button>
@@ -1377,39 +1419,170 @@ export function App() {
           onClose={() => {
             setResetModalOpen(false);
             setResetEmail('');
+            setResetStep('email');
+            setResetOtp('');
+            setResetPw1('');
+            setResetPw2('');
+            setResetBusy(false);
           }}
           align="bottom"
         >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const email = resetEmail.trim();
-              setResetModalOpen(false);
-              setResetEmail('');
-              void sendPasswordReset(email)
-                .then(() => showToast(txt.savedToast, '', null, 'success'))
-                .catch((err) => showToast(err.message || 'Error', '', null, 'error'));
-            }}
-            className="flex flex-col gap-3"
-          >
-            <input
-              type="email"
-              inputMode="email"
-              required
-              value={resetEmail}
-              onChange={(e) => setResetEmail(e.target.value)}
-              placeholder="Email"
-              className={INPUT_CLASS}
-            />
-            <footer className="pt-1">
-              <button
-                type="submit"
-                className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
-              >
-                {txt.sendResetLink}
-              </button>
-            </footer>
-          </form>
+          {resetStep === 'email' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (resetBusy) return;
+                const email = resetEmail.trim();
+                setResetBusy(true);
+                void sendPasswordReset(email)
+                  .then(() => {
+                    setResetStep('otp');
+                    showToast(
+                      lang === 'en' ? 'OTP sent to your email' : lang === 'ja' ? 'メールにOTPを送信しました' : 'Đã gửi mã OTP về email',
+                      '',
+                      null,
+                      'success'
+                    );
+                  })
+                  .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
+                  .finally(() => setResetBusy(false));
+              }}
+              className="flex flex-col gap-3"
+            >
+              <input
+                type="email"
+                inputMode="email"
+                required
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                placeholder="Email"
+                className={INPUT_CLASS}
+              />
+              <footer className="pt-1">
+                <button
+                  type="submit"
+                  disabled={resetBusy}
+                  className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
+                >
+                  {lang === 'en' ? 'Send OTP' : lang === 'ja' ? 'OTPを送信' : 'Gửi mã OTP'}
+                </button>
+              </footer>
+            </form>
+          )}
+
+          {resetStep === 'otp' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (resetBusy) return;
+                setResetBusy(true);
+                void verifyPasswordResetOtp(resetEmail, resetOtp)
+                  .then(() => {
+                    setResetStep('password');
+                  })
+                  .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
+                  .finally(() => setResetBusy(false));
+              }}
+              className="flex flex-col gap-3"
+            >
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                maxLength={8}
+                value={resetOtp}
+                onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, ''))}
+                placeholder="OTP"
+                className={`${INPUT_CLASS} text-center tracking-[0.28em]`}
+              />
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  disabled={resetBusy}
+                  onClick={() => {
+                    setResetBusy(true);
+                    void sendPasswordReset(resetEmail.trim())
+                      .then(() => showToast(
+                        lang === 'en' ? 'OTP resent' : lang === 'ja' ? 'OTPを再送信しました' : 'Đã gửi lại mã OTP',
+                        '',
+                        null,
+                        'success'
+                      ))
+                      .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
+                      .finally(() => setResetBusy(false));
+                  }}
+                  className="text-[12px] font-semibold underline underline-offset-2 cursor-pointer disabled:opacity-60"
+                >
+                  {lang === 'en' ? 'Resend OTP' : lang === 'ja' ? 'OTPを再送信' : 'Gửi lại mã OTP'}
+                </button>
+              </div>
+              <footer className="pt-1">
+                <button
+                  type="submit"
+                  disabled={resetBusy || resetOtp.length < 6}
+                  className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
+                >
+                  {lang === 'en' ? 'Verify OTP' : lang === 'ja' ? 'コードを確認' : 'Xác nhận mã'}
+                </button>
+              </footer>
+            </form>
+          )}
+
+          {resetStep === 'password' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (resetBusy) return;
+                if (resetPw1.length < 6 || resetPw1 !== resetPw2) {
+                  showToast(txt.pwMismatch, '', null, 'error');
+                  return;
+                }
+                setResetBusy(true);
+                void changeUserPassword(resetPw1)
+                  .then((updated) => {
+                    if (updated) setUser(updated);
+                    setResetModalOpen(false);
+                    setResetEmail('');
+                    setResetStep('email');
+                    setResetOtp('');
+                    setResetPw1('');
+                    setResetPw2('');
+                    void hapticNotify('success');
+                    showToast(txt.savedToast, '', null, 'success');
+                  })
+                  .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
+                  .finally(() => setResetBusy(false));
+              }}
+              className="flex flex-col gap-3"
+            >
+              <PasswordField
+                minLength={6}
+                required
+                value={resetPw1}
+                onChange={(e) => setResetPw1(e.target.value)}
+                placeholder={txt.newPw}
+                autoComplete="new-password"
+              />
+              <PasswordField
+                minLength={6}
+                required
+                value={resetPw2}
+                onChange={(e) => setResetPw2(e.target.value)}
+                placeholder={txt.confirmPw}
+                autoComplete="new-password"
+              />
+              <footer className="pt-1">
+                <button
+                  type="submit"
+                  disabled={resetBusy}
+                  className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
+                >
+                  {txt.savePassword}
+                </button>
+              </footer>
+            </form>
+          )}
         </SheetModal>
 
         <LegalModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />

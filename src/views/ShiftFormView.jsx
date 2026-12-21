@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { GliderTabs, INPUT_CLASS, SelectField, SheetModal } from '@/components/ui/primitives';
@@ -27,47 +27,63 @@ export function ShiftFormView({
   onSave,
   onDelete
 }) {
+  return (
+    <SheetModal
+      open={open}
+      onClose={onClose}
+      align="bottom"
+      className="max-h-[90dvh] p-4 gap-3"
+    >
+      <ShiftFormBody
+        key={editingShift?.id || 'new'}
+        state={state}
+        editingShift={editingShift}
+        onSave={onSave}
+        onDelete={onDelete}
+      />
+    </SheetModal>
+  );
+}
+
+function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
   const isEdit = Boolean(editingShift);
   const workplaces = state.settings.workplaces || [];
 
-  const [workplace, setWorkplace] = useState('');
-  const [rateText, setRateText] = useState('0');
-  const [day, setDay] = useState(getTodayDayCode());
-  const [type, setType] = useState('Evening');
-  const [start, setStart] = useState('17:00');
-  const [end, setEnd] = useState('21:00');
-  const [otRate, setOtRate] = useState(1);
-  const [allowanceText, setAllowanceText] = useState('0');
-  const [deductionText, setDeductionText] = useState('0');
-  const [note, setNote] = useState('');
-  const [extrasOpen, setExtrasOpen] = useState(false);
-  const stateRef = useRef(state);
-  stateRef.current = state;
+  const [init] = useState(() => {
+    const wp = editingShift?.workplace || state.settings.defaultWorkplace || workplaces[0] || '';
+    const rate = editingShift ? editingShift.rate : state.settings.workplaceRates[wp] || 0;
+    const suggested = editingShift ? null : suggestDefaultShiftTimes(state, wp);
+    return {
+      workplace: wp,
+      rateText: formatNumberInput(rate),
+      day: editingShift?.day || getTodayDayCode(),
+      type: editingShift?.type || suggested?.type || 'Evening',
+      start: editingShift?.start || suggested?.start || '17:00',
+      end: editingShift?.end || suggested?.end || '21:00',
+      otRate: Number(editingShift?.otRate) || 1,
+      allowanceText: formatNumberInput(Number(editingShift?.allowance) || 0),
+      deductionText: formatNumberInput(Number(editingShift?.deduction) || 0),
+      note: editingShift?.note || '',
+      extrasOpen: Boolean(
+        editingShift && (editingShift.otRate !== 1 || editingShift.allowance > 0 || editingShift.deduction > 0 || editingShift.note)
+      )
+    };
+  });
 
-  useEffect(() => {
-    if (!open) return;
-    const currentState = stateRef.current;
-    const wpList = currentState.settings.workplaces || [];
-    const initWp = editingShift?.workplace || currentState.settings.defaultWorkplace || wpList[0] || '';
-    const initRate = editingShift ? editingShift.rate : currentState.settings.workplaceRates[initWp] || 0;
-    const suggested = editingShift ? null : suggestDefaultShiftTimes(currentState, initWp);
-    setWorkplace(initWp);
-    setRateText(formatNumberInput(initRate));
-    setDay(editingShift?.day || getTodayDayCode());
-    setType(editingShift?.type || suggested?.type || 'Evening');
-    setStart(editingShift?.start || suggested?.start || '17:00');
-    setEnd(editingShift?.end || suggested?.end || '21:00');
-    setOtRate(Number(editingShift?.otRate) || 1);
-    setAllowanceText(formatNumberInput(Number(editingShift?.allowance) || 0));
-    setDeductionText(formatNumberInput(Number(editingShift?.deduction) || 0));
-    setNote(editingShift?.note || '');
-    setExtrasOpen(
-      Boolean(editingShift && (editingShift.otRate !== 1 || editingShift.allowance > 0 || editingShift.deduction > 0 || editingShift.note))
-    );
-  }, [open, editingShift]);
+  const [workplace, setWorkplace] = useState(init.workplace);
+  const [rateText, setRateText] = useState(init.rateText);
+  const [day, setDay] = useState(init.day);
+  const [type, setType] = useState(init.type);
+  const [start, setStart] = useState(init.start);
+  const [end, setEnd] = useState(init.end);
+  const [otRate, setOtRate] = useState(init.otRate);
+  const [allowanceText, setAllowanceText] = useState(init.allowanceText);
+  const [deductionText, setDeductionText] = useState(init.deductionText);
+  const [note, setNote] = useState(init.note);
+  const [extrasOpen, setExtrasOpen] = useState(init.extrasOpen);
 
   const parsedStart = parseSmartTime(start) || '17:00';
   const parsedEnd = parseSmartTime(end) || '21:00';
@@ -101,12 +117,6 @@ export function ShiftFormView({
   };
 
   return (
-    <SheetModal
-      open={open}
-      onClose={onClose}
-      align="bottom"
-      className="max-h-[90dvh] p-4 gap-3"
-    >
       <form onSubmit={handleSubmit} className="flex flex-col gap-3 pb-2">
         <section className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
           <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
@@ -337,6 +347,5 @@ export function ShiftFormView({
             </button>
           </div>
       </form>
-    </SheetModal>
   );
 }

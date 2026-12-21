@@ -129,9 +129,19 @@ body,
   line-height: 1.4;
 }
 
+.password-input.is-masked {
+  color: transparent;
+  caret-color: var(--on-surface);
+  text-shadow: none;
+}
+
 .password-input.is-revealing:not(:placeholder-shown) {
   color: transparent;
   text-shadow: 0 0 6px var(--on-surface);
+}
+
+.password-input.is-masked.is-revealing {
+  text-shadow: none;
 }
 
 .password-input::placeholder {
