@@ -33,8 +33,8 @@
 | :--- | :--- |
 | **Quản lý ca làm** | Thêm, sửa, xóa tuần và ca làm; nhập giờ thông minh, hỗ trợ ca qua đêm, hệ số OT (`1x`, `1.25x`, `1.5x`, `2x`), phụ cấp, khấu trừ và ghi chú. |
 | **Thống kê trực quan** | Tổng hợp thu nhập, tổng giờ, số ca, so sánh tuần trước, biểu đồ 7 ngày, phân bổ theo nơi làm và biểu đồ tháng tương tác (chạm cột để xem chi tiết). |
-| **Phiếu lương & Chia sẻ** | Bảng chấm công chi tiết, bật/tắt cột lương nhanh, **copy ảnh bảng ca trực tiếp vào clipboard Android** hoặc lưu/chia sẻ PNG nét cao. |
-| **Nơi làm & Mục tiêu** | 12 nhãn màu đa sắc tự đổi chỗ chống trùng, đánh dấu sao vàng mặc định, quản lý đơn giá theo giờ và theo dõi mục tiêu tuần/tháng. |
+| **Phiếu lương và Chia sẻ** | Bảng chấm công chi tiết, bật/tắt cột lương nhanh, **copy ảnh bảng ca trực tiếp vào clipboard Android** hoặc lưu/chia sẻ PNG nét cao. |
+| **Nơi làm và Mục tiêu** | 12 nhãn màu đa sắc tự đổi chỗ chống trùng, đánh dấu sao vàng mặc định, quản lý đơn giá theo giờ và theo dõi mục tiêu tuần/tháng. |
 | **Sao lưu an toàn** | Export / Import toàn bộ dữ liệu dạng JSON và xuất báo cáo CSV có chống formula injection. |
 | **Đa ngôn ngữ** | Hỗ trợ Tiếng Việt (mặc định), English và 日本語; đơn vị tiền tệ `đ`, `$`, `¥` và Light / Dark Mode. |
 
