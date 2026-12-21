@@ -74,4 +74,4 @@ npx cap sync android
 
 ## Giấy phép
 
-Phân phối theo giấy phép [MIT License](LICENSE) © 2026 [aoe1920](https://github.com/aoe1920).
+Phân phối theo giấy phép [MIT License](LICENSE).
