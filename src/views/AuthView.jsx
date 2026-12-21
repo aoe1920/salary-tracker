@@ -30,43 +30,43 @@ export function AuthView({
   const handleTabChange = (nextTab) => {
     setTab(nextTab);
     setPassword('');
-    setShowPw(false);
     setAgreed(false);
   };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 8 }}
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-safe overflow-x-hidden"
     >
       <header className="px-3 pt-safe pb-3 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 min-h-10 px-3 rounded-full bg-surface border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+          aria-label={txt.back}
+          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline-variant text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95"
         >
-          <ArrowLeft size={16} />
-          <span>{txt.continueGuest}</span>
+          <ArrowLeft size={19} />
         </button>
         <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
       </header>
 
       <main className="flex-1 px-3 pt-4 pb-6 flex flex-col justify-start gap-4">
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-          className="flex flex-col items-center text-center gap-2"
-        >
-          <img src={appLogo} alt={txt.appName} className="w-14 h-14 rounded-[16px] object-cover shadow-sm" />
+        <div className="flex flex-col items-center text-center gap-2">
+          <motion.img
+            layoutId="app-brand-logo"
+            src={appLogo}
+            alt={txt.appName}
+            transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
+            className="w-14 h-14 rounded-[16px] object-cover shadow-sm"
+          />
           <div>
             <h1 className="font-display text-[22px] font-semibold">{txt.appName}</h1>
-            <p className="text-[12px] text-on-surface-variant">{txt.guestMode}</p>
+            <p className="text-[12px] text-on-surface-variant">{txt.localSaved}</p>
           </div>
-        </motion.div>
+        </div>
 
         <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4 overflow-hidden">
           <GliderTabs

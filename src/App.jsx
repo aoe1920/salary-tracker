@@ -161,6 +161,7 @@ export function App() {
 
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
+  const shiftReturnViewRef = useRef('dashboard');
   const stateRef = useRef(state);
   const userRef = useRef(user);
   stateRef.current = state;
@@ -367,8 +368,16 @@ export function App() {
         closeAllOverlays();
         return true;
       }
+      if (view === 'shift-form') {
+        navigate(shiftReturnViewRef.current || 'dashboard');
+        return true;
+      }
       if (view !== 'dashboard') {
         navigate('dashboard');
+        return true;
+      }
+      if (window.scrollY > 40) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return true;
       }
       return false;
@@ -544,7 +553,7 @@ export function App() {
     void persistState({ ...state, settings, weeks: nextWeeks });
     void hapticNotify('success');
     showToast(txt.savedToast, '', null, 'success');
-    navigate('dashboard');
+    navigate(shiftReturnViewRef.current || 'dashboard');
   };
 
   const handleDeleteShift = (shift) => {
@@ -563,7 +572,7 @@ export function App() {
         setDialog(null);
         void persistState({ ...stateRef.current, weeks: nextWeeks });
         void hapticNotify('warning');
-        navigate('dashboard');
+        navigate(shiftReturnViewRef.current || 'dashboard');
         showToast(txt.deletedToast, txt.undo, () => {
           const restoredWeeks = stateRef.current.weeks.map((w) =>
             w.id === weekId ? { ...w, shifts: sortShifts(shiftSnapshot) } : w
@@ -775,13 +784,9 @@ export function App() {
               onNewWeek={handleNewWeek}
               onOpenAllWeeks={() => setAllWeeksOpen(true)}
               onStepWeek={handleStepWeek}
-              onAddShift={() => {
-                void hapticTap('medium');
-                setEditingShift(null);
-                navigate('shift-form');
-              }}
               onEditShift={(s) => {
                 void hapticTap('light');
+                shiftReturnViewRef.current = view;
                 setEditingShift(s);
                 navigate('shift-form');
               }}
@@ -796,7 +801,7 @@ export function App() {
               editingShift={editingShift}
               theme={theme}
               onToggleTheme={handleToggleTheme}
-              onCancel={() => navigate('dashboard')}
+              onCancel={() => navigate(shiftReturnViewRef.current || 'dashboard')}
               onSave={handleSaveShift}
               onDelete={handleDeleteShift}
             />
@@ -1018,7 +1023,7 @@ export function App() {
               state={state}
               theme={theme}
               onToggleTheme={handleToggleTheme}
-              onBack={() => navigate('dashboard')}
+              onBack={() => navigate('profile')}
               onSubmitAuth={handleSubmitAuth}
               onGoogleAuth={async () => {
                 try {
@@ -1062,6 +1067,7 @@ export function App() {
             }}
             onAddShift={() => {
               void hapticTap('medium');
+              shiftReturnViewRef.current = view;
               setEditingShift(null);
               navigate('shift-form');
             }}

@@ -25,7 +25,6 @@ export function DashboardView({
   onNewWeek,
   onOpenAllWeeks,
   onStepWeek,
-  onAddShift,
   onEditShift
 }) {
   const lang = state.settings.language;
@@ -60,36 +59,15 @@ export function DashboardView({
       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3"
     >
-        <section aria-label="Week selector" className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
-          <div className="p-3.5 flex items-start justify-between gap-2">
-            <button type="button" onClick={onEditWeek} className="min-w-0 text-left flex flex-col gap-0.5 cursor-pointer">
-              <div className="flex items-center gap-1.5">
-                <h2 className="font-display text-[18px] font-semibold leading-tight truncate">{formatWeekName(currentWeek, lang, state.weeks)}</h2>
-                <Pencil size={14} className="text-on-surface-variant shrink-0" />
-              </div>
-              <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">{getWeekDateRange(currentWeek)}</p>
-            </button>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={onOpenAllWeeks}
-                aria-label={txt.allWeeksTitle}
-                className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
-              >
-                <span>{txt.all}</span>
-              </button>
-              <button
-                type="button"
-                onClick={onNewWeek}
-                className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
-              >
-                <span>{txt.newShort}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="px-3.5 pb-3 pt-2.5 border-t border-outline-variant/50 flex items-center justify-between gap-2">
+        <section
+          aria-label="Week selector"
+          className={`rounded-[16px] border overflow-hidden transition-colors ${
+            isLatest
+              ? 'bg-primary-container/25 border-primary/35'
+              : 'bg-surface border-outline-variant'
+          }`}
+        >
+          <div className="p-3.5 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => onStepWeek(-1)}
@@ -99,19 +77,19 @@ export function DashboardView({
             >
               <ChevronLeft size={19} />
             </button>
-            <div
-              className={`flex-1 h-10 px-3.5 rounded-full border flex items-center justify-center gap-2 transition-colors ${
-                isLatest
-                  ? 'bg-primary-container/55 border-primary/40 text-on-primary-container'
-                  : 'bg-surface-low border-outline-variant/70 text-on-surface'
-              }`}
+
+            <button
+              type="button"
+              onClick={onEditWeek}
+              className="flex-1 min-w-0 text-center flex flex-col items-center gap-0.5 cursor-pointer"
             >
-              <span className="text-[12px] font-semibold tabular-nums">W{currentIdx + 1}</span>
-              <span className={isLatest ? 'opacity-60' : 'text-on-surface-variant'}>·</span>
-              <span className={`font-mono text-[12px] tabular-nums ${isLatest ? 'text-on-primary-container/85' : 'text-on-surface-variant'}`}>
-                {formatShortMoney(totals.salary, cur)}
-              </span>
-            </div>
+              <div className="flex items-center justify-center gap-1.5 max-w-full">
+                <h2 className="font-display text-[18px] font-semibold leading-tight truncate">{formatWeekName(currentWeek, lang, state.weeks)}</h2>
+                <Pencil size={14} className="text-on-surface-variant shrink-0" />
+              </div>
+              <p className="font-mono text-[12px] text-on-surface-variant tabular-nums truncate">{getWeekDateRange(currentWeek)}</p>
+            </button>
+
             <button
               type="button"
               onClick={() => onStepWeek(1)}
@@ -120,6 +98,24 @@ export function DashboardView({
               className="w-10 h-10 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
             >
               <ChevronRight size={19} />
+            </button>
+          </div>
+
+          <div className="px-3.5 pb-3 pt-2.5 border-t border-outline-variant/50 grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenAllWeeks}
+              aria-label={txt.allWeeksTitle}
+              className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+            >
+              <span>{txt.all}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onNewWeek}
+              className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+            >
+              <span>{txt.newShort}</span>
             </button>
           </div>
         </section>
@@ -225,13 +221,6 @@ export function DashboardView({
               </div>
               <p className="text-[14px] font-semibold">{txt.emptyShiftsTitle}</p>
               <p className="text-[12px] text-on-surface-variant max-w-[240px]">{txt.emptyShiftsDesc}</p>
-              <button
-                type="button"
-                onClick={onAddShift}
-                className="mt-1 h-10 px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer active:scale-95"
-              >
-                <span>{txt.addShift}</span>
-              </button>
             </div>
           ) : (
             <div className="flex flex-col gap-3">

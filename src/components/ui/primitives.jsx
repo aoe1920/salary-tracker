@@ -87,7 +87,14 @@ export function TabHeader({ title, subtitle, theme, onToggleTheme }) {
   return (
     <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/90 backdrop-blur-md border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
-        <img src={appLogo} alt="" data-app-logo="header" className="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
+        <motion.img
+          layoutId="app-brand-logo"
+          src={appLogo}
+          alt=""
+          data-app-logo="header"
+          transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
+          className="w-9 h-9 rounded-[10px] shrink-0 object-cover"
+        />
         <div className="min-w-0">
           <h1 className="font-display text-[16px] font-semibold leading-tight truncate">{title}</h1>
           <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{subtitle}</p>

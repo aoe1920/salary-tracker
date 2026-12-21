@@ -1,1 +1,6 @@
-- Căn đều chiều rộng và bo tròn đồng nhất cho thanh chọn Tiền tệ và Ngôn ngữ giống các glider khác
+- Đổi nút quay lại ở trang Đăng nhập thành nút mũi tên tròn đồng bộ và sửa lỗi chuyển tab Đăng nhập / Đăng ký
+- Di chuyển mượt icon ứng dụng giữa Header và trang Đăng nhập như cùng một thực thể
+- Đang ở tab nào bấm Thêm ca thì quay lại, lưu hoặc xóa ca đều trở về đúng tab đó
+- Ở Trang chủ, bấm Back khi đang cuộn dưới sẽ cuộn mượt lên đầu trang; bấm thêm lần nữa mới thoát app
+- Bỏ nút Thêm ca khi danh sách trống ở Trang chủ và bỏ pill lặp thông tin trên thẻ tuần (tô nền nhẹ cho tuần mới nhất)
+- Bỏ nút Ẩn/Hiện cột lương dưới bảng Phiếu lương, chuyển thành lựa chọn Kèm cột lương / Không kèm cột lương khi Sao chép hoặc Chia sẻ ảnh

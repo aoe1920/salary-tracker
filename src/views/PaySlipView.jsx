@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
+import { SheetModal } from '@/components/ui/primitives';
 import {
   formatHoursColon,
   formatHoursLong,
@@ -387,11 +388,14 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare }) {
-  const [showPay, setShowPay] = useState(true);
+  const [exportAction, setExportAction] = useState(null);
 
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
+  const withPayLabel = lang === 'en' ? 'With pay column' : lang === 'ja' ? '給与列あり' : 'Kèm cột lương';
+  const withoutPayLabel = lang === 'en' ? 'Without pay column' : lang === 'ja' ? '給与列なし' : 'Không kèm cột lương';
+  const exportTitle = exportAction === 'copy' ? txt.copyPng : txt.sharePng;
   const totals = getWeekTotals(currentWeek, state.settings);
   const genDate = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
     day: '2-digit',
@@ -425,11 +429,11 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
               <div className="rounded-[12px] border border-outline-variant overflow-hidden">
                 <table className="w-full table-fixed border-collapse text-left">
                   <colgroup>
-                    <col style={{ width: showPay ? '30%' : '40%' }} />
-                    <col style={{ width: showPay ? '15%' : '20%' }} />
-                    <col style={{ width: showPay ? '15%' : '20%' }} />
-                    <col style={{ width: showPay ? '15%' : '20%' }} />
-                    {showPay && <col style={{ width: '25%' }} />}
+                    <col style={{ width: '30%' }} />
+                    <col style={{ width: '15%' }} />
+                    <col style={{ width: '15%' }} />
+                    <col style={{ width: '15%' }} />
+                    <col style={{ width: '25%' }} />
                   </colgroup>
                   <thead>
                     <tr className="bg-on-surface text-surface dark:bg-surface-high dark:text-on-surface">
@@ -437,13 +441,13 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
                       <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colIn}</th>
                       <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colOut}</th>
                       <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colHours}</th>
-                      {showPay && <th className="py-2 px-2.5 text-[12px] font-semibold text-right">{txt.colPay}</th>}
+                      <th className="py-2 px-2.5 text-[12px] font-semibold text-right">{txt.colPay}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant/40">
                     {currentWeek.shifts.length === 0 ? (
                       <tr>
-                        <td colSpan={showPay ? 5 : 4} className="py-4 text-center text-[12px] text-on-surface-variant">
+                        <td colSpan={5} className="py-4 text-center text-[12px] text-on-surface-variant">
                           {txt.emptyShiftsTitle}
                         </td>
                       </tr>
@@ -464,9 +468,7 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
                             <td className="py-2 px-1 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.start}</td>
                             <td className="py-2 px-1 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.end}</td>
                             <td className="py-2 px-1 font-mono text-[12px] text-on-surface text-center tabular-nums">{formatHoursColon(s.hours)}</td>
-                            {showPay && (
-                              <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(earned, cur)}</td>
-                            )}
+                            <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(earned, cur)}</td>
                           </tr>
                         );
                       })
@@ -480,22 +482,10 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
                       <td className="py-2 px-1 font-mono text-[12px] font-semibold text-center tabular-nums">
                         {formatHoursColon(totals.hours)}
                       </td>
-                      {showPay && (
-                        <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(totals.salary, cur)}</td>
-                      )}
+                      <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(totals.salary, cur)}</td>
                     </tr>
                   </tfoot>
                 </table>
-              </div>
-              <div className="flex items-center justify-end pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowPay((v) => !v)}
-                  aria-pressed={showPay}
-                  className="h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface inline-flex items-center justify-center text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95 shrink-0"
-                >
-                  <span>{txt.showPayCol}</span>
-                </button>
               </div>
             </section>
 
@@ -508,19 +498,53 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
         <section className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => onCopy({ mode: 'detailed', showPay })}
+            onClick={() => setExportAction('copy')}
             className="min-h-[44px] px-4 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center justify-center text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
           >
             <span>{txt.copyPng}</span>
           </button>
           <button
             type="button"
-            onClick={() => onShare({ mode: 'detailed', showPay })}
+            onClick={() => setExportAction('share')}
             className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
           >
             <span>{txt.sharePng}</span>
           </button>
         </section>
+
+        <SheetModal
+          open={Boolean(exportAction)}
+          onClose={() => setExportAction(null)}
+          align="bottom"
+          title={exportTitle}
+        >
+          <div className="flex flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                const action = exportAction;
+                setExportAction(null);
+                if (action === 'copy') onCopy({ mode: 'detailed', showPay: true });
+                else onShare({ mode: 'detailed', showPay: true });
+              }}
+              className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+            >
+              {withPayLabel}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const action = exportAction;
+                setExportAction(null);
+                if (action === 'copy') onCopy({ mode: 'detailed', showPay: false });
+                else onShare({ mode: 'detailed', showPay: false });
+              }}
+              className="w-full min-h-[44px] px-4 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-[0.98]"
+            >
+              {withoutPayLabel}
+            </button>
+          </div>
+        </SheetModal>
     </motion.main>
   );
 }
