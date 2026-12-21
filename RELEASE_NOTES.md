@@ -1,5 +1,4 @@
-- Bỏ tab Tổng quan trùng lặp ở Thống kê, mở thẳng thống kê theo tháng với nhãn 6 tháng và đủ 12 tháng khi xem theo năm
-- Bỏ mục Thực nhận tuần trên Phiếu lương, hiển thị Tuần và khoảng ngày ngay trên bảng, thêm dấu chấm giữa thứ và buổi
-- Xuất ảnh bảng Phiếu lương tự động mở rộng chiều ngang để tránh bị cắt chữ
-- Bổ sung Hoàn tác cho xóa nơi làm việc, gỡ ảnh đại diện và xóa mục tiêu thu nhập
-- Bỏ nút Không nhắc lại trong hộp thoại Cập nhật
+- Biểu đồ co giãn mượt mà hơn, thống kê hiển thị đúng tổng thu nhập, giờ làm và số ca theo khoảng thời gian đã chọn
+- Hiện phần trăm tăng giảm ngay từ tuần đầu tiên với màu sắc đồng bộ giữa Trang chủ và Thống kê
+- Sắp xếp lại thẻ Hồ sơ gọn gàng hơn, đưa trạng thái đồng bộ xuống cùng hàng với email
+- Kiểm tra cập nhật phản hồi tức thì và làm gọn giao diện thông báo bản cập nhật mới
