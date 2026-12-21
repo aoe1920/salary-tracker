@@ -88,7 +88,7 @@ export function ShiftFormView({
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-safe"
     >
-      <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
@@ -108,8 +108,8 @@ export function ShiftFormView({
         <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
       </header>
 
-      <main className="flex-1 px-4 pt-4 pb-6 flex flex-col gap-4">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <main className="flex-1 px-3 pt-3 pb-6 flex flex-col gap-3">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
             <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
 
@@ -193,7 +193,7 @@ export function ShiftFormView({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-3">
               <label className="flex flex-col gap-1.5">
                 <span className="text-[12px] font-semibold text-on-surface-variant">{txt.start}</span>
                 <input
@@ -267,7 +267,7 @@ export function ShiftFormView({
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-2 gap-3">
                       <label className="flex flex-col gap-1">
                         <span className="text-[12px] font-semibold text-on-surface-variant">{txt.allowance}</span>
                         <input
@@ -314,7 +314,7 @@ export function ShiftFormView({
             <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(previewEarned, cur)}</p>
           </article>
 
-          <div className="grid grid-cols-2 gap-2.5 pt-1">
+          <div className="grid grid-cols-2 gap-3 pt-1">
             {isEdit ? (
               <button
                 type="button"

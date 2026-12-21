@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { GliderTabs, TabHeader } from '@/components/ui/primitives';
+import { GliderTabs } from '@/components/ui/primitives';
 import {
   formatHoursLong,
   formatMoney,
@@ -14,8 +14,6 @@ import { t } from '@/lib/i18n';
 
 export function AnalyticsView({
   state,
-  theme,
-  onToggleTheme,
   onExportJson,
   onImportJson,
   onExportCsv
@@ -38,8 +36,8 @@ export function AnalyticsView({
   const avgOverviewRate = totalOverviewHours > 0 ? totalOverviewSalary / totalOverviewHours : 0;
 
   const months = getMonthlySeries(state).slice(-monthlyRange);
-  const activeMonth = months.find((m) => m.key === selectedMonthKey) || months[months.length - 1];
-  const activeIdx = months.findIndex((m) => m.key === activeMonth?.key);
+  const activeMonth = months.find((m) => m.monthKey === selectedMonthKey) || months[months.length - 1];
+  const activeIdx = months.findIndex((m) => m.monthKey === activeMonth?.monthKey);
   const prevMonth = activeIdx > 0 ? months[activeIdx - 1] : null;
   const monthDelta =
     prevMonth && prevMonth.salary > 0
@@ -50,20 +48,13 @@ export function AnalyticsView({
   const avgLinePct = avgMonthSalary > 0 ? Math.min(90, Math.max(10, Math.round((avgMonthSalary / maxMonthSalary) * 100))) : 0;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
+    <motion.main
+      initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-[80px]"
+      className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3"
     >
-      <TabHeader
-        title={txt.analytics}
-        subtitle={`${year} · ${txt.analyticsSub}`}
-        theme={theme}
-        onToggleTheme={onToggleTheme}
-      />
-
-      <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
         <GliderTabs
           layoutId="analytics-tab-glider"
           value={tab}
@@ -119,7 +110,7 @@ export function AnalyticsView({
                   </div>
                 </article>
 
-                <div className="grid grid-cols-2 gap-2.5 items-stretch">
+                <div className="grid grid-cols-2 gap-3 items-stretch">
                   <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
                     <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.totalHours}</span>
                     <p className="font-display text-[22px] font-semibold tabular-nums">{formatHoursLong(activeMonth.hours)}</p>
@@ -146,13 +137,13 @@ export function AnalyticsView({
                 )}
                 <div className="grid grid-cols-6 gap-2 items-end h-44">
                   {months.slice(-6).map((m) => {
-                    const active = activeMonth && m.key === activeMonth.key;
+                    const active = activeMonth && m.monthKey === activeMonth.monthKey;
                     const pct = m.salary > 0 ? Math.max(10, Math.round((m.salary / maxMonthSalary) * 100)) : 4;
                     return (
                       <button
-                        key={m.key}
+                        key={m.monthKey}
                         type="button"
-                        onClick={() => setSelectedMonthKey(m.key)}
+                        onClick={() => setSelectedMonthKey(m.monthKey)}
                         className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer"
                       >
                         <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
@@ -182,13 +173,13 @@ export function AnalyticsView({
                 ) : (
                   [...months]
                     .reverse()
-                    .filter((m) => m.shifts > 0 || m.key === activeMonth?.key)
+                    .filter((m) => m.shifts > 0 || m.monthKey === activeMonth?.monthKey)
                     .map((m) => (
                       <button
-                        key={m.key}
+                        key={m.monthKey}
                         type="button"
-                        onClick={() => setSelectedMonthKey(m.key)}
-                        className={`w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low ${activeMonth?.key === m.key ? 'bg-surface-low' : ''}`}
+                        onClick={() => setSelectedMonthKey(m.monthKey)}
+                        className={`w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low ${activeMonth?.monthKey === m.monthKey ? 'bg-surface-low' : ''}`}
                       >
                         <div>
                           <p className="text-[13px] font-semibold">{m.label}</p>
@@ -297,7 +288,7 @@ export function AnalyticsView({
           </motion.section>
         )}
 
-        <footer className="pt-3 border-t border-outline-variant/60 grid grid-cols-3 gap-2">
+        <footer className="pt-3 border-t border-outline-variant/60 grid grid-cols-3 gap-3">
           <button
             type="button"
             onClick={onExportJson}
@@ -326,7 +317,6 @@ export function AnalyticsView({
             {txt.exportCsv}
           </button>
         </footer>
-      </main>
-    </motion.div>
+    </motion.main>
   );
 }

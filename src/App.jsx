@@ -4,7 +4,7 @@ import { Camera, Check, ImagePlus, Trash2 } from 'lucide-react';
 import { LegalModal } from '@/components/LegalModal';
 import { SplashIntro } from '@/components/SplashIntro';
 import { UpdateModal } from '@/components/UpdateModal';
-import { BottomBar, SelectField, SheetModal, ToastBar } from '@/components/ui/primitives';
+import { BottomBar, SelectField, SheetModal, TabHeader, ToastBar } from '@/components/ui/primitives';
 import {
   WORKPLACE_PALETTES,
   addDaysIso,
@@ -79,7 +79,29 @@ import { PaySlipView, renderPaySlipCanvas, renderPaySlipTableCanvas } from '@/vi
 import { ProfileView } from '@/views/ProfileView';
 import { ShiftFormView } from '@/views/ShiftFormView';
 
-const AVATAR_STORAGE_KEY = 'st_user_avatar_data';
+const AVATAR_STORAGE_PREFIX = 'st_user_avatar_';
+
+function getAvatarStorageKey(userId) {
+  return `${AVATAR_STORAGE_PREFIX}${userId || 'guest'}`;
+}
+
+function loadAvatarForUser(userId) {
+  try {
+    return localStorage.getItem(getAvatarStorageKey(userId)) || '';
+  } catch {
+    return '';
+  }
+}
+
+function saveAvatarForUser(userId, dataUrl) {
+  try {
+    const key = getAvatarStorageKey(userId);
+    if (dataUrl) localStorage.setItem(key, dataUrl);
+    else localStorage.removeItem(key);
+  } catch {
+    return;
+  }
+}
 
 function compressAvatarFile(file) {
   return new Promise((resolve, reject) => {
@@ -117,13 +139,7 @@ export function App() {
   const [state, setState] = useState(() => normalizeState(null, 'vi'));
   const [currentWeekId, setCurrentWeekId] = useState('');
   const [editingShift, setEditingShift] = useState(null);
-  const [avatarDataUrl, setAvatarDataUrl] = useState(() => {
-    try {
-      return localStorage.getItem(AVATAR_STORAGE_KEY) || '';
-    } catch {
-      return '';
-    }
-  });
+  const [avatarDataUrl, setAvatarDataUrl] = useState('');
 
   const [dialog, setDialog] = useState(null);
   const [editWeekOpen, setEditWeekOpen] = useState(false);
@@ -240,6 +256,9 @@ export function App() {
 
       if (!mounted) return;
       setState(loaded);
+      const nextAvatar = loaded.settings?.avatarDataUrl || loadAvatarForUser(sessionUser?.id);
+      setAvatarDataUrl(nextAvatar);
+      if (nextAvatar) saveAvatarForUser(sessionUser?.id, nextAvatar);
       const matched = savedWeekId && loaded.weeks.find((w) => w.id === savedWeekId);
       const pick = sessionUser ? getLatestWeek(loaded.weeks) : matched || getLatestWeek(loaded.weeks) || loaded.weeks[0];
       setCurrentWeekId(pick.id);
@@ -338,16 +357,41 @@ export function App() {
     wpModal
   ]);
 
-  const handleToggleTheme = useCallback(() => {
+  const handleToggleTheme = useCallback((event) => {
     void hapticTap('light');
-    setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
+    const next = theme === 'dark' ? 'light' : 'dark';
+    const apply = () => {
       document.documentElement.classList.toggle('dark', next === 'dark');
+      setTheme(next);
       void saveTheme(next);
       void syncStatusBar(next);
-      return next;
+    };
+    const btn = event?.currentTarget;
+    if (typeof document.startViewTransition !== 'function' || !btn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      apply();
+      return;
+    }
+    const rect = btn.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+    const transition = document.startViewTransition(apply);
+    void transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`]
+        },
+        {
+          duration: 460,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)'
+        }
+      );
     });
-  }, []);
+  }, [theme]);
 
   const handleStepWeek = (delta) => {
     const idx = state.weeks.findIndex((w) => w.id === currentWeek.id);
@@ -621,6 +665,9 @@ export function App() {
         });
         const loaded = cloud || (await loadAppState(signed.id, state.settings.language));
         setState(loaded);
+        const nextAvatar = loaded.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
+        setAvatarDataUrl(nextAvatar);
+        if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
         setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
         setSyncState(navigator.onLine ? 'synced' : 'offline');
         navigate('dashboard');
@@ -635,19 +682,50 @@ export function App() {
   }
 
   const showBottomBar = view === 'dashboard' || view === 'slip' || view === 'analytics' || view === 'profile';
+  const lang = state.settings.language;
+  const todayStr = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
+  const syncColor =
+    syncState === 'synced'
+      ? 'bg-secondary'
+      : syncState === 'syncing'
+        ? 'bg-primary animate-pulse'
+        : syncState === 'pending'
+          ? 'bg-tertiary'
+          : syncState === 'offline'
+            ? 'bg-error'
+            : 'bg-outline';
+  const headerMeta =
+    view === 'dashboard'
+      ? { title: txt.appName, subtitle: todayStr, syncColor }
+      : view === 'slip'
+        ? { title: txt.paySlip, subtitle: currentWeek.name }
+        : view === 'analytics'
+          ? { title: txt.analytics, subtitle: `${new Date().getFullYear()} · ${txt.analyticsSub}` }
+          : { title: txt.profile, subtitle: txt.profileSub };
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-[100dvh] bg-bg text-on-surface">
+      <div className="min-h-[100dvh] bg-bg text-on-surface flex flex-col">
+        {showBottomBar && (
+          <TabHeader
+            title={headerMeta.title}
+            subtitle={headerMeta.subtitle}
+            theme={theme}
+            onToggleTheme={handleToggleTheme}
+            syncColor={headerMeta.syncColor}
+          />
+        )}
         <AnimatePresence mode="wait">
           {view === 'dashboard' && (
             <DashboardView
               key={`dashboard-${viewKey}`}
               state={state}
               currentWeek={currentWeek}
-              theme={theme}
-              syncState={syncState}
-              onToggleTheme={handleToggleTheme}
               onEditWeek={handleOpenEditWeek}
               onNewWeek={handleNewWeek}
               onOpenAllWeeks={() => setAllWeeksOpen(true)}
@@ -683,11 +761,9 @@ export function App() {
             <AnalyticsView
               key={`analytics-${viewKey}`}
               state={state}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
               onExportJson={() => {
                 const name = `SalaryTracker_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-                void shareTextFile(name, JSON.stringify({ version: '3.3', ...state }, null, 2), 'application/json');
+                void shareTextFile(name, JSON.stringify({ version: '3.5', ...state }, null, 2), 'application/json');
                 showToast(name, '', null, 'success');
               }}
               onImportJson={handleImportJson}
@@ -704,8 +780,6 @@ export function App() {
               key={`slip-${viewKey}`}
               state={state}
               currentWeek={currentWeek}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
               onCopy={(opts) => {
                 const canvas = renderPaySlipTableCanvas(state, currentWeek, {
                   ...opts,
@@ -742,10 +816,8 @@ export function App() {
               key={`profile-${viewKey}`}
               state={state}
               user={user}
-              theme={theme}
               syncState={syncState}
               avatarDataUrl={avatarDataUrl}
-              onToggleTheme={handleToggleTheme}
               onOpenAuth={() => navigate('auth')}
               onSyncNow={() => {
                 void (async () => {
@@ -828,6 +900,7 @@ export function App() {
                   await signOutAccount();
                   setUser(null);
                   setSyncState('guest');
+                  setAvatarDataUrl(loadAvatarForUser(null));
                   const guest = await loadAppState(null, state.settings.language);
                   setState(guest);
                   setCurrentWeekId((getLatestWeek(guest.weeks) || guest.weeks[0]).id);
@@ -846,6 +919,8 @@ export function App() {
                     void (async () => {
                       try {
                         await deleteAccountAndData(uid);
+                        saveAvatarForUser(uid, '');
+                        setAvatarDataUrl(loadAvatarForUser(null));
                         setUser(null);
                         setSyncState('guest');
                         const guest = await loadAppState(null, stateRef.current.settings.language);
@@ -894,6 +969,9 @@ export function App() {
                     });
                     const next = cloud || (await loadAppState(signed.id, lang));
                     setState(next);
+                    const nextAvatar = next.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
+                    setAvatarDataUrl(nextAvatar);
+                    if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
                     setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
                     setSyncState(navigator.onLine ? 'synced' : 'offline');
                     showToast(t(lang).synced, '', null, 'success');
@@ -1059,11 +1137,11 @@ export function App() {
                   void compressAvatarFile(file)
                     .then((url) => {
                       setAvatarDataUrl(url);
-                      try {
-                        localStorage.setItem(AVATAR_STORAGE_KEY, url);
-                      } catch {
-                        return;
-                      }
+                      saveAvatarForUser(userRef.current?.id, url);
+                      void persistState({
+                        ...stateRef.current,
+                        settings: { ...stateRef.current.settings, avatarDataUrl: url }
+                      });
                       setAvatarModalOpen(false);
                       showToast(txt.savedToast, '', null, 'success');
                     })
@@ -1085,11 +1163,11 @@ export function App() {
                   void compressAvatarFile(file)
                     .then((url) => {
                       setAvatarDataUrl(url);
-                      try {
-                        localStorage.setItem(AVATAR_STORAGE_KEY, url);
-                      } catch {
-                        return;
-                      }
+                      saveAvatarForUser(userRef.current?.id, url);
+                      void persistState({
+                        ...stateRef.current,
+                        settings: { ...stateRef.current.settings, avatarDataUrl: url }
+                      });
                       setAvatarModalOpen(false);
                       showToast(txt.savedToast, '', null, 'success');
                     })
@@ -1102,11 +1180,11 @@ export function App() {
                 type="button"
                 onClick={() => {
                   setAvatarDataUrl('');
-                  try {
-                    localStorage.removeItem(AVATAR_STORAGE_KEY);
-                  } catch {
-                    return;
-                  }
+                  saveAvatarForUser(userRef.current?.id, '');
+                  void persistState({
+                    ...stateRef.current,
+                    settings: { ...stateRef.current.settings, avatarDataUrl: '' }
+                  });
                   setAvatarModalOpen(false);
                 }}
                 className="min-h-[44px] px-4 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"

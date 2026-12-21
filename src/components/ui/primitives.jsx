@@ -82,7 +82,7 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
 
 export function TabHeader({ title, subtitle, theme, onToggleTheme, syncColor }) {
   return (
-    <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
+    <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/90 backdrop-blur-md border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         <img src={appLogo} alt="" data-app-logo="header" className="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
         <div className="min-w-0">
@@ -102,7 +102,7 @@ export function ThemeToggleButton({ theme, onToggle }) {
   return (
     <button
       type="button"
-      onClick={onToggle}
+      onClick={(e) => onToggle?.(e)}
       aria-label="Toggle theme"
       className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface text-on-surface border border-outline-variant shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 transition-transform overflow-hidden"
     >

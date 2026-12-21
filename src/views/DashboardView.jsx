@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, Pencil, Plus, Store, Timer } from 'lucide-react';
-import { TabHeader } from '@/components/ui/primitives';
 import {
   formatHoursLong,
   formatMoney,
@@ -20,9 +19,6 @@ import { DAY_LABELS, SHIFT_TYPE_LABELS, t } from '@/lib/i18n';
 export function DashboardView({
   state,
   currentWeek,
-  theme,
-  syncState,
-  onToggleTheme,
   onEditWeek,
   onNewWeek,
   onOpenAllWeeks,
@@ -49,45 +45,19 @@ export function DashboardView({
       ? Math.round(((totals.salary - prevTotals.salary) / prevTotals.salary) * 1000) / 10
       : null;
   const uniqueWorkplaces = new Set(currentWeek.shifts.map((s) => s.workplace)).size;
-  const todayStr = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
-  });
-
-  const syncColor =
-    syncState === 'synced'
-      ? 'bg-secondary'
-      : syncState === 'syncing'
-        ? 'bg-primary animate-pulse'
-        : syncState === 'pending'
-          ? 'bg-tertiary'
-          : syncState === 'offline'
-            ? 'bg-error'
-            : 'bg-outline';
-
   const weeklyGoalPct =
     state.settings.goalPeriod === 'weekly' && state.settings.goalAmount > 0
       ? Math.min(100, Math.round((totals.salary / state.settings.goalAmount) * 100))
       : 0;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
+    <motion.main
+      initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-[80px]"
+      className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3"
     >
-      <TabHeader
-        title={txt.appName}
-        subtitle={todayStr}
-        theme={theme}
-        onToggleTheme={onToggleTheme}
-        syncColor={syncColor}
-      />
-
-      <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
         <section aria-label="Week selector" className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
           <div className="p-3.5 flex items-start justify-between gap-2">
             <button type="button" onClick={onEditWeek} className="min-w-0 text-left flex flex-col gap-0.5 cursor-pointer">
@@ -179,7 +149,7 @@ export function DashboardView({
             )}
           </article>
 
-          <div className="grid grid-cols-2 gap-2.5 items-stretch">
+          <div className="grid grid-cols-2 gap-3 items-stretch">
             <article className="h-full p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.totalHours}</span>
@@ -258,7 +228,7 @@ export function DashboardView({
               </button>
             </div>
           ) : (
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3">
               {currentWeek.shifts.map((s) => {
                 const color = getWorkplaceColor(s.workplace, state.settings);
                 const earned = getShiftEarnings(s, state.settings);
@@ -304,7 +274,6 @@ export function DashboardView({
             </div>
           )}
         </section>
-      </main>
-    </motion.div>
+    </motion.main>
   );
 }

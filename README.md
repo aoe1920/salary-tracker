@@ -4,7 +4,7 @@
 
 # Salary Tracker
 
-Ứng dụng Android quản lý ca làm và tính thu nhập theo giờ, ưu tiên tốc độ, hoạt động offline hoàn toàn và đồng bộ cloud qua Supabase.
+Ứng dụng Android quản lý ca làm và tính thu nhập theo giờ — nhanh, nhẹ, hoạt động offline hoàn toàn và đồng bộ cloud qua Supabase.
 
 <br />
 
@@ -20,37 +20,37 @@
 
 </div>
 
-## Giới thiệu
+## Điểm nổi bật
 
-**Salary Tracker** dành cho sinh viên, nhân viên làm thêm và người làm việc đa nơi cần ghi chép giờ làm gọn nhẹ trên điện thoại. Toàn bộ giao diện, font chữ và icon đều được đóng gói sẵn bên trong APK để mở nhanh tức thì và dùng ổn định ngay cả khi không có mạng.
+- **Offline-first, mở tức thì**: Toàn bộ giao diện, font chữ và icon được đóng gói sẵn bên trong APK, không phụ thuộc mạng khi ghi ca làm.
+- **Đồng bộ đám mây thông minh**: Đăng nhập bằng tài khoản, email hoặc **Google Sign-In native** để đồng bộ dữ liệu, ảnh đại diện và tên người dùng qua Supabase.
+- **Cập nhật trực tiếp trong app**: Tự động kiểm tra bản phát hành mới từ GitHub Releases, hiển thị *Có gì mới?* và tải cài đè ngay trong ứng dụng mà không mất dữ liệu.
+- **Trải nghiệm mượt mà**: Hiệu ứng mở app shared-element, đổi chủ đề sáng/tối lan vòng tròn, **MorphIcon** biến hình mượt mà, viền live cho avatar và thanh tiêu đề cố định khi chuyển tab.
 
 ## Tính năng chính
 
 | Nhóm | Chi tiết |
 | :--- | :--- |
-| **Quản lý ca làm** | Tạo, sửa, xoá tuần và ca làm; hỗ trợ nhập giờ nhanh, ca qua đêm, hệ số OT (`1x`, `1.25x`, `1.5x`, `2x`), phụ cấp, khấu trừ và ghi chú. |
-| **Thống kê và biểu đồ** | Tổng hợp thu nhập, tổng giờ, số ca, so sánh tuần trước, biểu đồ 7 ngày, phân bổ theo nơi làm và báo cáo theo tháng. |
-| **Phiếu lương ảnh PNG** | Xem bảng chi tiết ca, chuyển chế độ Chi tiết hoặc Gọn, ẩn số tiền nhanh và sao chép hoặc chia sẻ ảnh nét cao. |
-| **Nơi làm và mục tiêu** | Lưu đơn giá mặc định, gắn nhãn màu cho từng nơi làm và theo dõi tiến độ mục tiêu thu nhập theo tuần hoặc tháng. |
-| **Offline First và Cloud Sync** | Dùng ngay không cần đăng nhập (lưu cục bộ), hoặc đăng nhập email / Google qua Supabase để đồng bộ đa thiết bị. |
-| **Sao lưu dữ liệu** | Backup và Restore toàn bộ dữ liệu bằng file JSON, xuất báo cáo CSV an toàn. |
-| **Trải nghiệm di động** | Giao diện Light / Dark Mode, thanh điều hướng cố định phía dưới, animation mượt với `motion`, hỗ trợ Tiếng Việt (mặc định), English và 日本語. |
+| **Quản lý ca làm** | Thêm, sửa, xóa tuần và ca làm; nhập giờ thông minh, hỗ trợ ca qua đêm, hệ số OT (`1x`, `1.25x`, `1.5x`, `2x`), phụ cấp, khấu trừ và ghi chú. |
+| **Thống kê trực quan** | Tổng hợp thu nhập, tổng giờ, số ca, so sánh tuần trước, biểu đồ 7 ngày, phân bổ theo nơi làm và biểu đồ tháng tương tác (chạm cột để xem chi tiết). |
+| **Phiếu lương & Chia sẻ** | Bảng chấm công chi tiết, bật/tắt cột lương nhanh, **copy ảnh bảng ca trực tiếp vào clipboard Android** hoặc lưu/chia sẻ PNG nét cao. |
+| **Nơi làm & Mục tiêu** | 12 nhãn màu đa sắc tự đổi chỗ chống trùng, đánh dấu sao vàng mặc định, quản lý đơn giá theo giờ và theo dõi mục tiêu tuần/tháng. |
+| **Sao lưu an toàn** | Export / Import toàn bộ dữ liệu dạng JSON và xuất báo cáo CSV có chống formula injection. |
+| **Đa ngôn ngữ** | Hỗ trợ Tiếng Việt (mặc định), English và 日本語; đơn vị tiền tệ `đ`, `$`, `¥` và Light / Dark Mode. |
 
 ## Cài đặt
 
-1. Bấm nút **Download APK** ở đầu trang để tải file `salary-tracker-v*.apk` từ [Releases](https://github.com/aoe1920/salary-tracker/releases/latest).
-2. Mở file APK và cấp quyền cài đặt ứng dụng trên thiết bị Android.
-3. Mọi bản phát hành từ `v3.2.1` trở đi đều được ký bằng release keystore cố định, nên khi có phiên bản mới có thể **cài đè trực tiếp** mà không mất dữ liệu.
-
-> Nếu nâng cấp từ bản cũ hơn `v3.2.1` và gặp lỗi `conflicting app signatures` (`-7`), hãy sao lưu JSON trước (nếu dùng chế độ khách), gỡ bản cũ rồi cài bản mới.
+1. Bấm **Download APK** ở đầu trang để tải bản phát hành mới nhất từ [Releases](https://github.com/aoe1920/salary-tracker/releases/latest).
+2. Mở file APK và cấp quyền cài đặt ứng dụng trên Android.
+3. Các phiên bản mới đều được ký bằng cùng release keystore nên có thể **cập nhật đè trực tiếp** ngay trong app mà không mất dữ liệu cục bộ.
 
 ## Công nghệ sử dụng
 
-- **Frontend**: React 19, Vite 6, Tailwind CSS v4, `motion`, `lucide-react`
-- **Mobile**: Capacitor 7 (Android)
+- **Frontend**: React 19, Vite 6, Tailwind CSS v4, `motion`, `morphicons`, `lucide-react`
+- **Mobile**: Capacitor 7 (Android) + Native plugins (`UpdaterPlugin`, `GoogleAuthPlugin`, `ClipboardImagePlugin`)
 - **Backend / Sync**: Supabase Auth, PostgreSQL với Row Level Security
-- **Fonts**: Wix Madefor Display, Instrument Sans, Source Code Pro (bundle offline)
-- **CI/CD**: GitHub Actions tự động test, build, ký release APK và publish GitHub Releases
+- **Fonts**: Wix Madefor Display, Instrument Sans, Source Code Pro (đóng gói offline)
+- **CI/CD**: GitHub Actions tự động test, build, ký release APK và phát hành GitHub Releases
 
 ## Phát triển cục bộ
 
@@ -64,7 +64,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Kiểm thử và đóng gói:
+Kiểm thử và đóng gói Android:
 
 ```bash
 npm test

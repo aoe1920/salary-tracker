@@ -1,3 +1,7 @@
-- Tích hợp hiệu ứng biến hình icon (MorphIcon) cho toàn bộ nút đổi trạng thái
-- Áp dụng cho nút đổi giao diện sáng/tối, hiện/ẩn mật khẩu, ẩn/hiện cột lương và nút kiểm tra cập nhật
-- Dọn dẹp mã CSS cũ không còn sử dụng giúp ứng dụng gọn nhẹ hơn
+- Giữ cố định thanh tiêu đề khi chuyển tab, không còn bị giật
+- Thêm hiệu ứng đổi giao diện sáng/tối lan vòng tròn từ nút chủ đề
+- Sửa lỗi chạm cột ở biểu đồ tháng không phản hồi
+- Thêm viền live chuyển động cho ảnh đại diện và đồng bộ avatar theo từng tài khoản
+- Đổi mục Kiểm tra cập nhật thành một thẻ gọn gàng trong Hồ sơ
+- Đồng nhất khoảng cách 12px giữa các thẻ, nút và viền màn hình
+- Nâng cấp hiệu ứng mở app với hào quang, bóng đổ và hạt lấp lánh

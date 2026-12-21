@@ -3,7 +3,6 @@ import { motion } from 'motion/react';
 import { Copy, Download } from 'lucide-react';
 import { Eye, EyeOff } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
-import { TabHeader } from '@/components/ui/primitives';
 import {
   formatHoursLong,
   formatMoney,
@@ -380,7 +379,7 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function PaySlipView({ state, currentWeek, theme, onToggleTheme, onCopy, onShare }) {
+export function PaySlipView({ state, currentWeek, onCopy, onShare }) {
   const [showPay, setShowPay] = useState(true);
 
   const lang = state.settings.language;
@@ -394,20 +393,13 @@ export function PaySlipView({ state, currentWeek, theme, onToggleTheme, onCopy, 
   });
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
+    <motion.main
+      initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-[80px]"
+      className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3"
     >
-      <TabHeader
-        title={txt.paySlip}
-        subtitle={`${currentWeek.name} · ${getWeekDateRange(currentWeek)}`}
-        theme={theme}
-        onToggleTheme={onToggleTheme}
-      />
-
-      <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
 
         <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
           <section className="p-3.5 rounded-[12px] bg-surface-low border border-outline-variant/60 flex flex-col gap-1.5">
@@ -522,7 +514,6 @@ export function PaySlipView({ state, currentWeek, theme, onToggleTheme, onCopy, 
             <span>{txt.sharePng}</span>
           </button>
         </section>
-      </main>
-    </motion.div>
+    </motion.main>
   );
 }

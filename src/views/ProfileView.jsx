@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { AlertCircle, Check, RefreshCw as RefreshCwData, WifiOff } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
-import { FlagIcon, GliderTabs, TabHeader } from '@/components/ui/primitives';
+import { FlagIcon, GliderTabs } from '@/components/ui/primitives';
 import {
   formatMoney,
   formatRate,
@@ -26,10 +26,8 @@ import { t } from '@/lib/i18n';
 export function ProfileView({
   state,
   user,
-  theme,
   syncState,
   avatarDataUrl,
-  onToggleTheme,
   onOpenAuth,
   onSyncNow,
   onSaveUsername,
@@ -91,34 +89,30 @@ export function ProfileView({
             : txt.guestMode;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
+    <motion.main
+      initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-[80px]"
+      className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3"
     >
-      <TabHeader
-        title={txt.profile}
-        subtitle={txt.profileSub}
-        theme={theme}
-        onToggleTheme={onToggleTheme}
-      />
-
-      <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
         <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
           <div className="flex items-center gap-3.5">
             <button
               type="button"
               onClick={onOpenAvatarPicker}
               aria-label={txt.chooseAvatar}
-              className="relative w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:scale-95"
+              className="relative w-[62px] h-[62px] rounded-full p-[2.5px] shrink-0 cursor-pointer active:scale-95 transition-transform"
             >
-              {avatarDataUrl ? (
-                <img src={avatarDataUrl} alt="" className="w-full h-full rounded-full object-cover" />
-              ) : (
-                <User size={26} />
-              )}
-              <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-surface border border-outline-variant text-on-surface flex items-center justify-center">
+              <span className="live-avatar-ring absolute inset-0 rounded-full" aria-hidden="true" />
+              <span className="relative z-10 w-full h-full rounded-full bg-primary text-on-primary ring-2 ring-surface flex items-center justify-center overflow-hidden">
+                {avatarDataUrl ? (
+                  <img src={avatarDataUrl} alt="" className="w-full h-full rounded-full object-cover" />
+                ) : (
+                  <User size={26} />
+                )}
+              </span>
+              <span className="z-20 absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-surface border border-outline-variant text-on-surface flex items-center justify-center">
                 <Pencil size={12} />
               </span>
             </button>
@@ -194,7 +188,7 @@ export function ProfileView({
           </div>
         </section>
 
-        <section aria-label={txt.accountStats} className="grid grid-cols-3 gap-2">
+        <section aria-label={txt.accountStats} className="grid grid-cols-3 gap-3">
           <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-0.5">
             <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weeks}</span>
             <span className="font-display text-[18px] font-semibold tabular-nums">{state.weeks.length}</span>
@@ -455,7 +449,7 @@ export function ProfileView({
               </AnimatePresence>
             </section>
 
-            <section className="pt-1 flex flex-col gap-2.5">
+            <section className="pt-1 flex flex-col gap-3">
               <button
                 type="button"
                 onClick={onSignOut}
@@ -474,8 +468,8 @@ export function ProfileView({
           </>
         )}
 
-        <footer className="pt-2 pb-1 flex flex-col items-center gap-2.5 text-[12px] text-on-surface-variant">
-          {appVersion && (
+        {appVersion && (
+          <section>
             <button
               type="button"
               disabled={updateCheckStatus === 'checking'}
@@ -503,33 +497,47 @@ export function ProfileView({
                     updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
                   });
               }}
-              className={`h-9 px-4 rounded-full border inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer active:scale-95 disabled:cursor-wait transition-colors ${
+              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left cursor-pointer active:scale-[0.99] disabled:cursor-wait transition-colors ${
                 updateCheckStatus === 'up-to-date'
-                  ? 'bg-secondary-container/40 border-secondary/40 text-secondary'
+                  ? 'bg-secondary-container/30 border-secondary/40 text-secondary'
                   : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
-                    ? 'bg-error-container/40 border-error/40 text-error'
+                    ? 'bg-error-container/30 border-error/40 text-error'
                     : updateCheckStatus === 'checking'
                       ? 'bg-surface border-primary/40 text-on-surface'
-                      : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container'
+                      : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-low'
               }`}
             >
-              <MorphIcon
-                icon={
-                  updateCheckStatus === 'up-to-date'
-                    ? Check
-                    : updateCheckStatus === 'offline'
-                      ? WifiOff
-                      : updateCheckStatus === 'error'
-                        ? AlertCircle
-                        : RefreshCwData
-                }
-                size={13}
-                strokeWidth={updateCheckStatus === 'up-to-date' ? 2.4 : 2.2}
-                className={updateCheckStatus === 'checking' ? 'animate-spin text-primary' : ''}
-              />
-              <span className="font-mono">v{appVersion}</span>
-              <span>·</span>
-              <span>
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 ${
+                    updateCheckStatus === 'up-to-date'
+                      ? 'bg-secondary/15 text-secondary'
+                      : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
+                        ? 'bg-error/15 text-error'
+                        : 'bg-surface-container text-on-surface'
+                  }`}
+                >
+                  <MorphIcon
+                    icon={
+                      updateCheckStatus === 'up-to-date'
+                        ? Check
+                        : updateCheckStatus === 'offline'
+                          ? WifiOff
+                          : updateCheckStatus === 'error'
+                            ? AlertCircle
+                            : RefreshCwData
+                    }
+                    size={16}
+                    strokeWidth={updateCheckStatus === 'up-to-date' ? 2.4 : 2.1}
+                    className={updateCheckStatus === 'checking' ? 'animate-spin text-primary' : ''}
+                  />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold leading-tight truncate">{txt.checkUpdates}</p>
+                  <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">v{appVersion}</p>
+                </div>
+              </div>
+              <span className="text-[12px] font-semibold shrink-0">
                 {updateCheckStatus === 'checking'
                   ? txt.checkingUpdate
                   : updateCheckStatus === 'up-to-date'
@@ -538,19 +546,19 @@ export function ProfileView({
                       ? txt.offline
                       : updateCheckStatus === 'error'
                         ? txt.updateCheckFailed
-                        : txt.checkUpdates}
+                        : ''}
               </span>
             </button>
-          )}
-          <div className="flex items-center justify-center gap-2">
-            <span>© 2026 Salary Tracker</span>
-            <span>·</span>
-            <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:text-on-surface">
-              aoe1920
-            </a>
-          </div>
+          </section>
+        )}
+
+        <footer className="py-1 flex items-center justify-center gap-2 text-[12px] text-on-surface-variant">
+          <span>© 2026 Salary Tracker</span>
+          <span>·</span>
+          <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:text-on-surface">
+            aoe1920
+          </a>
         </footer>
-      </main>
-    </motion.div>
+    </motion.main>
   );
 }
