@@ -1,5 +1,4 @@
-- Rút gọn thanh điều hướng còn 3 mục cân đối: Trang chủ, Thống kê và Hồ sơ
-- Chuyển Phiếu lương sang dạng hộp thoại trượt từ dưới lên ngay trên thẻ tuần, nút + thêm ca nằm cạnh Danh sách ca
-- Cập nhật trang Thống kê theo từng năm tự động kèm phân bổ theo nơi làm việc và nhãn Thu nhập năm
-- Hiển thị dung lượng đã tải thực tế trên tổng dung lượng khi cập nhật ứng dụng
-- Đổi nhãn nút Tải ảnh thành Tải xuống và làm gọn mô tả dưới tiêu đề các trang
+- Đổi tag tăng giảm thu nhập sang mũi tên lên xuống kiểu cổ phiếu ở cả Trang chủ và Thống kê
+- Bổ sung so sánh phần trăm theo năm, tô màu xanh tất cả tháng có thu nhập và hiển thị mức cao nhất trên biểu đồ năm
+- Thêm icon đồng bộ cho thẻ Tổng giờ và Số ca ở trang Thống kê, làm gọn 2 thẻ tương ứng ở Trang chủ
+- Tinh gọn hộp thoại Phiếu lương, chỉ giữ bảng chấm công và 3 nút thao tác
