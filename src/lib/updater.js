@@ -78,7 +78,10 @@ export async function skipUpdateVersion(version) {
 }
 
 export async function checkForAppUpdate({ force = false } = {}) {
-  if (!navigator.onLine) return null;
+  if (!navigator.onLine) {
+    if (force) throw new Error('offline');
+    return null;
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
@@ -86,7 +89,10 @@ export async function checkForAppUpdate({ force = false } = {}) {
       signal: controller.signal,
       headers: { Accept: 'application/vnd.github+json' }
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      if (force) throw new Error(`HTTP ${res.status}`);
+      return null;
+    }
     const data = await res.json();
     const latestVersion = normalizeVersion(data.tag_name);
     if (!latestVersion || compareVersions(latestVersion, APP_VERSION) <= 0) return null;
@@ -108,7 +114,8 @@ export async function checkForAppUpdate({ force = false } = {}) {
       apkUrl: apkAsset?.browser_download_url || '',
       sizeLabel: formatBytes(apkAsset?.size || 0)
     };
-  } catch {
+  } catch (err) {
+    if (force) throw err;
     return null;
   } finally {
     clearTimeout(timer);

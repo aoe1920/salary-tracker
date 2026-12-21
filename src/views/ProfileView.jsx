@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  AlertCircle,
   Check,
   ChevronDown,
   Flag,
@@ -10,7 +11,8 @@ import {
   ShieldCheck,
   Star,
   Trash2,
-  User
+  User,
+  WifiOff
 } from 'lucide-react';
 import { FlagIcon, GliderTabs, TabHeader } from '@/components/ui/primitives';
 import {
@@ -52,6 +54,9 @@ export function ProfileView({
   const [pw1, setPw1] = useState('');
   const [pw2, setPw2] = useState('');
   const [updateCheckStatus, setUpdateCheckStatus] = useState('idle');
+  const updateResetRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(updateResetRef.current), []);
 
   const lang = state.settings.language;
   const cur = state.settings.currency;
@@ -478,6 +483,12 @@ export function ProfileView({
               disabled={updateCheckStatus === 'checking'}
               onClick={() => {
                 if (updateCheckStatus === 'checking') return;
+                clearTimeout(updateResetRef.current);
+                if (!navigator.onLine) {
+                  setUpdateCheckStatus('offline');
+                  updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
+                  return;
+                }
                 setUpdateCheckStatus('checking');
                 const delay = new Promise((resolve) => setTimeout(resolve, 3000));
                 Promise.all([onCheckUpdate(), delay])
@@ -486,20 +497,32 @@ export function ProfileView({
                       setUpdateCheckStatus('idle');
                     } else {
                       setUpdateCheckStatus('up-to-date');
-                      setTimeout(() => setUpdateCheckStatus('idle'), 3500);
+                      updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3500);
                     }
                   })
-                  .catch(() => {
-                    setUpdateCheckStatus('error');
-                    setTimeout(() => setUpdateCheckStatus('idle'), 3000);
+                  .catch((err) => {
+                    setUpdateCheckStatus(err?.message === 'offline' ? 'offline' : 'error');
+                    updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
                   });
               }}
-              className="h-9 px-4 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95 disabled:cursor-wait transition-colors"
+              className={`h-9 px-4 rounded-full border inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer active:scale-95 disabled:cursor-wait transition-colors ${
+                updateCheckStatus === 'up-to-date'
+                  ? 'bg-secondary-container/40 border-secondary/40 text-secondary'
+                  : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
+                    ? 'bg-error-container/40 border-error/40 text-error'
+                    : updateCheckStatus === 'checking'
+                      ? 'bg-surface border-primary/40 text-on-surface'
+                      : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container'
+              }`}
             >
               {updateCheckStatus === 'checking' ? (
                 <RefreshCw size={13} strokeWidth={2.2} className="animate-spin text-primary" />
               ) : updateCheckStatus === 'up-to-date' ? (
-                <Check size={14} strokeWidth={2.4} className="text-secondary" />
+                <Check size={14} strokeWidth={2.4} />
+              ) : updateCheckStatus === 'offline' ? (
+                <WifiOff size={13} strokeWidth={2.2} />
+              ) : updateCheckStatus === 'error' ? (
+                <AlertCircle size={13} strokeWidth={2.2} />
               ) : (
                 <RefreshCw size={13} strokeWidth={2.2} />
               )}
@@ -510,9 +533,11 @@ export function ProfileView({
                   ? txt.checkingUpdate
                   : updateCheckStatus === 'up-to-date'
                     ? txt.upToDate
-                    : updateCheckStatus === 'error'
-                      ? txt.updateCheckFailed
-                      : txt.checkUpdates}
+                    : updateCheckStatus === 'offline'
+                      ? txt.offline
+                      : updateCheckStatus === 'error'
+                        ? txt.updateCheckFailed
+                        : txt.checkUpdates}
               </span>
             </button>
           )}
