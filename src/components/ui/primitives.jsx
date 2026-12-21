@@ -153,14 +153,16 @@ export function SheetModal({ open, onClose, title, subtitle, align = 'center', c
                   <h2 className="font-display text-[18px] font-semibold leading-tight">{title}</h2>
                   {subtitle && <p className="text-[12px] text-on-surface-variant mt-0.5 leading-snug">{subtitle}</p>}
                 </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close"
-                  className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer shrink-0"
-                >
-                  <X size={18} strokeWidth={1.9} />
-                </button>
+                {align !== 'bottom' && (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close"
+                    className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer shrink-0"
+                  >
+                    <X size={18} strokeWidth={1.9} />
+                  </button>
+                )}
               </header>
             )}
             {children}
