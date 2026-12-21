@@ -130,7 +130,7 @@ export function ProfileView({
               type="button"
               onClick={onOpenAvatarPicker}
               aria-label={txt.chooseAvatar}
-              className="relative w-[62px] h-[62px] rounded-full p-[2.5px] shrink-0 cursor-pointer active:scale-95 transition-transform"
+              className="relative w-[62px] h-[62px] rounded-full p-[3.5px] shrink-0 cursor-pointer active:scale-95 transition-transform"
             >
               <span className="live-avatar-ring absolute inset-0 rounded-full" aria-hidden="true" />
               <span className="relative z-10 w-full h-full rounded-full bg-surface-high text-on-surface-variant ring-2 ring-surface flex items-center justify-center overflow-hidden">

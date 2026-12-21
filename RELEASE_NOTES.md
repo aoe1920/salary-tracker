@@ -1,4 +1,1 @@
-- Đổi nền avatar mặc định sang màu xám trung tính hài hòa cả chủ đề sáng và tối
-- Để trống hoàn toàn các vùng chưa có dữ liệu (gỡ chữ null hiển thị)
-- Nâng cấp bước nhập OTP quên mật khẩu thành 8 ô số chia nhóm 4 – 4 hỗ trợ tự nhảy ô, xóa lùi và dán nhanh
-- Thêm đếm ngược 60s cooldown trước khi gửi lại mã OTP
+- Tăng nhẹ độ dày viền động của avatar ở trang Hồ sơ
