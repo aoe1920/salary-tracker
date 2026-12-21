@@ -34,8 +34,7 @@ export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' 
   );
 }
 
-export function GliderTabs({ options, value, onChange, layoutId, variant = 'surface', className, size = 'md' }) {
-  const isPrimary = variant === 'primary';
+export function GliderTabs({ options, value, onChange, layoutId, className, size = 'md' }) {
   return (
     <div
       role="tablist"
@@ -59,9 +58,7 @@ export function GliderTabs({ options, value, onChange, layoutId, variant = 'surf
               'relative z-10 rounded-full font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 select-none',
               size === 'sm' ? 'min-h-8 px-2.5 text-[12px]' : 'min-h-9 px-3 text-[12px]',
               active
-                ? isPrimary
-                  ? 'text-on-primary'
-                  : 'text-on-surface'
+                ? 'text-on-primary'
                 : 'text-on-surface-variant hover:text-on-surface'
             )}
           >
@@ -69,12 +66,7 @@ export function GliderTabs({ options, value, onChange, layoutId, variant = 'surf
               <motion.span
                 layoutId={layoutId}
                 transition={{ type: 'spring', stiffness: 460, damping: 34, mass: 0.7 }}
-                className={cn(
-                  'absolute inset-0 rounded-full -z-10',
-                  isPrimary
-                    ? 'bg-primary glider-thumb-primary'
-                    : 'bg-surface border border-outline-variant/60 glider-thumb'
-                )}
+                className="absolute inset-0 rounded-full -z-10 bg-primary glider-thumb-primary"
               />
             )}
             {opt.label}

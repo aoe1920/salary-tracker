@@ -63,7 +63,7 @@ export function AnalyticsView({
         <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
       </header>
 
-      <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-5">
+      <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
         <GliderTabs
           layoutId="analytics-tab-glider"
           value={tab}

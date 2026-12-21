@@ -1,18 +1,13 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  Briefcase,
   ChevronDown,
-  Coffee,
   Flag,
   Pencil,
   Plus,
   ShieldCheck,
-  Smile,
-  Star,
   Trash2,
-  User,
-  Zap
+  User
 } from 'lucide-react';
 import { FlagIcon, GliderTabs, ThemeToggleButton } from '@/components/ui/primitives';
 import {
@@ -24,21 +19,12 @@ import {
 } from '@/lib/core';
 import { t } from '@/lib/i18n';
 
-const AVATAR_MAP = {
-  user: User,
-  smile: Smile,
-  zap: Zap,
-  coffee: Coffee,
-  briefcase: Briefcase,
-  star: Star
-};
-
 export function ProfileView({
   state,
   user,
   theme,
   syncState,
-  avatarIcon,
+  avatarDataUrl,
   onToggleTheme,
   onOpenAuth,
   onSyncNow,
@@ -65,7 +51,6 @@ export function ProfileView({
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
-  const AvatarComp = AVATAR_MAP[avatarIcon] || User;
 
   const totalsAll = state.weeks.reduce(
     (acc, w) => {
@@ -120,7 +105,11 @@ export function ProfileView({
               aria-label={txt.chooseAvatar}
               className="relative w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:scale-95"
             >
-              <AvatarComp size={26} />
+              {avatarDataUrl ? (
+                <img src={avatarDataUrl} alt="" className="w-full h-full rounded-full object-cover" />
+              ) : (
+                <User size={26} />
+              )}
               <span className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-surface border border-outline-variant text-on-surface flex items-center justify-center">
                 <Pencil size={12} />
               </span>

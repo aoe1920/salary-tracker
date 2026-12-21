@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { Briefcase, Coffee, Shuffle, Smile, Star, Trash2, User, Zap } from 'lucide-react';
+import { Camera, ImagePlus, Trash2 } from 'lucide-react';
 import { LegalModal } from '@/components/LegalModal';
 import { UpdateModal } from '@/components/UpdateModal';
 import { BottomBar, SheetModal, ToastBar } from '@/components/ui/primitives';
@@ -73,14 +73,32 @@ import { PaySlipView, renderPaySlipCanvas } from '@/views/PaySlipView';
 import { ProfileView } from '@/views/ProfileView';
 import { ShiftFormView } from '@/views/ShiftFormView';
 
-const AVATAR_OPTIONS = [
-  { id: 'user', icon: User },
-  { id: 'smile', icon: Smile },
-  { id: 'zap', icon: Zap },
-  { id: 'coffee', icon: Coffee },
-  { id: 'briefcase', icon: Briefcase },
-  { id: 'star', icon: Star }
-];
+const AVATAR_STORAGE_KEY = 'st_user_avatar_data';
+
+function compressAvatarFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Read failed'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const c = canvas.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        c.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        resolve(canvas.toDataURL('image/jpeg', 0.84));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export function App() {
   const [ready, setReady] = useState(false);
@@ -92,7 +110,13 @@ export function App() {
   const [state, setState] = useState(() => normalizeState(null, 'vi'));
   const [currentWeekId, setCurrentWeekId] = useState('');
   const [editingShift, setEditingShift] = useState(null);
-  const [avatarIcon, setAvatarIcon] = useState('user');
+  const [avatarDataUrl, setAvatarDataUrl] = useState(() => {
+    try {
+      return localStorage.getItem(AVATAR_STORAGE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
 
   const [dialog, setDialog] = useState(null);
   const [editWeekOpen, setEditWeekOpen] = useState(false);
@@ -694,7 +718,7 @@ export function App() {
               user={user}
               theme={theme}
               syncState={syncState}
-              avatarIcon={avatarIcon}
+              avatarDataUrl={avatarDataUrl}
               onToggleTheme={handleToggleTheme}
               onOpenAuth={() => navigate('auth')}
               onSyncNow={() => {
@@ -959,47 +983,79 @@ export function App() {
           onClose={() => setAvatarModalOpen(false)}
           title={txt.chooseAvatar}
         >
-          <div className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => {
-                const pick = AVATAR_OPTIONS[Math.floor(Math.random() * AVATAR_OPTIONS.length)];
-                setAvatarIcon(pick.id);
-              }}
-              className="inline-flex items-center gap-1 min-h-8 px-3 rounded-full bg-surface-container text-[12px] font-semibold cursor-pointer"
-            >
-              <Shuffle size={14} />
-              <span>{txt.random}</span>
-            </button>
+          <div className="flex flex-col gap-2.5">
+            <label className="min-h-[46px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:opacity-90 active:scale-[0.98]">
+              <Camera size={18} />
+              <span>{txt.takePhoto}</span>
+              <input
+                type="file"
+                accept="image/*"
+                capture="user"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  void compressAvatarFile(file)
+                    .then((url) => {
+                      setAvatarDataUrl(url);
+                      try {
+                        localStorage.setItem(AVATAR_STORAGE_KEY, url);
+                      } catch {
+                        return;
+                      }
+                      setAvatarModalOpen(false);
+                      showToast(txt.savedToast, '', null, 'success');
+                    })
+                    .catch(() => showToast('Invalid image', '', null, 'error'));
+                }}
+              />
+            </label>
+            <label className="min-h-[46px] px-4 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-surface-container active:scale-[0.98]">
+              <ImagePlus size={18} />
+              <span>{txt.uploadPhoto}</span>
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  void compressAvatarFile(file)
+                    .then((url) => {
+                      setAvatarDataUrl(url);
+                      try {
+                        localStorage.setItem(AVATAR_STORAGE_KEY, url);
+                      } catch {
+                        return;
+                      }
+                      setAvatarModalOpen(false);
+                      showToast(txt.savedToast, '', null, 'success');
+                    })
+                    .catch(() => showToast('Invalid image', '', null, 'error'));
+                }}
+              />
+            </label>
+            {avatarDataUrl && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAvatarDataUrl('');
+                  try {
+                    localStorage.removeItem(AVATAR_STORAGE_KEY);
+                  } catch {
+                    return;
+                  }
+                  setAvatarModalOpen(false);
+                }}
+                className="min-h-[44px] px-4 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+              >
+                <Trash2 size={16} />
+                <span>{txt.removePhoto}</span>
+              </button>
+            )}
           </div>
-          <div className="grid grid-cols-3 gap-2.5">
-            {AVATAR_OPTIONS.map((opt) => {
-              const Comp = opt.icon;
-              const active = avatarIcon === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => {
-                    setAvatarIcon(opt.id);
-                    setAvatarModalOpen(false);
-                  }}
-                  className={`h-14 rounded-full border flex items-center justify-center cursor-pointer ${active ? 'bg-primary text-on-primary border-primary' : 'bg-surface-low border-outline-variant text-on-surface'}`}
-                >
-                  <Comp size={24} />
-                </button>
-              );
-            })}
-          </div>
-          <footer className="flex justify-end">
-            <button
-              type="button"
-              onClick={() => setAvatarModalOpen(false)}
-              className="min-h-10 px-4 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
-            >
-              {txt.done}
-            </button>
-          </footer>
         </SheetModal>
 
         <SheetModal

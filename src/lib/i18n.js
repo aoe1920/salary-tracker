@@ -149,7 +149,15 @@ const DICT = {
     analyticsSub: 'Tổng hợp thu nhập',
     profileSub: 'Tài khoản & đơn giá mặc định',
     wpSub: 'Đơn giá mặc định & nhãn màu',
-    pwSub: 'Cập nhật mật khẩu tài khoản'
+    pwSub: 'Cập nhật mật khẩu tài khoản',
+    colIn: 'Vào',
+    colOut: 'Ra',
+    colPay: 'Lương',
+    showPayCol: 'Cột lương',
+    totalLabel: 'Tổng',
+    takePhoto: 'Chụp ảnh',
+    uploadPhoto: 'Tải ảnh từ máy',
+    removePhoto: 'Xoá ảnh'
   },
   en: {
     appName: 'Salary Tracker',
@@ -289,7 +297,15 @@ const DICT = {
     analyticsSub: 'Earnings Summary',
     profileSub: 'Account & default rates',
     wpSub: 'Default rates & color tags',
-    pwSub: 'Update your account credentials'
+    pwSub: 'Update your account credentials',
+    colIn: 'In',
+    colOut: 'Out',
+    colPay: 'Pay',
+    showPayCol: 'Pay column',
+    totalLabel: 'Total',
+    takePhoto: 'Take photo',
+    uploadPhoto: 'Upload photo',
+    removePhoto: 'Remove photo'
   },
   ja: {
     appName: 'Salary Tracker',
@@ -429,7 +445,15 @@ const DICT = {
     analyticsSub: '収入サマリー',
     profileSub: 'アカウント・基本時給',
     wpSub: '基本時給とカラータグ',
-    pwSub: 'パスワードを更新'
+    pwSub: 'パスワードを更新',
+    colIn: '開始',
+    colOut: '終了',
+    colPay: '金額',
+    showPayCol: '金額列',
+    totalLabel: '合計',
+    takePhoto: '写真を撮る',
+    uploadPhoto: '画像をアップロード',
+    removePhoto: '画像を削除'
   }
 };
 

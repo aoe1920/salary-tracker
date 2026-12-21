@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, Pencil, Plus, Store, Timer } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Clock, Pencil, Plus, Store, Timer } from 'lucide-react';
 import appLogo from '@/assets/logo.png';
 import { ThemeToggleButton } from '@/components/ui/primitives';
 import {
@@ -95,7 +95,7 @@ export function DashboardView({
         <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
       </header>
 
-      <main className="flex-1 px-4 pt-4 flex flex-col gap-5">
+      <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
         <section aria-label="Week selector" className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
           <div className="p-3.5 flex items-start justify-between gap-2">
             <button type="button" onClick={onEditWeek} className="min-w-0 text-left flex flex-col gap-0.5 cursor-pointer">
@@ -147,18 +147,12 @@ export function DashboardView({
             >
               <ChevronLeft size={19} />
             </button>
-            <button
-              type="button"
-              onClick={onOpenAllWeeks}
-              aria-label={txt.allWeeksTitle}
-              className="flex-1 h-10 px-3.5 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center gap-2 cursor-pointer hover:bg-surface-container active:scale-[0.98]"
-            >
+            <div className="flex-1 h-10 px-3.5 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center gap-2">
               {isLatest && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
               <span className="text-[12px] font-semibold tabular-nums">W{currentIdx + 1}</span>
               <span className="text-on-surface-variant">·</span>
               <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{formatShortMoney(totals.salary, cur)}</span>
-              <ChevronDown size={15} className="text-on-surface-variant" />
-            </button>
+            </div>
             <button
               type="button"
               onClick={() => onStepWeek(1)}

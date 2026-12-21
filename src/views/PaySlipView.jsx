@@ -19,12 +19,13 @@ export function renderPaySlipCanvas(state, week, opts) {
   const txt = t(lang);
   const totals = getWeekTotals(week, state.settings);
   const dark = opts.theme === 'dark';
-  const mask = (val) => (opts.hideMoney ? '••••••' : val);
+  const showPay = opts.showPay !== false;
 
   const width = 760;
   const rowHeight = 46;
   const rows = opts.mode === 'detailed' ? week.shifts : [];
-  const height = 270 + (rows.length ? 48 + rows.length * rowHeight : 0) + 92;
+  const summaryH = showPay ? 102 : 70;
+  const height = 168 + summaryH + (rows.length ? 48 + rows.length * rowHeight + 42 : 0) + 92;
   const canvas = document.createElement('canvas');
   canvas.width = width * 2;
   canvas.height = height * 2;
@@ -93,42 +94,58 @@ export function renderPaySlipCanvas(state, week, opts) {
 
   y += 20;
   ctx.fillStyle = boxBg;
-  roundRect(ctx, pad + 26, y, cw - 52, 102, 14);
+  roundRect(ctx, pad + 26, y, cw - 52, summaryH, 14);
   ctx.fill();
   ctx.strokeStyle = line;
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  ctx.fillStyle = muted;
-  ctx.font = '600 12px sans-serif';
-  ctx.fillText(txt.netWeeklyPay.toUpperCase(), pad + 44, y + 26);
-  ctx.textAlign = 'right';
-  ctx.font = '400 12px sans-serif';
-  ctx.fillText(getWeekDateRange(week), width - pad - 44, y + 26);
-  ctx.textAlign = 'left';
+  if (showPay) {
+    ctx.fillStyle = muted;
+    ctx.font = '600 12px sans-serif';
+    ctx.fillText(txt.netWeeklyPay.toUpperCase(), pad + 44, y + 26);
+    ctx.textAlign = 'right';
+    ctx.font = '400 12px sans-serif';
+    ctx.fillText(getWeekDateRange(week), width - pad - 44, y + 26);
+    ctx.textAlign = 'left';
 
-  ctx.fillStyle = fg;
-  ctx.font = '700 34px sans-serif';
-  ctx.fillText(mask(formatMoney(totals.salary, cur)), pad + 44, y + 66);
+    ctx.fillStyle = fg;
+    ctx.font = '700 34px sans-serif';
+    ctx.fillText(formatMoney(totals.salary, cur), pad + 44, y + 66);
 
-  ctx.fillStyle = muted;
-  ctx.font = '500 13px monospace';
-  ctx.fillText(`${totals.shiftCount} ${txt.shifts.toLowerCase()} · ${formatHoursLong(totals.hours)}`, pad + 44, y + 89);
+    ctx.fillStyle = muted;
+    ctx.font = '500 13px monospace';
+    ctx.fillText(`${totals.shiftCount} ${txt.shifts.toLowerCase()} · ${formatHoursLong(totals.hours)}`, pad + 44, y + 89);
+  } else {
+    ctx.fillStyle = fg;
+    ctx.font = '700 22px sans-serif';
+    ctx.fillText(`${totals.shiftCount} ${txt.shifts.toLowerCase()} · ${formatHoursLong(totals.hours)}`, pad + 44, y + 42);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = muted;
+    ctx.font = '500 13px monospace';
+    ctx.fillText(getWeekDateRange(week), width - pad - 44, y + 42);
+    ctx.textAlign = 'left';
+  }
 
-  y += 126;
+  y += summaryH + 24;
 
   if (rows.length > 0) {
+    const colInX = showPay ? width / 2 - 20 : width - pad - 190;
+    const colOutX = showPay ? width / 2 + 80 : width - pad - 85;
+
     ctx.fillStyle = dark ? '#333538' : '#202124';
     roundRect(ctx, pad + 26, y, cw - 52, 34, 8);
     ctx.fill();
     ctx.fillStyle = dark ? '#e3e3e3' : '#f8f9fa';
     ctx.font = '600 12px sans-serif';
-    ctx.fillText(txt.shiftType, pad + 42, y + 21);
+    ctx.fillText(txt.shifts, pad + 42, y + 21);
     ctx.textAlign = 'center';
-    ctx.fillText('In', width / 2 - 20, y + 21);
-    ctx.fillText('Out', width / 2 + 80, y + 21);
-    ctx.textAlign = 'right';
-    ctx.fillText('Pay', width - pad - 42, y + 21);
+    ctx.fillText(txt.colIn, colInX, y + 21);
+    ctx.fillText(txt.colOut, colOutX, y + 21);
+    if (showPay) {
+      ctx.textAlign = 'right';
+      ctx.fillText(txt.colPay, width - pad - 42, y + 21);
+    }
     ctx.textAlign = 'left';
     y += 38;
 
@@ -145,18 +162,35 @@ export function renderPaySlipCanvas(state, week, opts) {
       ctx.fill();
       ctx.fillStyle = fg;
       ctx.font = '600 13px sans-serif';
-      ctx.fillText(`${DAY_LABELS[lang][s.day]} · ${s.workplace}`.slice(0, 26), pad + 56, y + 27);
+      ctx.fillText(`${DAY_LABELS[lang][s.day]} · ${SHIFT_TYPE_LABELS[lang][s.type]}`, pad + 56, y + 27);
       ctx.fillStyle = muted;
       ctx.textAlign = 'center';
       ctx.font = '500 12px monospace';
-      ctx.fillText(s.start, width / 2 - 20, y + 27);
-      ctx.fillText(s.end, width / 2 + 80, y + 27);
-      ctx.fillStyle = fg;
-      ctx.textAlign = 'right';
-      ctx.fillText(mask(formatMoney(earned, cur)), width - pad - 42, y + 27);
+      ctx.fillText(s.start, colInX, y + 27);
+      ctx.fillText(s.end, colOutX, y + 27);
+      if (showPay) {
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'right';
+        ctx.fillText(formatMoney(earned, cur), width - pad - 42, y + 27);
+      }
       ctx.textAlign = 'left';
       y += rowHeight;
     });
+
+    ctx.fillStyle = boxBg;
+    roundRect(ctx, pad + 26, y, cw - 52, 40, 8);
+    ctx.fill();
+    ctx.fillStyle = fg;
+    ctx.font = '700 12px sans-serif';
+    ctx.fillText(`${txt.totalLabel} · ${totals.shiftCount} ${txt.shifts.toLowerCase()}`, pad + 42, y + 24);
+    ctx.textAlign = 'center';
+    ctx.font = '600 12px monospace';
+    ctx.fillText(formatHoursLong(totals.hours), showPay ? colOutX : width - pad - 85, y + 24);
+    if (showPay) {
+      ctx.textAlign = 'right';
+      ctx.fillText(formatMoney(totals.salary, cur), width - pad - 42, y + 24);
+    }
+    ctx.textAlign = 'left';
   }
 
   ctx.strokeStyle = line;
@@ -189,13 +223,12 @@ function roundRect(ctx, x, y, w, h, r) {
 
 export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, onCopy, onShare }) {
   const [mode, setMode] = useState('detailed');
-  const [hideMoney, setHideMoney] = useState(false);
+  const [showPay, setShowPay] = useState(true);
 
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
   const totals = getWeekTotals(currentWeek, state.settings);
-  const mask = (v) => (hideMoney ? '••••••' : v);
   const username = user?.username || 'guest';
   const genDate = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
     day: '2-digit',
@@ -224,7 +257,6 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
         <section className="flex items-center justify-between gap-2" aria-label="Pay slip options">
           <GliderTabs
             layoutId="slip-mode-glider"
-            variant="primary"
             size="sm"
             value={mode}
             onChange={setMode}
@@ -235,12 +267,12 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
           />
           <button
             type="button"
-            onClick={() => setHideMoney((v) => !v)}
-            aria-pressed={hideMoney}
+            onClick={() => setShowPay((v) => !v)}
+            aria-pressed={showPay}
             className="min-h-9 px-3 py-1.5 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
           >
-            {hideMoney ? <Eye size={15} /> : <EyeOff size={15} />}
-            <span>{hideMoney ? txt.showMoney : txt.hideAmounts}</span>
+            {showPay ? <Eye size={15} /> : <EyeOff size={15} />}
+            <span>{txt.showPayCol}</span>
           </button>
         </section>
 
@@ -261,16 +293,25 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
             </div>
           </header>
 
-          <section className="p-3.5 rounded-[12px] bg-surface-low border border-outline-variant/60 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.netWeeklyPay}</span>
-              <span className="text-[12px] text-on-surface-variant tabular-nums">{getWeekDateRange(currentWeek)}</span>
-            </div>
-            <p className="font-display text-[28px] font-bold tabular-nums leading-none">{mask(formatMoney(totals.salary, cur))}</p>
-            <p className="font-mono text-[12px] text-on-surface-variant tabular-nums pt-0.5">
-              {totals.shiftCount} {txt.shifts.toLowerCase()} · {formatHoursLong(totals.hours)}
-            </p>
-          </section>
+          {showPay ? (
+            <section className="p-3.5 rounded-[12px] bg-surface-low border border-outline-variant/60 flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.netWeeklyPay}</span>
+                <span className="text-[12px] text-on-surface-variant tabular-nums">{getWeekDateRange(currentWeek)}</span>
+              </div>
+              <p className="font-display text-[28px] font-bold tabular-nums leading-none">{formatMoney(totals.salary, cur)}</p>
+              <p className="font-mono text-[12px] text-on-surface-variant tabular-nums pt-0.5">
+                {totals.shiftCount} {txt.shifts.toLowerCase()} · {formatHoursLong(totals.hours)}
+              </p>
+            </section>
+          ) : (
+            <section className="p-3.5 rounded-[12px] bg-surface-low border border-outline-variant/60 flex items-center justify-between gap-2">
+              <span className="font-display text-[18px] font-bold tabular-nums">
+                {totals.shiftCount} {txt.shifts.toLowerCase()} · {formatHoursLong(totals.hours)}
+              </span>
+              <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{getWeekDateRange(currentWeek)}</span>
+            </section>
+          )}
 
           {mode === 'detailed' && (
             <section className="flex flex-col gap-2 pt-3 border-t border-outline-variant/60">
@@ -280,15 +321,15 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
                   <thead>
                     <tr className="bg-on-surface text-surface dark:bg-surface-high dark:text-on-surface">
                       <th className="py-2 px-2.5 text-[12px] font-semibold">{txt.shifts}</th>
-                      <th className="py-2 px-1.5 text-[12px] font-semibold text-center">In</th>
-                      <th className="py-2 px-1.5 text-[12px] font-semibold text-center">Out</th>
-                      <th className="py-2 px-2.5 text-[12px] font-semibold text-right">Pay</th>
+                      <th className="py-2 px-1.5 text-[12px] font-semibold text-center">{txt.colIn}</th>
+                      <th className="py-2 px-1.5 text-[12px] font-semibold text-center">{txt.colOut}</th>
+                      {showPay && <th className="py-2 px-2.5 text-[12px] font-semibold text-right">{txt.colPay}</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant/40">
                     {currentWeek.shifts.length === 0 ? (
                       <tr>
-                        <td colSpan={4} className="py-4 text-center text-[12px] text-on-surface-variant">
+                        <td colSpan={showPay ? 4 : 3} className="py-4 text-center text-[12px] text-on-surface-variant">
                           {txt.emptyShiftsTitle}
                         </td>
                       </tr>
@@ -308,7 +349,9 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
                             </td>
                             <td className="py-2 px-1.5 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.start}</td>
                             <td className="py-2 px-1.5 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.end}</td>
-                            <td className="py-2 px-2.5 font-mono text-[12px] text-right tabular-nums">{mask(formatMoney(earned, cur))}</td>
+                            {showPay && (
+                              <td className="py-2 px-2.5 font-mono text-[12px] text-right tabular-nums">{formatMoney(earned, cur)}</td>
+                            )}
                           </tr>
                         );
                       })
@@ -317,10 +360,12 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
                   <tfoot>
                     <tr className="bg-surface-low border-t border-outline-variant">
                       <td colSpan={2} className="py-2 px-2.5 text-[12px] font-semibold">
-                        {totals.shiftCount} {txt.shifts.toLowerCase()}
+                        {txt.totalLabel} · {totals.shiftCount} {txt.shifts.toLowerCase()}
                       </td>
                       <td className="py-2 px-1.5 font-mono text-[12px] text-center tabular-nums">{formatHoursLong(totals.hours)}</td>
-                      <td className="py-2 px-2.5 font-mono text-[12px] text-right tabular-nums">{mask(formatMoney(totals.salary, cur))}</td>
+                      {showPay && (
+                        <td className="py-2 px-2.5 font-mono text-[12px] text-right tabular-nums">{formatMoney(totals.salary, cur)}</td>
+                      )}
                     </tr>
                   </tfoot>
                 </table>
@@ -334,10 +379,10 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
           </footer>
         </article>
 
-        <section className="grid grid-cols-2 gap-2.5">
+        <section className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => onCopy({ mode, hideMoney })}
+            onClick={() => onCopy({ mode, showPay })}
             className="min-h-[44px] px-4 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center justify-center gap-2 text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
           >
             <Copy size={17} />
@@ -345,7 +390,7 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
           </button>
           <button
             type="button"
-            onClick={() => onShare({ mode, hideMoney })}
+            onClick={() => onShare({ mode, showPay })}
             className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center gap-2 text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
           >
             <Download size={17} />
