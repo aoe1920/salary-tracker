@@ -17,13 +17,7 @@ export function UpdateModal({
   const isJa = lang === 'ja';
 
   const title = isEn ? 'Update available' : isJa ? 'アップデートがあります' : 'Có bản cập nhật mới';
-  const whatsNewTitle = update
-    ? isEn
-      ? `What's new in ${update.version}`
-      : isJa
-        ? `${update.version} の新機能`
-        : `Có gì mới trong ${update.version}`
-    : '';
+  const whatsNewTitle = isEn ? "What's new?" : isJa ? '新機能' : 'Có gì mới?';
   const fallbackNote = isEn
     ? 'Performance improvements and bug fixes.'
     : isJa
