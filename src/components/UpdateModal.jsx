@@ -33,7 +33,11 @@ export function UpdateModal({
   const skipLabel = isEn ? "Don't ask again" : isJa ? '今後表示しない' : 'Không nhắc lại';
   const laterLabel = isEn ? 'Later' : isJa ? '後で' : 'Để sau';
   const updateLabel = downloading
-    ? `${isEn ? 'Downloading' : isJa ? 'ダウンロード中' : 'Đang tải'}${progress >= 0 ? ` ${progress}%` : '...'}`
+    ? isEn
+      ? 'Downloading...'
+      : isJa
+        ? 'ダウンロード中...'
+        : 'Đang tải...'
     : isEn
       ? 'Update'
       : isJa
@@ -77,6 +81,12 @@ export function UpdateModal({
 
           {downloading && (
             <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between text-[12px] text-on-surface-variant">
+                <span>{isEn ? 'Downloading update' : isJa ? 'アップデートをダウンロード中' : 'Đang tải bản cập nhật'}</span>
+                <span className="font-mono font-semibold text-on-surface tabular-nums">
+                  {progress >= 0 ? `${progress}%` : '...'}
+                </span>
+              </div>
               <div className="h-2 w-full rounded-full bg-surface-container overflow-hidden">
                 <motion.div
                   initial={false}
