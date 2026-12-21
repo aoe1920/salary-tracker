@@ -1,1 +1,5 @@
-- Căn giữa ảnh đại diện và tên người dùng trên thẻ Hồ sơ cho cân đối và dễ nhìn hơn
+- Rút gọn thanh điều hướng còn 3 mục cân đối: Trang chủ, Thống kê và Hồ sơ
+- Chuyển Phiếu lương sang dạng hộp thoại trượt từ dưới lên ngay trên thẻ tuần, nút + thêm ca nằm cạnh Danh sách ca
+- Cập nhật trang Thống kê theo từng năm tự động kèm phân bổ theo nơi làm việc và nhãn Thu nhập năm
+- Hiển thị dung lượng đã tải thực tế trên tổng dung lượng khi cập nhật ứng dụng
+- Đổi nhãn nút Tải ảnh thành Tải xuống và làm gọn mô tả dưới tiêu đề các trang
