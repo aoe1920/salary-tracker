@@ -971,6 +971,15 @@ export function App() {
                 setUpdateStatus('up-to-date');
                 return false;
               }}
+              onDevTapHint={(remaining) => {
+                const msg =
+                  state.settings.language === 'en'
+                    ? `${remaining} more taps to unlock Developer Info`
+                    : state.settings.language === 'ja'
+                      ? `あと${remaining}回タップで開発者情報を表示`
+                      : `Nhấn thêm ${remaining} lần nữa để mở Hồ sơ kỹ thuật`;
+                showToast(msg, '', null, 'default');
+              }}
               onOpenDevTools={() => {
                 void hapticNotify('success');
                 setDevToolsOpen(true);

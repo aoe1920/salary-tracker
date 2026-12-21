@@ -1,2 +1,2 @@
-- Bỏ liên kết "Xem ghi chú đầy đủ" dư thừa trong hộp thoại cập nhật
-- Giữ giao diện hộp thoại cập nhật gọn gàng hơn
+- Thêm hiệu ứng chuyển tab trượt ngang mượt theo hướng điều hướng
+- Tăng số lần nhấn liên tiếp mở Hồ sơ kỹ thuật lên 12 lần kèm đếm ngược 5 → 1

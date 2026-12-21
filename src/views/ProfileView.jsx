@@ -43,6 +43,7 @@ export function ProfileView({
   appVersion,
   updateStatus = 'idle',
   onCheckUpdate,
+  onDevTapHint,
   onOpenDevTools
 }) {
   const [editingUsername, setEditingUsername] = useState(false);
@@ -201,6 +202,10 @@ export function ProfileView({
                   devTapRef.current.count = 1;
                 }
                 devTapRef.current.lastAt = now;
+                const remaining = 12 - devTapRef.current.count;
+                if (remaining > 0 && remaining <= 5) {
+                  onDevTapHint?.(remaining);
+                }
                 if (devTapRef.current.count >= 12) {
                   devTapRef.current = { count: 0, lastAt: 0 };
                   onOpenDevTools?.();
