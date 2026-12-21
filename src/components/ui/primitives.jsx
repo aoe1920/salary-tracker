@@ -82,7 +82,7 @@ export function TabHeader({ title, subtitle, theme, onToggleTheme, syncColor }) 
   return (
     <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
       <div className="flex items-center gap-2.5 min-w-0">
-        <img src={appLogo} alt="" className="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
+        <img src={appLogo} alt="" data-app-logo="header" className="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
         <div className="min-w-0">
           <h1 className="font-display text-[16px] font-semibold leading-tight truncate">{title}</h1>
           <div className="flex items-center gap-1.5">
