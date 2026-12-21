@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  AlertCircle,
-  Check,
   ChevronDown,
   Pencil,
   Plus,
@@ -11,9 +9,10 @@ import {
   Star,
   Target,
   Trash2,
-  User,
-  WifiOff
+  User
 } from 'lucide-react';
+import { AlertCircle, Check, RefreshCw as RefreshCwData, WifiOff } from 'lucide';
+import { MorphIcon } from 'morphicons/react';
 import { FlagIcon, GliderTabs, TabHeader } from '@/components/ui/primitives';
 import {
   formatMoney,
@@ -514,17 +513,20 @@ export function ProfileView({
                       : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-container'
               }`}
             >
-              {updateCheckStatus === 'checking' ? (
-                <RefreshCw size={13} strokeWidth={2.2} className="animate-spin text-primary" />
-              ) : updateCheckStatus === 'up-to-date' ? (
-                <Check size={14} strokeWidth={2.4} />
-              ) : updateCheckStatus === 'offline' ? (
-                <WifiOff size={13} strokeWidth={2.2} />
-              ) : updateCheckStatus === 'error' ? (
-                <AlertCircle size={13} strokeWidth={2.2} />
-              ) : (
-                <RefreshCw size={13} strokeWidth={2.2} />
-              )}
+              <MorphIcon
+                icon={
+                  updateCheckStatus === 'up-to-date'
+                    ? Check
+                    : updateCheckStatus === 'offline'
+                      ? WifiOff
+                      : updateCheckStatus === 'error'
+                        ? AlertCircle
+                        : RefreshCwData
+                }
+                size={13}
+                strokeWidth={updateCheckStatus === 'up-to-date' ? 2.4 : 2.2}
+                className={updateCheckStatus === 'checking' ? 'animate-spin text-primary' : ''}
+              />
               <span className="font-mono">v{appVersion}</span>
               <span>·</span>
               <span>

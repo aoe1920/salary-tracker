@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Copy, Download, Eye, EyeOff } from 'lucide-react';
+import { Copy, Download } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide';
+import { MorphIcon } from 'morphicons/react';
 import { TabHeader } from '@/components/ui/primitives';
 import {
   formatHoursLong,
@@ -490,7 +492,7 @@ export function PaySlipView({ state, currentWeek, theme, onToggleTheme, onCopy, 
                   aria-pressed={showPay}
                   className="h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95 shrink-0"
                 >
-                  {showPay ? <Eye size={14} /> : <EyeOff size={14} />}
+                  <MorphIcon icon={showPay ? Eye : EyeOff} size={14} strokeWidth={2} />
                   <span>{txt.showPayCol}</span>
                 </button>
               </div>

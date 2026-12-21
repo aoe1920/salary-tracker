@@ -1,6 +1,3 @@
-- Đổi tag Mặc định ở nơi làm sang biểu tượng ngôi sao vàng gọn gàng
-- Thêm biểu tượng cho nút Đồng bộ (xoay khi đang đồng bộ)
-- Khóa cuộn nền và cô lập thao tác khi đang mở bottom sheet
-- Sửa lỗi đăng nhập Google trên một số máy Android
-- Nâng cấp hiệu ứng mở app sống động nối mượt vào logo tiêu đề
-- Hoàn thiện Điều khoản & Chính sách và hiệu ứng morph cho nút giao diện, mật khẩu
+- Tích hợp hiệu ứng biến hình icon (MorphIcon) cho toàn bộ nút đổi trạng thái
+- Áp dụng cho nút đổi giao diện sáng/tối, hiện/ẩn mật khẩu, ẩn/hiện cột lương và nút kiểm tra cập nhật
+- Dọn dẹp mã CSS cũ không còn sử dụng giúp ứng dụng gọn nhẹ hơn
