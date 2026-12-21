@@ -14,9 +14,10 @@ import { AlertCircle, Check, RefreshCw as RefreshCwData, WifiOff } from 'lucide'
 import { MorphIcon } from 'morphicons/react';
 import { FlagIcon, GliderTabs, PasswordField } from '@/components/ui/primitives';
 import {
+  formatIsoToDisplay,
   formatMoney,
   formatRate,
-  getMonthlySeries,
+  getGoalProgress,
   getWeekTotals,
   getWorkplaceColor
 } from '@/lib/core';
@@ -87,25 +88,19 @@ export function ProfileView({
     },
     { shifts: 0, hours: 0, salary: 0 }
   );
-  const months = getMonthlySeries(state);
-  const currentMonth = months[months.length - 1];
-  const currentWeek = state.weeks[state.weeks.length - 1];
-  const currentWeekSalary = currentWeek ? getWeekTotals(currentWeek, state.settings).salary : 0;
-  const isWeeklyGoal = state.settings.goalPeriod === 'weekly';
-  const goalAmount = Number(state.settings.goalAmount) || 0;
-  const goalCurrent = isWeeklyGoal ? currentWeekSalary : currentMonth?.salary || 0;
-  const goalPct = goalAmount > 0 ? Math.min(100, Math.round((goalCurrent / goalAmount) * 100)) : 0;
-  const goalRemaining = Math.max(0, goalAmount - goalCurrent);
-  const nowDate = new Date();
-  const elapsedPct = isWeeklyGoal
-    ? ((nowDate.getDay() === 0 ? 7 : nowDate.getDay()) / 7) * 100
-    : (nowDate.getDate() / new Date(nowDate.getFullYear(), nowDate.getMonth() + 1, 0).getDate()) * 100;
+  const goal = getGoalProgress(state);
+  const goalAmount = goal.amount;
+  const goalCurrent = goal.current;
+  const goalPct = goal.pct;
+  const goalRemaining = goal.remaining;
+  const goalDaysLabel = lang === 'en' ? `${goal.goalDays} days` : lang === 'ja' ? `${goal.goalDays}日間` : `${goal.goalDays} ngày`;
+  const goalRangeLabel = `${goalDaysLabel} · ${formatIsoToDisplay(goal.startDate)} – ${formatIsoToDisplay(goal.endDate)}`;
   const goalPace =
-    goalPct >= 100
+    goal.pace === 'hit'
       ? { label: txt.goalHit, dot: 'bg-secondary', text: 'text-on-secondary-container' }
-      : goalPct >= elapsedPct + 10
+      : goal.pace === 'ahead'
         ? { label: txt.aheadPace, dot: 'bg-primary', text: 'text-primary' }
-        : goalPct >= elapsedPct - 10
+        : goal.pace === 'onTrack'
           ? { label: txt.onTrack, dot: 'bg-secondary', text: 'text-on-secondary-container' }
           : { label: txt.behindPace, dot: 'bg-error', text: 'text-error' };
   const displayName = user?.username || 'guest';
@@ -182,7 +177,7 @@ export function ProfileView({
                     type="submit"
                     className="min-h-9 px-3 rounded-full bg-primary text-on-primary text-[12px] font-semibold shrink-0 cursor-pointer"
                   >
-                    {txt.save}
+                    {txt.saveUsername}
                   </button>
                 </form>
               ) : (
@@ -357,7 +352,7 @@ export function ProfileView({
           <header className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[15px] font-semibold">{txt.incomeGoals}</h2>
-              <p className="text-[12px] text-on-surface-variant">{isWeeklyGoal ? txt.weekly : txt.monthly}</p>
+              <p className="text-[12px] text-on-surface-variant tabular-nums">{goalRangeLabel}</p>
             </div>
             <button
               type="button"
@@ -585,7 +580,7 @@ export function ProfileView({
                         type="submit"
                         className="min-h-[44px] px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
                       >
-                        {txt.save}
+                        {txt.savePassword}
                       </button>
                     </form>
                   </motion.div>

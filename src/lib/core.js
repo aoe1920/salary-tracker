@@ -1,5 +1,6 @@
 export const DAY_CODES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export const SHIFT_TYPES = ['Morning', 'Noon', 'Evening'];
+export const GOAL_DAY_OPTIONS = [7, 14, 30, 60, 90, 120];
 export const LANGUAGES = ['vi', 'en', 'ja'];
 export const CURRENCIES = ['VND', 'USD', 'JPY'];
 
@@ -69,6 +70,13 @@ export function addDaysIso(iso, days) {
   const dt = new Date(y, m - 1, d);
   dt.setDate(dt.getDate() + days);
   return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+
+export function getTodayIso(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
 }
 
 export function getTodayDayCode(date = new Date()) {
@@ -381,7 +389,8 @@ export function createEmptyState(language = 'vi') {
       defaultWorkplace: '',
       avatar: 'wallet',
       avatarDataUrl: '',
-      goalPeriod: 'monthly',
+      goalDays: 30,
+      goalStartDate: getTodayIso(),
       goalAmount: 0,
       language: LANGUAGES.includes(language) ? language : 'vi',
       currency: 'VND'
@@ -451,7 +460,14 @@ export function normalizeState(raw, fallbackLang = 'vi') {
       defaultWorkplace,
       avatar: typeof rs.avatar === 'string' && rs.avatar.trim() ? rs.avatar.trim() : 'wallet',
       avatarDataUrl: typeof rs.avatarDataUrl === 'string' && rs.avatarDataUrl.startsWith('data:image/') ? rs.avatarDataUrl : '',
-      goalPeriod: rs.goalPeriod === 'weekly' ? 'weekly' : 'monthly',
+      goalDays: GOAL_DAY_OPTIONS.includes(Number(rs.goalDays))
+        ? Number(rs.goalDays)
+        : rs.goalPeriod === 'weekly'
+          ? 7
+          : 30,
+      goalStartDate: typeof rs.goalStartDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rs.goalStartDate)
+        ? rs.goalStartDate
+        : getTodayIso(),
       goalAmount: Math.max(0, Math.min(1_000_000_000, Number(rs.goalAmount) || 0)),
       language: LANGUAGES.includes(rs.language) ? rs.language : fallbackLang,
       currency: CURRENCIES.includes(rs.currency) ? rs.currency : 'VND'
@@ -480,6 +496,50 @@ export function getDailySeries(week, settings) {
     const hours = dayShifts.reduce((sum, s) => sum + (Number(s.hours) || 0), 0);
     return { day, salary, hours: Math.round(hours * 100) / 100 };
   });
+}
+
+export function getGoalProgress(state, now = new Date()) {
+  const goalDays = GOAL_DAY_OPTIONS.includes(Number(state?.settings?.goalDays))
+    ? Number(state.settings.goalDays)
+    : state?.settings?.goalPeriod === 'weekly'
+      ? 7
+      : 30;
+  const startDate = typeof state?.settings?.goalStartDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(state.settings.goalStartDate)
+    ? state.settings.goalStartDate
+    : getTodayIso(now);
+  const endDate = addDaysIso(startDate, goalDays - 1);
+  const amount = Math.max(0, Number(state?.settings?.goalAmount) || 0);
+  let current = 0;
+  for (const w of Array.isArray(state?.weeks) ? state.weeks : []) {
+    if (!w?.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(w.startDate)) continue;
+    for (const s of Array.isArray(w.shifts) ? w.shifts : []) {
+      const idx = Math.max(0, DAY_CODES.indexOf(s.day));
+      const shiftIso = addDaysIso(w.startDate, idx);
+      if (shiftIso >= startDate && shiftIso <= endDate) {
+        current += getShiftEarnings(s, state.settings);
+      }
+    }
+  }
+  const pct = amount > 0 ? Math.min(100, Math.round((current / amount) * 100)) : 0;
+  const remaining = Math.max(0, amount - current);
+  const todayIso = getTodayIso(now);
+  let elapsedPct = 0;
+  if (todayIso > endDate) {
+    elapsedPct = 100;
+  } else if (todayIso >= startDate) {
+    const [sy, sm, sd] = startDate.split('-').map(Number);
+    const [ty, tm, td] = todayIso.split('-').map(Number);
+    const diffDays = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(sy, sm - 1, sd)) / 86_400_000);
+    elapsedPct = Math.min(100, ((diffDays + 1) / goalDays) * 100);
+  }
+  const pace = pct >= 100
+    ? 'hit'
+    : pct >= elapsedPct + 10
+      ? 'ahead'
+      : pct >= elapsedPct - 10
+        ? 'onTrack'
+        : 'behind';
+  return { goalDays, startDate, endDate, amount, current, pct, remaining, elapsedPct, pace };
 }
 
 export function getMonthlySeries(state) {

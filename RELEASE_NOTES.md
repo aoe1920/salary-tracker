@@ -1,3 +1,3 @@
-- Đồng bộ cỡ chữ Ngôn ngữ và Tiền tệ bằng các tiêu đề mục khác trong Hồ sơ
-- Đồng bộ tiêu đề, nút xóa cache tạm và thông báo của Hồ sơ kỹ thuật theo ngôn ngữ đang chọn (giữ nguyên bảng thông số tiếng Anh)
-- Rút gọn hiển thị GL Version và bỏ hai dòng Viewport, Locale / TZ trong Hồ sơ kỹ thuật
+- Nâng cấp Mục tiêu thu nhập với ngày bắt đầu tùy chỉnh và 6 mốc chu kỳ (7, 14, 30, 60, 90, 120 ngày)
+- Bỏ nút Hủy trong trang Thêm ca để nút Lưu ca rộng gọn hơn
+- Đồng bộ toàn bộ nút Lưu không có icon tick và đều đặt tên dạng "Lưu + danh từ" (Lưu ca, Lưu tuần, Lưu nơi làm, Lưu mục tiêu, Lưu ảnh, Lưu tên, Lưu mật khẩu)

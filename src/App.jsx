@@ -8,6 +8,7 @@ import { SplashIntro } from '@/components/SplashIntro';
 import { UpdateModal } from '@/components/UpdateModal';
 import { BottomBar, SelectField, SheetModal, TabHeader, ToastBar, ensureKeyboardTracker } from '@/components/ui/primitives';
 import {
+  GOAL_DAY_OPTIONS,
   WORKPLACE_PALETTES,
   addDaysIso,
   buildCsvContent,
@@ -20,6 +21,7 @@ import {
   getFirstUnusedPaletteId,
   getLatestWeek,
   getMondayIso,
+  getTodayIso,
   getWeekTotals,
   getWorkplaceColor,
   normalizeState,
@@ -146,7 +148,8 @@ export function App() {
   const [wpName, setWpName] = useState('');
   const [wpRate, setWpRate] = useState('');
   const [wpColor, setWpColor] = useState(WORKPLACE_PALETTES[0].id);
-  const [goalPeriod, setGoalPeriod] = useState('monthly');
+  const [goalDays, setGoalDays] = useState(30);
+  const [goalStart, setGoalStart] = useState('');
   const [goalAmount, setGoalAmount] = useState('');
   const [resetEmail, setResetEmail] = useState('');
 
@@ -638,18 +641,28 @@ export function App() {
   };
 
   const handleOpenGoalModal = () => {
-    setGoalPeriod(state.settings.goalPeriod === 'weekly' ? 'weekly' : 'monthly');
+    const savedDays = GOAL_DAY_OPTIONS.includes(Number(state.settings.goalDays))
+      ? Number(state.settings.goalDays)
+      : 30;
+    setGoalDays(savedDays);
+    setGoalStart(formatIsoToDisplay(state.settings.goalStartDate || getTodayIso()));
     setGoalAmount(formatNumberInput(state.settings.goalAmount || 0));
     setGoalModalOpen(true);
   };
 
   const handleSaveGoal = (e) => {
     e.preventDefault();
+    const parsedStart = parseSmartDate(goalStart);
+    if (!parsedStart) {
+      showToast(txt.invalidDate, '', null, 'error');
+      return;
+    }
     const next = {
       ...state,
       settings: {
         ...state.settings,
-        goalPeriod: goalPeriod === 'weekly' ? 'weekly' : 'monthly',
+        goalDays: GOAL_DAY_OPTIONS.includes(Number(goalDays)) ? Number(goalDays) : 30,
+        goalStartDate: parsedStart,
         goalAmount: parseNumericInput(goalAmount)
       }
     };
@@ -1147,7 +1160,7 @@ export function App() {
                 type="submit"
                 className="flex-1 min-h-[44px] rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
               >
-                {txt.save}
+                {txt.saveWeek}
               </button>
             </footer>
           </form>
@@ -1293,7 +1306,7 @@ export function App() {
                 type="submit"
                 className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
               >
-                {txt.save}
+                {txt.saveWp}
               </button>
             </footer>
           </form>
@@ -1308,10 +1321,26 @@ export function App() {
           <form onSubmit={handleSaveGoal} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1">
               <span className="text-[12px] font-semibold text-on-surface-variant">{txt.period}</span>
-              <SelectField value={goalPeriod} onChange={(e) => setGoalPeriod(e.target.value)}>
-                <option value="monthly">{txt.monthly}</option>
-                <option value="weekly">{txt.weekly}</option>
+              <SelectField value={String(goalDays)} onChange={(e) => setGoalDays(Number(e.target.value))}>
+                {GOAL_DAY_OPTIONS.map((days) => (
+                  <option key={days} value={String(days)}>
+                    {lang === 'en' ? `${days} days` : lang === 'ja' ? `${days}日間` : `${days} ngày`}
+                  </option>
+                ))}
               </SelectField>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant">
+                {lang === 'en' ? 'Start date (DD/MM/YYYY)' : lang === 'ja' ? '開始日 (DD/MM/YYYY)' : 'Ngày bắt đầu (DD/MM/YYYY)'}
+              </span>
+              <input
+                inputMode="numeric"
+                required
+                value={goalStart}
+                onChange={(e) => setGoalStart(e.target.value)}
+                placeholder="DD/MM/YYYY"
+                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] tabular-nums"
+              />
             </label>
             <label className="flex flex-col gap-1">
               <span className="text-[12px] font-semibold text-on-surface-variant">{txt.targetAmount}</span>
@@ -1392,7 +1421,7 @@ export function App() {
             showToast(txt.savedToast, '', null, 'success');
           }}
           title={txt.chooseAvatar}
-          saveLabel={txt.save}
+          saveLabel={txt.saveAvatar}
         />
 
         <DevToolsModal

@@ -8,6 +8,7 @@ import {
   formatHoursColon,
   formatWeekName,
   getFirstUnusedPaletteId,
+  getGoalProgress,
   getMonthlySeries,
   getShiftEarnings,
   getWeekTotals,
@@ -153,4 +154,40 @@ test('formatWeekName formats consistently by language and index', () => {
   assert.equal(formatWeekName(weeks[1], 'en', weeks), 'Week 2');
   assert.equal(formatWeekName(weeks[1], 'ja', weeks), '第2週');
   assert.equal(formatWeekName(3, 'vi'), 'Tuần 3');
+});
+
+test('getGoalProgress sums shifts inside custom start and day window', () => {
+  const state = normalizeState({
+    settings: {
+      goalDays: 14,
+      goalStartDate: '2026-12-10',
+      goalAmount: 1000
+    },
+    weeks: [
+      {
+        id: 'w1',
+        startDate: '2026-12-07',
+        shifts: [
+          { day: 'Mon', start: '08:00', end: '12:00', hours: 4, rate: 100 },
+          { day: 'Thu', start: '08:00', end: '12:00', hours: 4, rate: 100 }
+        ]
+      },
+      {
+        id: 'w2',
+        startDate: '2026-12-14',
+        shifts: [
+          { day: 'Tue', start: '08:00', end: '10:00', hours: 2, rate: 100 }
+        ]
+      }
+    ]
+  });
+  const prog = getGoalProgress(state, new Date(2026, 11, 16));
+  assert.equal(prog.endDate, '2026-12-23');
+  assert.equal(prog.current, 600);
+  assert.equal(prog.pct, 60);
+  assert.equal(prog.remaining, 400);
+  assert.equal(prog.pace, 'ahead');
+
+  const migrated = normalizeState({ settings: { goalPeriod: 'weekly', goalAmount: 500 } });
+  assert.equal(migrated.settings.goalDays, 7);
 });
