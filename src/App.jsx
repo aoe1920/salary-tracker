@@ -37,6 +37,7 @@ import { t } from '@/lib/i18n';
 import {
   bindAppUrlOpen,
   bindBackButton,
+  clearTempCache,
   copyPngDataUrl,
   downloadPngDataUrl,
   hapticNotify,
@@ -1288,13 +1289,24 @@ export function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setAvatarDataUrl('');
-                  saveAvatarForUser(userRef.current?.id, '');
-                  void persistState({
-                    ...stateRef.current,
-                    settings: { ...stateRef.current.settings, avatarDataUrl: '' }
-                  });
                   setAvatarModalOpen(false);
+                  setDialog({
+                    title: txt.removePhoto,
+                    message: txt.confirmRemovePhoto,
+                    confirmLabel: txt.delete,
+                    danger: true,
+                    onConfirm: () => {
+                      setDialog(null);
+                      setAvatarDataUrl('');
+                      saveAvatarForUser(userRef.current?.id, '');
+                      void persistState({
+                        ...stateRef.current,
+                        settings: { ...stateRef.current.settings, avatarDataUrl: '' }
+                      });
+                      void hapticNotify('warning');
+                      showToast(txt.deletedToast, '', null, 'success');
+                    }
+                  });
                 }}
                 className="min-h-[44px] px-4 rounded-full bg-error text-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
@@ -1430,17 +1442,27 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => {
-                    const next = {
-                      ...state,
-                      settings: {
-                        ...state.settings,
-                        goalAmount: 0
-                      }
-                    };
                     setGoalModalOpen(false);
-                    void persistState(next);
-                    void hapticNotify('warning');
-                    showToast(txt.deletedToast, '', null, 'success');
+                    setDialog({
+                      title: txt.delete,
+                      message: txt.confirmDeleteGoal,
+                      confirmLabel: txt.delete,
+                      danger: true,
+                      onConfirm: () => {
+                        const curState = stateRef.current;
+                        const next = {
+                          ...curState,
+                          settings: {
+                            ...curState.settings,
+                            goalAmount: 0
+                          }
+                        };
+                        setDialog(null);
+                        void persistState(next);
+                        void hapticNotify('warning');
+                        showToast(txt.deletedToast, '', null, 'success');
+                      }
+                    });
                   }}
                   className="min-h-[44px] px-4 py-2 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
                 >
@@ -1686,19 +1708,27 @@ export function App() {
           appVersion={APP_VERSION}
           lang={state.settings.language}
           onClearTempCache={() => {
-            try {
-              localStorage.removeItem('st_skipped_update_version');
-            } catch {
-              return;
-            }
             setDevToolsOpen(false);
-            const msg =
-              state.settings.language === 'en'
-                ? 'Temp cache cleared'
-                : state.settings.language === 'ja'
-                  ? '一時キャッシュを削除しました'
-                  : 'Đã xóa cache tạm';
-            showToast(msg, '', null, 'success');
+            setDialog({
+              title: txt.delete,
+              message: txt.confirmClearCache,
+              confirmLabel: txt.delete,
+              danger: true,
+              onConfirm: () => {
+                setDialog(null);
+                void (async () => {
+                  await clearTempCache();
+                  void hapticNotify('warning');
+                  const msg =
+                    stateRef.current.settings.language === 'en'
+                      ? 'Temp cache cleared'
+                      : stateRef.current.settings.language === 'ja'
+                        ? '一時キャッシュを削除しました'
+                        : 'Đã xóa cache tạm';
+                  showToast(msg, '', null, 'success');
+                })();
+              }
+            });
           }}
         />
 

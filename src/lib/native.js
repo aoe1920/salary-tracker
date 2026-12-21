@@ -149,3 +149,46 @@ export async function sharePngDataUrl(fileName, dataUrl) {
   a.download = fileName;
   a.click();
 }
+
+export async function clearTempCache() {
+  try {
+    localStorage.removeItem('st_skipped_update_version');
+  } catch {
+  }
+  try {
+    sessionStorage.clear();
+  } catch {
+  }
+  let clearedCaches = 0;
+  if (typeof caches !== 'undefined' && caches?.keys) {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+      clearedCaches = keys.length;
+    } catch {
+    }
+  }
+  let removedFiles = 0;
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const res = await Filesystem.readdir({ path: '', directory: Directory.Cache });
+      const entries = res?.files || [];
+      for (const entry of entries) {
+        const name = typeof entry === 'string' ? entry : entry.name;
+        const type = typeof entry === 'string' ? 'file' : entry.type;
+        if (!name) continue;
+        try {
+          if (type === 'directory') {
+            await Filesystem.rmdir({ path: name, directory: Directory.Cache, recursive: true });
+          } else {
+            await Filesystem.deleteFile({ path: name, directory: Directory.Cache });
+          }
+          removedFiles += 1;
+        } catch {
+        }
+      }
+    } catch {
+    }
+  }
+  return { removedFiles, clearedCaches };
+}
