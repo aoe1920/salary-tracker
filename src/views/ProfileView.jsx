@@ -4,12 +4,12 @@ import {
   AlertCircle,
   Check,
   ChevronDown,
-  Flag,
   Pencil,
   Plus,
   RefreshCw,
   ShieldCheck,
   Star,
+  Target,
   Trash2,
   User,
   WifiOff
@@ -220,7 +220,7 @@ export function ProfileView({
               onClick={onOpenGoalModal}
               className="inline-flex items-center gap-1 min-h-9 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer active:scale-95"
             >
-              <Flag size={14} />
+              <Target size={14} />
               <span>{txt.setGoal}</span>
             </button>
           </header>
@@ -422,7 +422,7 @@ export function ProfileView({
                           onChange={(e) => setPwCur(e.target.value)}
                           placeholder={txt.currentPw}
                           autoComplete="current-password"
-                          className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+                          className="password-input min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
                         />
                       )}
                       <input
@@ -433,7 +433,7 @@ export function ProfileView({
                         onChange={(e) => setPw1(e.target.value)}
                         placeholder={txt.newPw}
                         autoComplete="new-password"
-                        className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+                        className="password-input min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
                       />
                       <input
                         type="password"
@@ -443,7 +443,7 @@ export function ProfileView({
                         onChange={(e) => setPw2(e.target.value)}
                         placeholder={txt.confirmPw}
                         autoComplete="new-password"
-                        className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+                        className="password-input min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
                       />
                       <button
                         type="submit"

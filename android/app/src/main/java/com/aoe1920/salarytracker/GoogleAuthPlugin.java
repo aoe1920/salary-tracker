@@ -12,12 +12,14 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
 @CapacitorPlugin(name = "GoogleAuth")
@@ -36,19 +38,36 @@ public class GoogleAuthPlugin extends Plugin {
             return;
         }
 
+        String trimmedId = serverClientId.trim();
+        CredentialManager credentialManager = CredentialManager.create(activity);
+
         GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(false)
-            .setServerClientId(serverClientId.trim())
+            .setServerClientId(trimmedId)
             .setAutoSelectEnabled(false)
             .build();
 
-        GetCredentialRequest request = new GetCredentialRequest.Builder()
+        GetCredentialRequest primaryRequest = new GetCredentialRequest.Builder()
             .addCredentialOption(googleIdOption)
             .build();
 
-        CredentialManager credentialManager = CredentialManager.create(activity);
-        CancellationSignal cancellationSignal = new CancellationSignal();
+        requestCredential(activity, credentialManager, primaryRequest, call, () -> {
+            GetSignInWithGoogleOption signInOption = new GetSignInWithGoogleOption.Builder(trimmedId).build();
+            GetCredentialRequest fallbackRequest = new GetCredentialRequest.Builder()
+                .addCredentialOption(signInOption)
+                .build();
+            requestCredential(activity, credentialManager, fallbackRequest, call, null);
+        });
+    }
 
+    private void requestCredential(
+        Activity activity,
+        CredentialManager credentialManager,
+        GetCredentialRequest request,
+        PluginCall call,
+        Runnable onNoCredentialFallback
+    ) {
+        CancellationSignal cancellationSignal = new CancellationSignal();
         credentialManager.getCredentialAsync(
             activity,
             request,
@@ -77,6 +96,14 @@ public class GoogleAuthPlugin extends Plugin {
                 public void onError(@NonNull GetCredentialException ex) {
                     if (ex instanceof GetCredentialCancellationException) {
                         call.reject("cancelled", "CANCELLED");
+                        return;
+                    }
+                    if (ex instanceof NoCredentialException && onNoCredentialFallback != null) {
+                        onNoCredentialFallback.run();
+                        return;
+                    }
+                    if (ex instanceof NoCredentialException) {
+                        call.reject("No credentials available", "NO_CREDENTIALS");
                         return;
                     }
                     call.reject(ex.getMessage() != null ? ex.getMessage() : "Google Sign-In failed");

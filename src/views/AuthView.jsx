@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import appLogo from '@/assets/logo.png';
-import { GliderTabs, ThemeToggleButton } from '@/components/ui/primitives';
+import { GliderTabs, PasswordToggleIcon, ThemeToggleButton } from '@/components/ui/primitives';
 import { t } from '@/lib/i18n';
 
 export function AuthView({
@@ -121,15 +121,15 @@ export function AuthView({
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={txt.passwordLabel}
                   autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
-                  className="w-full min-h-[44px] pl-3.5 pr-11 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="password-input w-full min-h-[44px] pl-3.5 pr-11 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw((v) => !v)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-1.5 w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer"
+                  className="absolute right-1.5 w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer overflow-hidden"
                 >
-                  {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+                  <PasswordToggleIcon visible={showPw} />
                 </button>
               </div>
             </label>
@@ -154,15 +154,23 @@ export function AuthView({
                   onChange={(e) => setAgreed(e.target.checked)}
                   className="mt-0.5 w-4 h-4 rounded-[4px] border-outline-variant"
                 />
-                <label htmlFor="terms-cb" className="text-[12px] text-on-surface-variant">
+                <span className="text-[12px] text-on-surface-variant leading-snug">
+                  <label htmlFor="terms-cb" className="cursor-pointer">
+                    {lang === 'en' ? 'I agree to the ' : lang === 'ja' ? '' : 'Tôi đồng ý '}
+                  </label>
                   <button
                     type="button"
                     onClick={onOpenLegal}
                     className="font-semibold text-on-surface underline underline-offset-2 cursor-pointer"
                   >
-                    {txt.agreeTerms}
+                    {lang === 'en'
+                      ? 'Terms & Privacy Policy'
+                      : lang === 'ja'
+                        ? '利用規約・プライバシーポリシー'
+                        : 'Điều khoản và chính sách bảo mật'}
                   </button>
-                </label>
+                  {lang === 'ja' && <label htmlFor="terms-cb" className="cursor-pointer">に同意します</label>}
+                </span>
               </div>
             )}
 

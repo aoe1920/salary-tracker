@@ -115,6 +115,26 @@ body,
   display: none !important;
 }
 
+html[data-splash-active="true"] [data-app-logo="header"] {
+  opacity: 0;
+}
+
+.password-input {
+  transition: letter-spacing 180ms ease, font-size 180ms ease;
+}
+
+.password-input[type="password"] {
+  font-size: 18px;
+  letter-spacing: 0.16em;
+  line-height: 1;
+}
+
+.password-input::placeholder {
+  font-size: 14px;
+  letter-spacing: normal;
+  line-height: normal;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

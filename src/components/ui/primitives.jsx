@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle, BarChart3, Check, ChevronDown, Home, Moon, Plus, ReceiptText, Sun, User, X } from 'lucide-react';
+import { AlertCircle, BarChart3, Check, ChevronDown, Eye, EyeOff, Home, Moon, Plus, ReceiptText, Sun, User, X } from 'lucide-react';
 import appLogo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
 
@@ -56,8 +56,8 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
             aria-label={opt.ariaLabel || (typeof opt.label === 'string' ? opt.label : undefined)}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'relative z-10 rounded-full font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 select-none',
-              size === 'sm' ? 'min-h-8 px-2.5 text-[12px]' : 'min-h-9 px-3 text-[12px]',
+              'relative z-10 rounded-full font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 select-none text-[12px]',
+              size === 'sm' ? 'min-h-8 px-2.5' : 'min-h-9 px-3',
               active
                 ? 'text-on-primary'
                 : 'text-on-surface-variant hover:text-on-surface'
@@ -102,10 +102,38 @@ export function ThemeToggleButton({ theme, onToggle }) {
       type="button"
       onClick={onToggle}
       aria-label="Toggle theme"
-      className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface text-on-surface border border-outline-variant shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 transition-transform"
+      className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface text-on-surface border border-outline-variant shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 transition-transform overflow-hidden"
     >
-      {theme === 'dark' ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={theme}
+          initial={{ rotate: -65, scale: 0.4, opacity: 0 }}
+          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+          exit={{ rotate: 65, scale: 0.4, opacity: 0 }}
+          transition={{ type: 'spring', stiffness: 460, damping: 26, mass: 0.6 }}
+          className="inline-flex items-center justify-center"
+        >
+          {theme === 'dark' ? <Sun size={18} strokeWidth={1.9} /> : <Moon size={18} strokeWidth={1.9} />}
+        </motion.span>
+      </AnimatePresence>
     </button>
+  );
+}
+
+export function PasswordToggleIcon({ visible }) {
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.span
+        key={visible ? 'shown' : 'hidden'}
+        initial={{ scale: 0.5, opacity: 0, rotate: -18 }}
+        animate={{ scale: 1, opacity: 1, rotate: 0 }}
+        exit={{ scale: 0.5, opacity: 0, rotate: 18 }}
+        transition={{ type: 'spring', stiffness: 500, damping: 28, mass: 0.55 }}
+        className="inline-flex items-center justify-center"
+      >
+        {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+      </motion.span>
+    </AnimatePresence>
   );
 }
 

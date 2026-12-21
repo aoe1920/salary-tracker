@@ -1,6 +1,6 @@
-- Sửa lỗi đổi tên tài khoản không đồng bộ lên máy chủ
-- Mở rộng 12 màu nơi làm và tự đổi chỗ khi chọn trùng màu
-- Copy ảnh bảng ca trực tiếp vào clipboard trên Android
-- Thêm hiệu ứng mở app nối mượt vào logo tiêu đề
-- Đồng bộ giao diện tiêu đề các tab và cân bằng nút Hủy / Lưu ca
-- Cải thiện nút kiểm tra cập nhật và hiển thị % trên thanh tiến trình
+- Sửa lỗi đăng nhập Google trên một số máy Android (bổ sung hộp thoại chọn tài khoản dự phòng)
+- Nâng cấp hiệu ứng mở app sống động, ẩn icon tiêu đề trước khi đáp và bay theo đường cong
+- Bỏ nút đóng ở cửa sổ Điều khoản & Chính sách, căn đều nội dung và tách riêng chữ "Tôi đồng ý"
+- Thêm hiệu ứng chuyển động mượt cho nút đổi giao diện và hiện/ẩn mật khẩu, làm chấm mật khẩu lớn rõ hơn
+- Bỏ phần đầu dư thừa trong thẻ Phiếu lương và đổi biểu tượng Mục tiêu
+- Đồng bộ kích thước chữ trên các thanh chuyển mục

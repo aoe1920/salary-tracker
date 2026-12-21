@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Copy, Download, Eye, EyeOff } from 'lucide-react';
-import appLogo from '@/assets/logo.png';
 import { TabHeader } from '@/components/ui/primitives';
 import {
   formatHoursLong,
@@ -379,14 +378,13 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, onCopy, onShare }) {
+export function PaySlipView({ state, currentWeek, theme, onToggleTheme, onCopy, onShare }) {
   const [showPay, setShowPay] = useState(true);
 
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
   const totals = getWeekTotals(currentWeek, state.settings);
-  const username = user?.username || 'guest';
   const genDate = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
     day: '2-digit',
     month: 'short',
@@ -410,22 +408,6 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
       <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
 
         <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
-          <header className="flex items-start justify-between gap-3 pb-3 border-b border-dashed border-outline-variant">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <img src={appLogo} alt={txt.appName} className="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
-              <div className="min-w-0">
-                <p className="text-[13px] font-semibold leading-tight truncate">{txt.appName}</p>
-                <p className="font-mono text-[12px] text-on-surface-variant truncate">@{username}</p>
-              </div>
-            </div>
-            <div className="text-right shrink-0">
-              <span className="inline-block px-2 py-0.5 rounded-full bg-primary-container border border-primary/25 font-mono text-[11px] text-on-primary-container uppercase tracking-wider">
-                {txt.paySlipBadge}
-              </span>
-              <p className="font-mono text-[12px] text-on-surface-variant tabular-nums mt-1">{currentWeek.name}</p>
-            </div>
-          </header>
-
           <section className="p-3.5 rounded-[12px] bg-surface-low border border-outline-variant/60 flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.netWeeklyPay}</span>

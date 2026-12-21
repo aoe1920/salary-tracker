@@ -172,16 +172,22 @@ export async function registerCredentials(identifier, password) {
 export async function signInGoogle() {
   if (!supabase) throw new Error('Supabase chưa được cấu hình');
   if (Capacitor.isNativePlatform() && googleWebClientId) {
-    const res = await GoogleAuth.signIn({ serverClientId: googleWebClientId });
-    if (!res?.idToken) throw new Error('Không nhận được token Google');
-    const { data, error } = await supabase.auth.signInWithIdToken({
-      provider: 'google',
-      token: res.idToken
-    });
-    if (error) throw new Error(error.message);
-    const mapped = mapAuthUser(data.user || data.session?.user || null);
-    if (mapped) await saveSessionUser(mapped);
-    return mapped;
+    try {
+      const res = await GoogleAuth.signIn({ serverClientId: googleWebClientId });
+      if (!res?.idToken) throw new Error('Không nhận được token Google');
+      const { data, error } = await supabase.auth.signInWithIdToken({
+        provider: 'google',
+        token: res.idToken
+      });
+      if (error) throw new Error(error.message);
+      const mapped = mapAuthUser(data.user || data.session?.user || null);
+      if (mapped) await saveSessionUser(mapped);
+      return mapped;
+    } catch (err) {
+      const msg = String(err?.message || '').toLowerCase();
+      if (err?.code === 'CANCELLED' || msg === 'cancelled') throw err;
+      if (err?.code !== 'NO_CREDENTIALS' && !msg.includes('no credentials')) throw err;
+    }
   }
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',

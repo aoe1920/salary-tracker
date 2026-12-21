@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
 import { GliderTabs, SheetModal } from '@/components/ui/primitives';
 
 const TERMS_CARDS = [
   {
     num: '01',
-    title: 'Mục đích và Phạm vi phục vụ',
+    title: 'Mục đích và phạm vi phục vụ',
     text: 'Salary Tracker là công cụ hỗ trợ người lao động và cá nhân tự do theo dõi ca làm việc, tính toán tổng số giờ làm và ước lượng thu nhập định kỳ chính xác, minh bạch. Ứng dụng cung cấp tiện ích trực quan để quản lý thời gian và tài chính cá nhân.'
   },
   {
@@ -25,7 +24,7 @@ const TERMS_CARDS = [
   },
   {
     num: '05',
-    title: 'Cập nhật và Hiệu lực điều khoản',
+    title: 'Cập nhật và hiệu lực điều khoản',
     text: 'Chúng tôi có thể cập nhật các điều khoản này theo thời gian để phản ánh các cải tiến tính năng mới hoặc tuân thủ các quy định pháp luật. Phiên bản cập nhật sẽ luôn được công bố công khai trên ứng dụng.'
   }
 ];
@@ -43,12 +42,12 @@ const PRIVACY_CARDS = [
   },
   {
     num: '03',
-    title: 'Mã hóa kết nối và Lưu trữ an toàn',
+    title: 'Mã hóa kết nối và lưu trữ an toàn',
     text: 'Toàn bộ quá trình truyền tải dữ liệu giữa thiết bị và máy chủ đám mây Supabase được mã hóa theo giao thức chuẩn HTTPS/TLS. Mật khẩu người dùng được băm mã hóa một chiều qua hệ thống Supabase Auth tiêu chuẩn quốc tế.'
   },
   {
     num: '04',
-    title: 'Toàn quyền kiểm soát và Xóa dữ liệu',
+    title: 'Toàn quyền kiểm soát và xóa dữ liệu',
     text: 'Bạn có toàn quyền sao lưu, xuất tệp JSON hoặc hình ảnh phiếu lương bất kỳ lúc nào. Bạn cũng có thể yêu cầu xóa vĩnh viễn tài khoản và toàn bộ dữ liệu máy chủ ngay trong phần Hồ sơ người dùng.'
   }
 ];
@@ -67,7 +66,7 @@ export function LegalModal({ open, onClose }) {
       open={open}
       onClose={onClose}
       align="bottom"
-      title="Điều khoản và Chính sách"
+      title="Điều khoản và chính sách"
       subtitle="Quy định dịch vụ và cam kết bảo vệ dữ liệu cá nhân"
     >
       <GliderTabs
@@ -80,32 +79,22 @@ export function LegalModal({ open, onClose }) {
           { value: 'privacy', label: 'Chính sách bảo mật' }
         ]}
       />
-      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2.5 max-h-[52dvh] pr-0.5 no-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-3 max-h-[58dvh] pr-0.5 no-scrollbar">
         {cards.map((card) => (
           <article
             key={card.num}
-            className="p-3.5 rounded-[14px] bg-surface-low border border-outline-variant/60 flex items-start gap-3"
+            className="p-4 rounded-[14px] bg-surface-low border border-outline-variant/60 flex items-start gap-3"
           >
             <span className="font-mono text-[12px] font-semibold text-primary tabular-nums shrink-0 mt-0.5">
               {card.num}
             </span>
-            <div className="flex flex-col gap-1 min-w-0">
+            <div className="flex flex-col gap-1.5 min-w-0">
               <h4 className="text-[13px] font-semibold leading-snug">{card.title}</h4>
-              <p className="text-[12px] text-on-surface-variant leading-relaxed">{card.text}</p>
+              <p className="text-[12px] text-on-surface-variant leading-relaxed text-justify">{card.text}</p>
             </div>
           </article>
         ))}
       </div>
-      <footer className="flex justify-end pt-1">
-        <button
-          type="button"
-          onClick={onClose}
-          className="min-h-[42px] px-5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer hover:opacity-90 active:scale-95"
-        >
-          <Check size={16} strokeWidth={2.2} />
-          <span>Đã hiểu và đồng ý</span>
-        </button>
-      </footer>
     </SheetModal>
   );
 }

@@ -705,7 +705,6 @@ export function App() {
               state={state}
               currentWeek={currentWeek}
               theme={theme}
-              user={user}
               onToggleTheme={handleToggleTheme}
               onCopy={(opts) => {
                 const canvas = renderPaySlipTableCanvas(state, currentWeek, {
