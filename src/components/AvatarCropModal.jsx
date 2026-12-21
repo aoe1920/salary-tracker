@@ -4,7 +4,7 @@ import { SheetModal } from '@/components/ui/primitives';
 const PREVIEW_SIZE = 224;
 const EXPORT_SIZE = 256;
 
-export function AvatarCropModal({ src, onClose, onSave, cancelLabel, saveLabel, title }) {
+export function AvatarCropModal({ src, onClose, onSave, saveLabel, title }) {
   const [imgSize, setImgSize] = useState({ w: 0, h: 0 });
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -109,22 +109,13 @@ export function AvatarCropModal({ src, onClose, onSave, cancelLabel, saveLabel, 
           className="w-full accent-primary cursor-pointer"
         />
 
-        <div className="w-full grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[44px] px-4 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
-          >
-            {cancelLabel}
-          </button>
-          <button
-            type="button"
-            onClick={handleConfirm}
-            className="min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
-          >
-            {saveLabel}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleConfirm}
+          className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+        >
+          {saveLabel}
+        </button>
       </div>
     </SheetModal>
   );

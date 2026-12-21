@@ -6,7 +6,7 @@ import { DevToolsModal } from '@/components/DevToolsModal';
 import { LegalModal } from '@/components/LegalModal';
 import { SplashIntro } from '@/components/SplashIntro';
 import { UpdateModal } from '@/components/UpdateModal';
-import { BottomBar, SelectField, SheetModal, TabHeader, ToastBar } from '@/components/ui/primitives';
+import { BottomBar, SelectField, SheetModal, TabHeader, ToastBar, ensureKeyboardTracker } from '@/components/ui/primitives';
 import {
   WORKPLACE_PALETTES,
   addDaysIso,
@@ -339,13 +339,29 @@ export function App() {
   }, [navigate, showToast]);
 
   useEffect(() => {
+    ensureKeyboardTracker();
     bindBackButton(() => {
-      if (dialog || editWeekOpen || allWeeksOpen || avatarModalOpen || wpModal || goalModalOpen || resetModalOpen || legalModalOpen) {
-        closeAllOverlays();
+      if (updateInfo) {
+        if (!updateDownloading) {
+          setUpdateInfo(null);
+          setUpdateError('');
+          setUpdateProgress(0);
+        }
         return true;
       }
-      if (view === 'auth') {
-        navigate('profile');
+      if (
+        dialog
+        || editWeekOpen
+        || allWeeksOpen
+        || avatarModalOpen
+        || cropSrc
+        || wpModal
+        || goalModalOpen
+        || resetModalOpen
+        || legalModalOpen
+        || devToolsOpen
+      ) {
+        closeAllOverlays();
         return true;
       }
       if (view !== 'dashboard') {
@@ -358,12 +374,16 @@ export function App() {
     allWeeksOpen,
     avatarModalOpen,
     closeAllOverlays,
+    cropSrc,
+    devToolsOpen,
     dialog,
     editWeekOpen,
     goalModalOpen,
     legalModalOpen,
     navigate,
     resetModalOpen,
+    updateDownloading,
+    updateInfo,
     view,
     wpModal
   ]);
@@ -374,12 +394,15 @@ export function App() {
     const apply = () => {
       document.documentElement.classList.toggle('dark', next === 'dark');
       setTheme(next);
+    };
+    const persistSideEffects = () => {
       void saveTheme(next);
       void syncStatusBar(next);
     };
     const btn = event?.currentTarget;
     if (typeof document.startViewTransition !== 'function' || !btn || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       apply();
+      persistSideEffects();
       return;
     }
     const rect = btn.getBoundingClientRect();
@@ -389,18 +412,29 @@ export function App() {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y)
     );
+    document.documentElement.classList.add('theme-snap');
     const transition = document.startViewTransition(apply);
-    void transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`]
-        },
-        {
-          duration: 460,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          pseudoElement: '::view-transition-new(root)'
-        }
-      );
+    void transition.ready
+      .then(() => {
+        document.documentElement.classList.remove('theme-snap');
+        document.documentElement.animate(
+          {
+            clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`]
+          },
+          {
+            duration: 880,
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            fill: 'forwards',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      })
+      .catch(() => {
+        document.documentElement.classList.remove('theme-snap');
+      });
+    void transition.finished.finally(() => {
+      document.documentElement.classList.remove('theme-snap');
+      persistSideEffects();
     });
   }, [theme]);
 
@@ -1279,17 +1313,10 @@ export function App() {
                 ) : null;
               })()}
             </div>
-            <footer className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setWpModal(null)}
-                className="min-h-[44px] px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
-              >
-                {txt.cancel}
-              </button>
+            <footer className="pt-2">
               <button
                 type="submit"
-                className="min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+                className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
               >
                 {txt.save}
               </button>
@@ -1322,17 +1349,10 @@ export function App() {
                 className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] tabular-nums"
               />
             </label>
-            <footer className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setGoalModalOpen(false)}
-                className="min-h-[44px] px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
-              >
-                {txt.cancel}
-              </button>
+            <footer className="pt-2">
               <button
                 type="submit"
-                className="min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+                className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
               >
                 {txt.saveGoal}
               </button>
@@ -1370,20 +1390,10 @@ export function App() {
               placeholder="Email"
               className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
             />
-            <footer className="flex items-center justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setResetModalOpen(false);
-                  setResetEmail('');
-                }}
-                className="min-h-[44px] px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
-              >
-                {txt.cancel}
-              </button>
+            <footer className="pt-1">
               <button
                 type="submit"
-                className="min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+                className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
               >
                 {txt.sendResetLink}
               </button>
@@ -1407,7 +1417,6 @@ export function App() {
             showToast(txt.savedToast, '', null, 'success');
           }}
           title={txt.chooseAvatar}
-          cancelLabel={txt.cancel}
           saveLabel={txt.save}
         />
 

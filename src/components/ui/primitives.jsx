@@ -1,4 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Keyboard } from '@capacitor/keyboard';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, BarChart3, Check, ChevronDown, Home, Plus, ReceiptText, User, X } from 'lucide-react';
 import { Eye, EyeOff, Moon, Sun } from 'lucide';
@@ -115,9 +117,102 @@ export function PasswordToggleIcon({ visible }) {
   return <MorphIcon icon={visible ? EyeOff : Eye} size={18} strokeWidth={1.9} />;
 }
 
+export function PasswordField({ className, ...props }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative flex items-center w-full">
+      <input
+        type={visible ? 'text' : 'password'}
+        className={cn(
+          'password-input w-full min-h-[44px] pl-3.5 pr-11 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary',
+          className
+        )}
+        {...props}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label="Toggle password visibility"
+        className="absolute right-1.5 w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer overflow-hidden"
+      >
+        <PasswordToggleIcon visible={visible} />
+      </button>
+    </div>
+  );
+}
+
 let activeSheetCount = 0;
+let keyboardVisible = false;
+let lastKeyboardDismissAt = 0;
+let keyboardTrackerBound = false;
+
+const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit']);
+
+function isEditableElement(el) {
+  if (!el || typeof el !== 'object') return false;
+  const tag = String(el.tagName || '').toUpperCase();
+  if (tag === 'TEXTAREA') return true;
+  if (tag === 'INPUT') return !NON_TEXT_INPUT_TYPES.has(String(el.type || 'text').toLowerCase());
+  return Boolean(el.isContentEditable);
+}
+
+function dismissKeyboardIfOpen() {
+  const active = document.activeElement;
+  const hadEditable = isEditableElement(active);
+  const wasOpen = keyboardVisible || hadEditable;
+  if (!wasOpen) return false;
+  lastKeyboardDismissAt = Date.now();
+  if (hadEditable) active.blur();
+  if (Capacitor.isNativePlatform()) void Keyboard.hide().catch(() => {});
+  return true;
+}
+
+export function ensureKeyboardTracker() {
+  if (keyboardTrackerBound || typeof window === 'undefined') return;
+  keyboardTrackerBound = true;
+  document.addEventListener('focusin', (e) => {
+    if (isEditableElement(e.target)) keyboardVisible = true;
+  });
+  document.addEventListener('focusout', (e) => {
+    if (isEditableElement(e.target)) {
+      lastKeyboardDismissAt = Date.now();
+      keyboardVisible = false;
+    }
+  });
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!isEditableElement(document.activeElement) && !keyboardVisible) return;
+      const target = e.target;
+      if (isEditableElement(target)) return;
+      if (target instanceof Element && target.closest('label')) return;
+      dismissKeyboardIfOpen();
+    },
+    true
+  );
+  if (Capacitor.isNativePlatform()) {
+    void Keyboard.addListener('keyboardWillShow', () => {
+      keyboardVisible = true;
+    }).catch(() => {});
+    void Keyboard.addListener('keyboardDidShow', () => {
+      keyboardVisible = true;
+    }).catch(() => {});
+    void Keyboard.addListener('keyboardWillHide', () => {
+      lastKeyboardDismissAt = Date.now();
+      keyboardVisible = false;
+    }).catch(() => {});
+    void Keyboard.addListener('keyboardDidHide', () => {
+      lastKeyboardDismissAt = Date.now();
+      keyboardVisible = false;
+    }).catch(() => {});
+  }
+}
 
 export function SheetModal({ open, onClose, title, align = 'center', children, maxWidth = 'max-w-[390px]' }) {
+  useEffect(() => {
+    ensureKeyboardTracker();
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     activeSheetCount += 1;
@@ -148,7 +243,9 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
           onClick={(e) => {
-            if (e.target === e.currentTarget) onClose();
+            if (e.target !== e.currentTarget) return;
+            if (dismissKeyboardIfOpen() || Date.now() - lastKeyboardDismissAt < 350) return;
+            onClose();
           }}
           onTouchMove={(e) => {
             if (e.target === e.currentTarget) e.preventDefault();

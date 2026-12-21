@@ -40,10 +40,15 @@ export async function syncStatusBar(theme) {
   }
 }
 
+let backHandler = null;
+let backListenerBound = false;
+
 export function bindBackButton(handler) {
-  if (!Capacitor.isNativePlatform()) return;
+  backHandler = handler;
+  if (!Capacitor.isNativePlatform() || backListenerBound) return;
+  backListenerBound = true;
   void CapApp.addListener('backButton', () => {
-    const consumed = handler();
+    const consumed = backHandler ? backHandler() : false;
     if (!consumed) void CapApp.exitApp();
   });
 }

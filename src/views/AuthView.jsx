@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import appLogo from '@/assets/logo.png';
-import { GliderTabs, PasswordToggleIcon, ThemeToggleButton } from '@/components/ui/primitives';
+import { GliderTabs, PasswordField, ThemeToggleButton } from '@/components/ui/primitives';
 import { t } from '@/lib/i18n';
 
 export function AuthView({
@@ -19,7 +19,6 @@ export function AuthView({
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPw, setShowPw] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -131,26 +130,14 @@ export function AuthView({
 
             <label className="flex flex-col gap-1.5">
               <span className="text-[12px] font-semibold text-on-surface-variant">{txt.passwordLabel}</span>
-              <div className="relative flex items-center">
-                <input
-                  type={showPw ? 'text' : 'password'}
-                  minLength={6}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={txt.passwordLabel}
-                  autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
-                  className="password-input w-full min-h-[44px] pl-3.5 pr-11 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPw((v) => !v)}
-                  aria-label="Toggle password visibility"
-                  className="absolute right-1.5 w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer overflow-hidden"
-                >
-                  <PasswordToggleIcon visible={showPw} />
-                </button>
-              </div>
+              <PasswordField
+                minLength={6}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={txt.passwordLabel}
+                autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
+              />
             </label>
 
             {tab === 'login' ? (

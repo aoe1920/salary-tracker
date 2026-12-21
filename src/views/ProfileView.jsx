@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { AlertCircle, Check, RefreshCw as RefreshCwData, WifiOff } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
-import { FlagIcon, GliderTabs } from '@/components/ui/primitives';
+import { FlagIcon, GliderTabs, PasswordField } from '@/components/ui/primitives';
 import {
   formatMoney,
   formatRate,
@@ -525,35 +525,29 @@ export function ProfileView({
                       className="px-4 pb-4 pt-3 border-t border-outline-variant/50 flex flex-col gap-2.5"
                     >
                       {user.hasPassword && (
-                        <input
-                          type="password"
+                        <PasswordField
                           required
                           value={pwCur}
                           onChange={(e) => setPwCur(e.target.value)}
                           placeholder={txt.currentPw}
                           autoComplete="current-password"
-                          className="password-input min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
                         />
                       )}
-                      <input
-                        type="password"
+                      <PasswordField
                         minLength={6}
                         required
                         value={pw1}
                         onChange={(e) => setPw1(e.target.value)}
                         placeholder={txt.newPw}
                         autoComplete="new-password"
-                        className="password-input min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
                       />
-                      <input
-                        type="password"
+                      <PasswordField
                         minLength={6}
                         required
                         value={pw2}
                         onChange={(e) => setPw2(e.target.value)}
                         placeholder={txt.confirmPw}
                         autoComplete="new-password"
-                        className="password-input min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
                       />
                       <button
                         type="submit"

@@ -184,6 +184,14 @@ html[data-splash-active="true"] [data-app-logo="header"] {
 
 ::view-transition-new(root) {
   z-index: 9999;
+  will-change: clip-path;
+  transform: translateZ(0);
+}
+
+html.theme-snap *,
+html.theme-snap *::before,
+html.theme-snap *::after {
+  transition: none !important;
 }
 
 @keyframes avatar-ring-spin {

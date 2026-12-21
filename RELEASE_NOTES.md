@@ -1,4 +1,7 @@
-- Sửa lỗi không kiểm tra lại cập nhật mới khi đang ở trạng thái mới nhất
-- Bổ sung tính toán tiến độ mục tiêu theo thời gian thực (Chậm tiến độ, Đúng tiến độ, Vượt tiến độ, Đạt mục tiêu)
-- Bổ sung GL Version, GL Vendor và ABI thực tế trong Hồ sơ kỹ thuật, đồng bộ giao diện tiếng Anh gọn gàng
-- Nới nhịp nhấn mở Hồ sơ kỹ thuật tự nhiên hơn như Settings trên Redmi và bỏ dòng mô tả dư dưới tiêu đề các bottom sheet
+- Sửa lỗi nhấn nút Back thoát thẳng ứng dụng thay vì đóng hộp thoại hoặc quay về Trang chủ
+- Sửa lỗi tài khoản Google đã đặt mật khẩu vẫn hiện mục Thêm mật khẩu sau khi mở lại ứng dụng
+- Đồng bộ toàn bộ ô nhập mật khẩu với chấm tròn rõ nét và nút ẩn/hiện mật khẩu
+- Làm mượt animation đổi chủ đề chậm rãi như giọt nước lan ra
+- Bỏ nút Hủy trong các bottom sheet; chạm ra ngoài khi đang mở bàn phím sẽ chỉ tắt bàn phím trước
+- Tự động chuẩn hóa giờ vào/ra, bỏ buổi Khác (chỉ còn Sáng, Trưa, Tối), tự tính buổi ca theo khung giờ chiếm nhiều thời gian hơn
+- Gợi ý thông minh giờ vào/ra mặc định dựa trên thói quen làm việc và làm tròn giờ ra lên 5 phút gần nhất

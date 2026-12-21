@@ -14,7 +14,8 @@ import {
   getShiftEarnings,
   getTodayDayCode,
   parseNumericInput,
-  parseSmartTime
+  parseSmartTime,
+  suggestDefaultShiftTimes
 } from '@/lib/core';
 import { DAY_LABELS, SHIFT_TYPE_LABELS, t } from '@/lib/i18n';
 
@@ -35,13 +36,14 @@ export function ShiftFormView({
   const workplaces = state.settings.workplaces || [];
   const initWp = editingShift?.workplace || state.settings.defaultWorkplace || workplaces[0] || '';
   const initRate = editingShift ? editingShift.rate : state.settings.workplaceRates[initWp] || 0;
+  const [suggested] = useState(() => (editingShift ? null : suggestDefaultShiftTimes(state, initWp)));
 
   const [workplace, setWorkplace] = useState(initWp);
   const [rateText, setRateText] = useState(formatNumberInput(initRate));
   const [day, setDay] = useState(editingShift?.day || getTodayDayCode());
-  const [type, setType] = useState(editingShift?.type || 'Evening');
-  const [start, setStart] = useState(editingShift?.start || '17:00');
-  const [end, setEnd] = useState(editingShift?.end || '21:00');
+  const [type, setType] = useState(editingShift?.type || suggested?.type || 'Evening');
+  const [start, setStart] = useState(editingShift?.start || suggested?.start || '17:00');
+  const [end, setEnd] = useState(editingShift?.end || suggested?.end || '21:00');
   const [otRate, setOtRate] = useState(Number(editingShift?.otRate) || 1);
   const [allowanceText, setAllowanceText] = useState(formatNumberInput(Number(editingShift?.allowance) || 0));
   const [deductionText, setDeductionText] = useState(formatNumberInput(Number(editingShift?.deduction) || 0));
@@ -200,13 +202,17 @@ export function ShiftFormView({
                   type="text"
                   inputMode="numeric"
                   value={start}
-                  onChange={(e) => setStart(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setStart(val);
+                    const p = parseSmartTime(val);
+                    if (p) setType(detectShiftType(p === '24:00' ? '00:00' : p, parseSmartTime(end)));
+                  }}
                   onBlur={() => {
-                    const p = parseSmartTime(start);
-                    if (p) {
-                      setStart(p);
-                      setType(detectShiftType(p));
-                    }
+                    const p = parseSmartTime(start) || editingShift?.start || '17:00';
+                    const normalized = p === '24:00' ? '00:00' : p;
+                    setStart(normalized);
+                    setType(detectShiftType(normalized, parseSmartTime(end) || editingShift?.end || '21:00'));
                   }}
                   placeholder="HH:MM"
                   className="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
@@ -218,10 +224,20 @@ export function ShiftFormView({
                   type="text"
                   inputMode="numeric"
                   value={end}
-                  onChange={(e) => setEnd(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setEnd(val);
+                    const pEnd = parseSmartTime(val);
+                    const pStart = parseSmartTime(start);
+                    if (pStart && pEnd) {
+                      setType(detectShiftType(pStart === '24:00' ? '00:00' : pStart, pEnd));
+                    }
+                  }}
                   onBlur={() => {
-                    const p = parseSmartTime(end);
-                    if (p) setEnd(p);
+                    const p = parseSmartTime(end) || editingShift?.end || '21:00';
+                    setEnd(p);
+                    const pStart = parseSmartTime(start) || editingShift?.start || '17:00';
+                    setType(detectShiftType(pStart === '24:00' ? '00:00' : pStart, p));
                   }}
                   placeholder="HH:MM"
                   className="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"

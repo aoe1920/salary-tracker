@@ -5,9 +5,9 @@ export const DAY_LABELS = {
 };
 
 export const SHIFT_TYPE_LABELS = {
-  vi: { Morning: 'Sáng', Noon: 'Trưa', Evening: 'Tối', Other: 'Khác' },
-  en: { Morning: 'Morning', Noon: 'Noon', Evening: 'Evening', Other: 'Other' },
-  ja: { Morning: '朝', Noon: '昼', Evening: '夜', Other: '他' }
+  vi: { Morning: 'Sáng', Noon: 'Trưa', Evening: 'Tối' },
+  en: { Morning: 'Morning', Noon: 'Noon', Evening: 'Evening' },
+  ja: { Morning: '朝', Noon: '昼', Evening: '夜' }
 };
 
 const DICT = {

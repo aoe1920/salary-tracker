@@ -38,7 +38,9 @@ export function mapAuthUser(user) {
   const metaName = user.user_metadata?.username || user.user_metadata?.full_name || email.split('@')[0] || 'user';
   const username = normalizeUsername(metaName) || 'user';
   const isGoogleLinked = user.app_metadata?.provider === 'google' || Boolean(user.identities?.some((i) => i.provider === 'google'));
-  const hasPassword = Boolean(user.identities?.some((i) => i.provider === 'email')) || user.app_metadata?.provider === 'email';
+  const hasPassword = Boolean(user.user_metadata?.has_password)
+    || Boolean(user.identities?.some((i) => i.provider === 'email'))
+    || user.app_metadata?.provider === 'email';
   return { id: user.id, email, username, isGoogleLinked, hasPassword };
 }
 
@@ -242,7 +244,10 @@ export async function changeUserPassword(newPassword, currentPassword = '', emai
     });
     if (verifyErr) throw new Error('Mật khẩu hiện tại không đúng');
   }
-  const { data, error } = await supabase.auth.updateUser({ password: newPassword });
+  const { data, error } = await supabase.auth.updateUser({
+    password: newPassword,
+    data: { has_password: true }
+  });
   if (error) throw new Error(error.message);
   const mapped = mapAuthUser(data?.user || null);
   if (mapped) {

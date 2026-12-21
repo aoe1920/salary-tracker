@@ -4,6 +4,7 @@ import {
   buildCsvContent,
   calculateHoursDiff,
   createEmptyState,
+  detectShiftType,
   formatHoursColon,
   getFirstUnusedPaletteId,
   getMonthlySeries,
@@ -15,6 +16,7 @@ import {
   parseSmartTime,
   resolvePaletteId,
   sanitizeCsvCell,
+  suggestDefaultShiftTimes,
   validateBackupJson
 } from '../src/lib/core.js';
 
@@ -108,4 +110,38 @@ test('formatHoursColon formats decimal hours as HH:MM', () => {
   assert.equal(formatHoursColon(0), '00:00');
   assert.equal(formatHoursColon(3.5), '03:30');
   assert.equal(formatHoursColon(16.42), '16:25');
+});
+
+test('detectShiftType picks the dominant time window', () => {
+  assert.equal(detectShiftType('06:00', '09:30'), 'Morning');
+  assert.equal(detectShiftType('09:00', '13:00'), 'Noon');
+  assert.equal(detectShiftType('07:00', '11:00'), 'Morning');
+  assert.equal(detectShiftType('16:00', '21:00'), 'Evening');
+  assert.equal(detectShiftType('22:00', '06:00'), 'Evening');
+  assert.equal(detectShiftType('09:00', '11:00'), 'Morning');
+});
+
+test('suggestDefaultShiftTimes rounds end up to 5 min and uses work habit', () => {
+  const sampleNow = new Date(2026, 11, 21, 18, 39);
+  const empty = createEmptyState('vi');
+  const def = suggestDefaultShiftTimes(empty, '', sampleNow);
+  assert.equal(def.end, '18:40');
+  assert.equal(def.start, '14:40');
+  assert.equal(def.type, 'Noon');
+
+  const withHabit = {
+    ...empty,
+    settings: { ...empty.settings, defaultWorkplace: 'Cafe' },
+    weeks: [{
+      id: 'w1',
+      shifts: [
+        { workplace: 'Cafe', hours: 3 },
+        { workplace: 'Cafe', hours: 3 }
+      ]
+    }]
+  };
+  const habit = suggestDefaultShiftTimes(withHabit, 'Cafe', new Date(2026, 11, 21, 21, 1));
+  assert.equal(habit.end, '21:05');
+  assert.equal(habit.start, '18:05');
+  assert.equal(habit.type, 'Evening');
 });

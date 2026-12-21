@@ -1,5 +1,5 @@
 export const DAY_CODES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-export const SHIFT_TYPES = ['Morning', 'Noon', 'Evening', 'Other'];
+export const SHIFT_TYPES = ['Morning', 'Noon', 'Evening'];
 export const LANGUAGES = ['vi', 'en', 'ja'];
 export const CURRENCIES = ['VND', 'USD', 'JPY'];
 
@@ -222,12 +222,57 @@ export function calculateHoursDiff(start, end, breakMinutes = 0) {
   return { hours: Math.round((mins / 60) * 100) / 100, overnight };
 }
 
-export function detectShiftType(start) {
-  const mins = timeToMinutes(start);
-  if (mins >= 5 * 60 && mins < 11 * 60 + 30) return 'Morning';
-  if (mins >= 11 * 60 + 30 && mins < 17 * 60) return 'Noon';
-  if (mins >= 17 * 60 || mins < 5 * 60) return 'Evening';
-  return 'Other';
+export function detectShiftType(start, end) {
+  const s = timeToMinutes(start);
+  const startBucket = (m) => {
+    const mod = ((m % 1440) + 1440) % 1440;
+    if (mod >= 5 * 60 && mod < 10 * 60) return 'Morning';
+    if (mod >= 10 * 60 && mod < 17 * 60) return 'Noon';
+    return 'Evening';
+  };
+  if (end === undefined || end === null || end === '') return startBucket(s);
+  let e = timeToMinutes(end);
+  if (e <= s) e += 1440;
+  const overlap = (b1, b2) => Math.max(0, Math.min(e, b2) - Math.max(s, b1));
+  const morning = overlap(300, 600) + overlap(1740, 2040);
+  const noon = overlap(600, 1020) + overlap(2040, 2460);
+  const evening = (e - s) - morning - noon;
+  const fallback = startBucket(s);
+  const scores = { Morning: morning, Noon: noon, Evening: evening };
+  const max = Math.max(morning, noon, evening);
+  if (scores[fallback] === max) return fallback;
+  if (evening === max) return 'Evening';
+  if (noon === max) return 'Noon';
+  return 'Morning';
+}
+
+export function suggestDefaultShiftTimes(state, workplace = '', now = new Date()) {
+  const formatMins = (total) => {
+    const wrapped = ((total % 1440) + 1440) % 1440;
+    return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`;
+  };
+  const currentMins = now.getHours() * 60 + now.getMinutes();
+  const endMins = Math.ceil(currentMins / 5) * 5 % 1440;
+  const allShifts = Array.isArray(state?.weeks)
+    ? state.weeks.flatMap((w) => (Array.isArray(w?.shifts) ? w.shifts : []))
+    : [];
+  const validDurations = (list) => list
+    .map((s) => Math.round((Number(s?.hours) || 0) * 60))
+    .filter((m) => m >= 30 && m <= 720);
+  const wpName = String(workplace || state?.settings?.defaultWorkplace || '').trim();
+  const wpDurations = wpName ? validDurations(allShifts.filter((s) => s?.workplace === wpName)) : [];
+  const pool = wpDurations.length >= 2 ? wpDurations : validDurations(allShifts);
+  let durationMins = 240;
+  if (pool.length > 0) {
+    const sorted = [...pool].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    const median = sorted.length % 2 === 1 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+    durationMins = Math.max(60, Math.min(720, Math.round(median / 15) * 15));
+  }
+  const startMins = ((endMins - durationMins) % 1440 + 1440) % 1440;
+  const start = formatMins(startMins);
+  const end = formatMins(endMins);
+  return { start, end, type: detectShiftType(start, end) };
 }
 
 export function getShiftRate(shift, settings) {
@@ -364,7 +409,7 @@ export function normalizeState(raw, fallbackLang = 'vi') {
             return {
               id: typeof s?.id === 'string' && s.id.trim() ? s.id.trim() : createId('shift'),
               day: DAY_CODES.includes(s?.day) ? s.day : 'Mon',
-              type: SHIFT_TYPES.includes(s?.type) ? s.type : detectShiftType(start),
+              type: SHIFT_TYPES.includes(s?.type) ? s.type : detectShiftType(start, end),
               workplace: typeof s?.workplace === 'string' && s.workplace.trim() ? s.workplace.trim().slice(0, 60) : (defaultWorkplace || 'General'),
               start,
               end,
