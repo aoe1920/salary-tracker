@@ -23,7 +23,6 @@ export function UpdateModal({
     : isJa
       ? 'パフォーマンス改善と不具合修正。'
       : 'Cải thiện hiệu năng và sửa lỗi.';
-  const fullNotesLabel = isEn ? 'Full release notes' : isJa ? 'リリースノート全文' : 'Xem ghi chú đầy đủ';
   const skipLabel = isEn ? "Don't ask again" : isJa ? '今後表示しない' : 'Không nhắc lại';
   const laterLabel = isEn ? 'Later' : isJa ? '後で' : 'Để sau';
   const updateLabel = downloading
@@ -63,14 +62,6 @@ export function UpdateModal({
                 </li>
               ))}
             </ul>
-            <a
-              href={update.releaseUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[12px] font-semibold text-primary hover:underline w-fit mt-1"
-            >
-              {fullNotesLabel}
-            </a>
           </div>
 
           {downloading && (
