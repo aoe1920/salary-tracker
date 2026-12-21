@@ -21,15 +21,43 @@ export function renderPaySlipTableCanvas(state, week, opts) {
   const dark = opts.theme === 'dark';
   const showPay = opts.showPay !== false;
 
-  const width = 760;
   const outerPad = 24;
-  const tableW = width - outerPad * 2;
   const headerH = 42;
   const rowHeight = 46;
   const footerH = 44;
+  const titleH = 30;
   const rows = week.shifts || [];
   const bodyH = rows.length > 0 ? rows.length * rowHeight : 56;
-  const height = outerPad * 2 + headerH + bodyH + footerH;
+  const height = outerPad * 2 + titleH + headerH + bodyH + footerH;
+
+  const measureCanvas = document.createElement('canvas');
+  const mctx = measureCanvas.getContext('2d');
+  mctx.font = '600 13px sans-serif';
+  let maxShiftTextW = mctx.measureText(txt.shifts).width;
+  rows.forEach((s) => {
+    const labelW = mctx.measureText(`${DAY_LABELS[lang][s.day]} · ${SHIFT_TYPE_LABELS[lang][s.type]}`).width;
+    if (labelW > maxShiftTextW) maxShiftTextW = labelW;
+  });
+  mctx.font = '500 13px monospace';
+  let maxPayTextW = showPay ? mctx.measureText(txt.colPay).width : 0;
+  if (showPay) {
+    rows.forEach((s) => {
+      const pw = mctx.measureText(formatMoney(getShiftEarnings(s, state.settings), cur)).width;
+      if (pw > maxPayTextW) maxPayTextW = pw;
+    });
+    const totalPayW = mctx.measureText(formatMoney(totals.salary, cur)).width;
+    if (totalPayW > maxPayTextW) maxPayTextW = totalPayW;
+  }
+
+  const minShiftW = Math.ceil(maxShiftTextW + 52);
+  const minPayW = showPay ? Math.ceil(maxPayTextW + 34) : 0;
+  const minInW = 72;
+  const minOutW = 72;
+  const minHoursW = 76;
+  const baseTableW = 540;
+  const neededTableW = minShiftW + minInW + minOutW + minHoursW + minPayW;
+  const tableW = Math.max(baseTableW, neededTableW);
+  const width = tableW + outerPad * 2;
 
   const canvas = document.createElement('canvas');
   canvas.width = width * 2;
@@ -47,11 +75,14 @@ export function renderPaySlipTableCanvas(state, week, opts) {
   const headFg = dark ? '#e3e3e3' : '#f8f9fa';
   const footBg = dark ? '#28292c' : '#f1f3f4';
 
-  const shiftW = tableW * (showPay ? 0.30 : 0.40);
-  const inW = tableW * (showPay ? 0.15 : 0.20);
-  const outW = tableW * (showPay ? 0.15 : 0.20);
-  const hoursW = tableW * (showPay ? 0.15 : 0.20);
+  const extraW = tableW - neededTableW;
+  const shiftW = minShiftW + extraW * (showPay ? 0.36 : 0.45);
+  const inW = minInW + extraW * (showPay ? 0.16 : 0.18);
+  const outW = minOutW + extraW * (showPay ? 0.16 : 0.18);
+  const hoursW = minHoursW + extraW * (showPay ? 0.16 : 0.19);
   const x0 = outerPad;
+  const tableTop = outerPad + titleH;
+  const tableH = height - outerPad * 2 - titleH;
   const colInCenterX = x0 + shiftW + inW / 2;
   const colOutCenterX = x0 + shiftW + inW + outW / 2;
   const colHoursCenterX = x0 + shiftW + inW + outW + hoursW / 2;
@@ -60,14 +91,23 @@ export function renderPaySlipTableCanvas(state, week, opts) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
+  ctx.fillStyle = muted;
+  ctx.font = '600 12px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(
+    `${formatWeekName(week, lang, state.weeks)} · ${getWeekDateRange(week)}`,
+    x0 + 2,
+    outerPad + 16
+  );
+
   ctx.save();
-  roundRect(ctx, x0, outerPad, tableW, height - outerPad * 2, 14);
+  roundRect(ctx, x0, tableTop, tableW, tableH, 12);
   ctx.clip();
 
   ctx.fillStyle = card;
-  ctx.fillRect(x0, outerPad, tableW, height - outerPad * 2);
+  ctx.fillRect(x0, tableTop, tableW, tableH);
 
-  let y = outerPad;
+  let y = tableTop;
   ctx.fillStyle = headBg;
   ctx.fillRect(x0, y, tableW, headerH);
   ctx.fillStyle = headFg;
@@ -160,7 +200,7 @@ export function renderPaySlipTableCanvas(state, week, opts) {
 
   ctx.strokeStyle = line;
   ctx.lineWidth = 1.5;
-  roundRect(ctx, x0, outerPad, tableW, height - outerPad * 2, 14);
+  roundRect(ctx, x0, tableTop, tableW, tableH, 12);
   ctx.stroke();
 
   return canvas;
@@ -410,28 +450,21 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onDownl
       className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3 will-change-transform"
     >
 
-        <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
-          <section className="p-3.5 rounded-[12px] bg-surface-low border border-outline-variant/60 flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.netWeeklyPay}</span>
-              <span className="text-[12px] text-on-surface-variant tabular-nums">{getWeekDateRange(currentWeek)}</span>
-            </div>
-            <p className="font-display text-[28px] font-bold tabular-nums leading-none text-secondary">{formatMoney(totals.salary, cur)}</p>
-            <p className="font-mono text-[12px] text-on-surface-variant tabular-nums pt-0.5">
-              {totals.shiftCount} {txt.shifts.toLowerCase()} · {formatHoursLong(totals.hours)}
-            </p>
-          </section>
-
-          <section className="flex flex-col gap-2 pt-3 border-t border-outline-variant/60">
-              <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.shiftBreakdown}</span>
+        <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+          <section className="flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-on-surface-variant truncate">
+                  {formatWeekName(currentWeek, lang, state.weeks)} · {getWeekDateRange(currentWeek)}
+                </span>
+              </div>
               <div className="rounded-[12px] border border-outline-variant overflow-hidden">
                 <table className="w-full table-fixed border-collapse text-left">
                   <colgroup>
-                    <col style={{ width: '30%' }} />
-                    <col style={{ width: '15%' }} />
-                    <col style={{ width: '15%' }} />
-                    <col style={{ width: '15%' }} />
-                    <col style={{ width: '25%' }} />
+                    <col style={{ width: '34%' }} />
+                    <col style={{ width: '14%' }} />
+                    <col style={{ width: '14%' }} />
+                    <col style={{ width: '14%' }} />
+                    <col style={{ width: '24%' }} />
                   </colgroup>
                   <thead>
                     <tr className="bg-on-surface text-surface dark:bg-surface-high dark:text-on-surface">
@@ -459,7 +492,7 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onDownl
                               <div className="flex items-center gap-1.5 min-w-0">
                                 <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: c.hex }} />
                                 <span className="text-[12px] truncate">
-                                  {DAY_LABELS[lang][s.day]} {SHIFT_TYPE_LABELS[lang][s.type]}
+                                  {DAY_LABELS[lang][s.day]} · {SHIFT_TYPE_LABELS[lang][s.type]}
                                 </span>
                               </div>
                             </td>

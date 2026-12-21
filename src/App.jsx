@@ -78,8 +78,7 @@ import {
 import {
   APP_VERSION,
   checkForAppUpdate,
-  installAppUpdate,
-  skipUpdateVersion
+  installAppUpdate
 } from '@/lib/updater';
 import { AnalyticsView } from '@/views/AnalyticsView';
 import { AuthView } from '@/views/AuthView';
@@ -959,6 +958,12 @@ export function App() {
                   danger: true,
                   onConfirm: () => {
                     const curState = stateRef.current;
+                    const prevSettings = {
+                      workplaces: [...curState.settings.workplaces],
+                      workplaceRates: { ...curState.settings.workplaceRates },
+                      workplaceColors: { ...(curState.settings.workplaceColors || {}) },
+                      defaultWorkplace: curState.settings.defaultWorkplace
+                    };
                     const nextWorkplaces = curState.settings.workplaces.filter((x) => x !== wp);
                     const nextRates = { ...curState.settings.workplaceRates };
                     const nextColors = { ...(curState.settings.workplaceColors || {}) };
@@ -977,7 +982,15 @@ export function App() {
                       }
                     });
                     void hapticNotify('warning');
-                    showToast(txt.deletedToast, '', null, 'success');
+                    showToast(txt.deletedToast, txt.undo, () => {
+                      void persistState({
+                        ...stateRef.current,
+                        settings: {
+                          ...stateRef.current.settings,
+                          ...prevSettings
+                        }
+                      });
+                    });
                   }
                 });
               }}
@@ -1296,15 +1309,24 @@ export function App() {
                     confirmLabel: txt.delete,
                     danger: true,
                     onConfirm: () => {
+                      const prevAvatar = stateRef.current.settings.avatarDataUrl || avatarDataUrl;
+                      const uid = userRef.current?.id;
                       setDialog(null);
                       setAvatarDataUrl('');
-                      saveAvatarForUser(userRef.current?.id, '');
+                      saveAvatarForUser(uid, '');
                       void persistState({
                         ...stateRef.current,
                         settings: { ...stateRef.current.settings, avatarDataUrl: '' }
                       });
                       void hapticNotify('warning');
-                      showToast(txt.deletedToast, '', null, 'success');
+                      showToast(txt.deletedToast, txt.undo, () => {
+                        setAvatarDataUrl(prevAvatar);
+                        saveAvatarForUser(uid, prevAvatar);
+                        void persistState({
+                          ...stateRef.current,
+                          settings: { ...stateRef.current.settings, avatarDataUrl: prevAvatar }
+                        });
+                      });
                     }
                   });
                 }}
@@ -1450,6 +1472,7 @@ export function App() {
                       danger: true,
                       onConfirm: () => {
                         const curState = stateRef.current;
+                        const prevGoalAmount = curState.settings.goalAmount;
                         const next = {
                           ...curState,
                           settings: {
@@ -1460,7 +1483,15 @@ export function App() {
                         setDialog(null);
                         void persistState(next);
                         void hapticNotify('warning');
-                        showToast(txt.deletedToast, '', null, 'success');
+                        showToast(txt.deletedToast, txt.undo, () => {
+                          void persistState({
+                            ...stateRef.current,
+                            settings: {
+                              ...stateRef.current.settings,
+                              goalAmount: prevGoalAmount
+                            }
+                          });
+                        });
                       }
                     });
                   }}
@@ -1738,12 +1769,6 @@ export function App() {
           downloading={updateDownloading}
           progress={updateProgress}
           error={updateError}
-          onSkip={() => {
-            if (updateInfo?.version) void skipUpdateVersion(updateInfo.version);
-            setUpdateInfo(null);
-            setUpdateError('');
-            setUpdateProgress(0);
-          }}
           onLater={() => {
             setUpdateInfo(null);
             setUpdateError('');

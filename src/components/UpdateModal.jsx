@@ -9,7 +9,6 @@ export function UpdateModal({
   downloading,
   progress,
   error,
-  onSkip,
   onLater,
   onUpdate
 }) {
@@ -22,7 +21,6 @@ export function UpdateModal({
     : isJa
       ? 'パフォーマンス改善と不具合修正。'
       : 'Cải thiện hiệu năng và sửa lỗi.';
-  const skipLabel = isEn ? "Don't ask again" : isJa ? '今後表示しない' : 'Không nhắc lại';
   const laterLabel = isEn ? 'Later' : isJa ? '後で' : 'Để sau';
   const updateLabel = downloading
     ? isEn
@@ -85,33 +83,23 @@ export function UpdateModal({
             <p className="text-[12px] text-error bg-error-container/50 rounded-[10px] px-3 py-2">{error}</p>
           )}
 
-          <footer className="flex items-center justify-between gap-2 pt-1">
+          <footer className="flex items-center justify-end gap-2 pt-1">
             <button
               type="button"
               disabled={downloading}
-              onClick={onSkip}
-              className="text-[12px] font-medium text-on-surface-variant hover:text-on-surface cursor-pointer disabled:opacity-40"
+              onClick={onLater}
+              className="min-h-[40px] px-3.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 disabled:opacity-40"
             >
-              {skipLabel}
+              {laterLabel}
             </button>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                disabled={downloading}
-                onClick={onLater}
-                className="min-h-[40px] px-3.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 disabled:opacity-40"
-              >
-                {laterLabel}
-              </button>
-              <button
-                type="button"
-                disabled={downloading}
-                onClick={onUpdate}
-                className="min-h-[40px] px-5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 disabled:opacity-70"
-              >
-                {updateLabel}
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={downloading}
+              onClick={onUpdate}
+              className="min-h-[40px] px-5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 disabled:opacity-70"
+            >
+              {updateLabel}
+            </button>
           </footer>
         </div>
       )}
