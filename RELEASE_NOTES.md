@@ -1,3 +1,1 @@
-- Bấm lại vào tab đang mở trên thanh điều hướng dưới sẽ không tải lại tab nữa
-- Khóa glider bằng layoutDependency để không bị trôi trễ khi các mục khác giãn mở
-- Đổi nền avatar mặc định sang màu xanh dịu hài hòa với chủ đề sáng và tối
+- Đổi nút Xóa ca trong bottom sheet sửa ca sang nền đỏ đồng bộ với Xóa mục tiêu và Xóa tài khoản

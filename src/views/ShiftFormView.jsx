@@ -334,7 +334,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
               <button
                 type="button"
                 onClick={() => onDelete(editingShift)}
-                className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
+                className="min-h-[44px] px-4 py-2.5 rounded-full bg-error text-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.delete}
               </button>
