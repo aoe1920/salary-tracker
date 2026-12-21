@@ -1,2 +1,3 @@
-- Thêm hiệu ứng chuyển tab trượt ngang mượt theo hướng điều hướng
-- Tăng số lần nhấn liên tiếp mở Hồ sơ kỹ thuật lên 12 lần kèm đếm ngược 5 → 1
+- Thêm công cụ cắt và phóng to ảnh đại diện (crop tròn kéo thả) trước khi lưu
+- Nâng cấp Hồ sơ kỹ thuật với Build ID, Build time, GL Renderer, Viewport và múi giờ
+- Bỏ hai dòng thông tin Tài khoản và Dữ liệu khỏi Hồ sơ kỹ thuật

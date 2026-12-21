@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Camera, Check, ImagePlus, Trash2 } from 'lucide-react';
+import { AvatarCropModal } from '@/components/AvatarCropModal';
 import { DevToolsModal } from '@/components/DevToolsModal';
 import { LegalModal } from '@/components/LegalModal';
 import { SplashIntro } from '@/components/SplashIntro';
@@ -106,27 +107,11 @@ function saveAvatarForUser(userId, dataUrl) {
 
 const TAB_ORDER = { dashboard: 0, slip: 1, analytics: 2, profile: 3 };
 
-function compressAvatarFile(file) {
+function readImageAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Read failed'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image'));
-      img.onload = () => {
-        const size = 256;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const c = canvas.getContext('2d');
-        const side = Math.min(img.width, img.height);
-        const sx = (img.width - side) / 2;
-        const sy = (img.height - side) / 2;
-        c.drawImage(img, sx, sy, side, side, 0, 0, size, size);
-        resolve(canvas.toDataURL('image/jpeg', 0.84));
-      };
-      img.src = String(reader.result);
-    };
+    reader.onload = () => resolve(String(reader.result));
     reader.readAsDataURL(file);
   });
 }
@@ -149,6 +134,7 @@ export function App() {
   const [editWeekOpen, setEditWeekOpen] = useState(false);
   const [allWeeksOpen, setAllWeeksOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [cropSrc, setCropSrc] = useState('');
   const [wpModal, setWpModal] = useState(null);
   const [goalModalOpen, setGoalModalOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
@@ -194,6 +180,7 @@ export function App() {
     setEditWeekOpen(false);
     setAllWeeksOpen(false);
     setAvatarModalOpen(false);
+    setCropSrc('');
     setWpModal(null);
     setGoalModalOpen(false);
     setResetModalOpen(false);
@@ -1173,16 +1160,10 @@ export function App() {
                   const file = e.target.files?.[0];
                   e.target.value = '';
                   if (!file) return;
-                  void compressAvatarFile(file)
+                  void readImageAsDataUrl(file)
                     .then((url) => {
-                      setAvatarDataUrl(url);
-                      saveAvatarForUser(userRef.current?.id, url);
-                      void persistState({
-                        ...stateRef.current,
-                        settings: { ...stateRef.current.settings, avatarDataUrl: url }
-                      });
                       setAvatarModalOpen(false);
-                      showToast(txt.savedToast, '', null, 'success');
+                      setCropSrc(url);
                     })
                     .catch(() => showToast('Invalid image', '', null, 'error'));
                 }}
@@ -1199,16 +1180,10 @@ export function App() {
                   const file = e.target.files?.[0];
                   e.target.value = '';
                   if (!file) return;
-                  void compressAvatarFile(file)
+                  void readImageAsDataUrl(file)
                     .then((url) => {
-                      setAvatarDataUrl(url);
-                      saveAvatarForUser(userRef.current?.id, url);
-                      void persistState({
-                        ...stateRef.current,
-                        settings: { ...stateRef.current.settings, avatarDataUrl: url }
-                      });
                       setAvatarModalOpen(false);
-                      showToast(txt.savedToast, '', null, 'success');
+                      setCropSrc(url);
                     })
                     .catch(() => showToast('Invalid image', '', null, 'error'));
                 }}
@@ -1416,12 +1391,28 @@ export function App() {
 
         <LegalModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
 
+        <AvatarCropModal
+          src={cropSrc}
+          onClose={() => setCropSrc('')}
+          onSave={(url) => {
+            setAvatarDataUrl(url);
+            saveAvatarForUser(userRef.current?.id, url);
+            void persistState({
+              ...stateRef.current,
+              settings: { ...stateRef.current.settings, avatarDataUrl: url }
+            });
+            setCropSrc('');
+            showToast(txt.savedToast, '', null, 'success');
+          }}
+          title={txt.chooseAvatar}
+          cancelLabel={txt.cancel}
+          saveLabel={txt.save}
+        />
+
         <DevToolsModal
           open={devToolsOpen}
           onClose={() => setDevToolsOpen(false)}
           appVersion={APP_VERSION}
-          state={state}
-          user={user}
           syncState={syncState}
           supabaseReady={isSupabaseReady}
           onReplaySplash={() => setShowSplash(true)}

@@ -3,18 +3,48 @@ import { Capacitor } from '@capacitor/core';
 import { Copy, Play, Trash2 } from 'lucide-react';
 import { SheetModal } from '@/components/ui/primitives';
 
+function getWebGlRenderer() {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) return 'Unavailable';
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    if (ext) {
+      const name = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+      if (name) return String(name);
+    }
+    return String(gl.getParameter(gl.RENDERER) || 'WebGL');
+  } catch {
+    return 'Unavailable';
+  }
+}
+
+function formatBuildTime(raw) {
+  if (!raw) return '—';
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return String(raw);
+  return d.toLocaleString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
 export function DevToolsModal({
   open,
   onClose,
   appVersion,
-  state,
-  user,
   syncState,
   supabaseReady,
   onReplaySplash,
   onCopyDebug,
   onClearTempCache
 }) {
+  const buildId = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'local';
+  const buildTime = typeof __BUILD_TIME__ !== 'undefined' ? formatBuildTime(__BUILD_TIME__) : '—';
+
   const storageKb = useMemo(() => {
     try {
       let bytes = 0;
@@ -29,18 +59,29 @@ export function DevToolsModal({
     }
   }, [open]);
 
-  const totalShifts = useMemo(
-    () => (state?.weeks || []).reduce((sum, w) => sum + (w.shifts?.length || 0), 0),
-    [state]
-  );
+  const glRenderer = useMemo(() => (open ? getWebGlRenderer() : '—'), [open]);
+  const viewportInfo = typeof window !== 'undefined'
+    ? `${window.innerWidth}×${window.innerHeight} @ ${window.devicePixelRatio || 1}x`
+    : '—';
+  const localeTz = useMemo(() => {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      return `${navigator.language || 'vi'} · ${tz}`;
+    } catch {
+      return '—';
+    }
+  }, []);
 
   const infoRows = [
     { label: 'Phiên bản', value: `v${appVersion}` },
+    { label: 'Build ID', value: buildId },
+    { label: 'Build time', value: buildTime },
     { label: 'Nền tảng', value: Capacitor.isNativePlatform() ? 'Android (Capacitor)' : 'Web' },
-    { label: 'Mạng', value: typeof navigator !== 'undefined' && navigator.onLine ? 'Trực tuyến' : 'Ngoại tuyến' },
-    { label: 'Supabase', value: `${supabaseReady ? 'Sẵn sàng' : 'Tắt'} · ${syncState}` },
-    { label: 'Tài khoản', value: user?.username ? `@${user.username}` : 'Khách' },
-    { label: 'Dữ liệu', value: `${state?.weeks?.length || 0} tuần · ${totalShifts} ca · ${state?.settings?.workplaces?.length || 0} nơi làm` },
+    { label: 'GL Renderer', value: glRenderer },
+    { label: 'Viewport', value: viewportInfo },
+    { label: 'Locale / TZ', value: localeTz },
+    { label: 'Mạng', value: typeof navigator !== 'undefined' && navigator.onLine ? 'Online' : 'Offline' },
+    { label: 'Supabase', value: `${supabaseReady ? 'Ready' : 'Off'} · ${syncState}` },
     { label: 'Lưu cục bộ', value: `${storageKb} KB` }
   ];
 
@@ -52,13 +93,15 @@ export function DevToolsModal({
       onClose={onClose}
       align="bottom"
       title="Hồ sơ kỹ thuật"
-      subtitle="Thông tin ứng dụng và công cụ chẩn đoán"
+      subtitle="Thông số build, đồ họa và chẩn đoán"
     >
-      <div className="rounded-[14px] bg-surface-low border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-hidden">
+      <div className="rounded-[14px] bg-surface-low border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-y-auto max-h-[44dvh] no-scrollbar">
         {infoRows.map((row) => (
           <div key={row.label} className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]">
             <span className="text-on-surface-variant font-medium shrink-0">{row.label}</span>
-            <span className="font-mono font-semibold text-on-surface text-right truncate">{row.value}</span>
+            <span className="font-mono font-semibold text-on-surface text-right truncate max-w-[65%]" title={row.value}>
+              {row.value}
+            </span>
           </div>
         ))}
       </div>
