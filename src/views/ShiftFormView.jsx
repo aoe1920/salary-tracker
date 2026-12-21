@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
-import { GliderTabs, SelectField, ThemeToggleButton } from '@/components/ui/primitives';
+import { ChevronDown } from 'lucide-react';
+import { GliderTabs, SelectField, SheetModal } from '@/components/ui/primitives';
 import {
   DAY_CODES,
   SHIFT_TYPES,
@@ -11,7 +11,6 @@ import {
   formatHoursLong,
   formatMoney,
   formatNumberInput,
-  formatWeekName,
   getShiftEarnings,
   getTodayDayCode,
   parseNumericInput,
@@ -21,12 +20,10 @@ import {
 import { DAY_LABELS, SHIFT_TYPE_LABELS, t } from '@/lib/i18n';
 
 export function ShiftFormView({
+  open,
   state,
-  currentWeek,
   editingShift,
-  theme,
-  onToggleTheme,
-  onCancel,
+  onClose,
   onSave,
   onDelete
 }) {
@@ -35,23 +32,42 @@ export function ShiftFormView({
   const txt = t(lang);
   const isEdit = Boolean(editingShift);
   const workplaces = state.settings.workplaces || [];
-  const initWp = editingShift?.workplace || state.settings.defaultWorkplace || workplaces[0] || '';
-  const initRate = editingShift ? editingShift.rate : state.settings.workplaceRates[initWp] || 0;
-  const [suggested] = useState(() => (editingShift ? null : suggestDefaultShiftTimes(state, initWp)));
 
-  const [workplace, setWorkplace] = useState(initWp);
-  const [rateText, setRateText] = useState(formatNumberInput(initRate));
-  const [day, setDay] = useState(editingShift?.day || getTodayDayCode());
-  const [type, setType] = useState(editingShift?.type || suggested?.type || 'Evening');
-  const [start, setStart] = useState(editingShift?.start || suggested?.start || '17:00');
-  const [end, setEnd] = useState(editingShift?.end || suggested?.end || '21:00');
-  const [otRate, setOtRate] = useState(Number(editingShift?.otRate) || 1);
-  const [allowanceText, setAllowanceText] = useState(formatNumberInput(Number(editingShift?.allowance) || 0));
-  const [deductionText, setDeductionText] = useState(formatNumberInput(Number(editingShift?.deduction) || 0));
-  const [note, setNote] = useState(editingShift?.note || '');
-  const [extrasOpen, setExtrasOpen] = useState(
-    Boolean(editingShift && (editingShift.otRate !== 1 || editingShift.allowance > 0 || editingShift.deduction > 0 || editingShift.note))
-  );
+  const [workplace, setWorkplace] = useState('');
+  const [rateText, setRateText] = useState('0');
+  const [day, setDay] = useState(getTodayDayCode());
+  const [type, setType] = useState('Evening');
+  const [start, setStart] = useState('17:00');
+  const [end, setEnd] = useState('21:00');
+  const [otRate, setOtRate] = useState(1);
+  const [allowanceText, setAllowanceText] = useState('0');
+  const [deductionText, setDeductionText] = useState('0');
+  const [note, setNote] = useState('');
+  const [extrasOpen, setExtrasOpen] = useState(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  useEffect(() => {
+    if (!open) return;
+    const currentState = stateRef.current;
+    const wpList = currentState.settings.workplaces || [];
+    const initWp = editingShift?.workplace || currentState.settings.defaultWorkplace || wpList[0] || '';
+    const initRate = editingShift ? editingShift.rate : currentState.settings.workplaceRates[initWp] || 0;
+    const suggested = editingShift ? null : suggestDefaultShiftTimes(currentState, initWp);
+    setWorkplace(initWp);
+    setRateText(formatNumberInput(initRate));
+    setDay(editingShift?.day || getTodayDayCode());
+    setType(editingShift?.type || suggested?.type || 'Evening');
+    setStart(editingShift?.start || suggested?.start || '17:00');
+    setEnd(editingShift?.end || suggested?.end || '21:00');
+    setOtRate(Number(editingShift?.otRate) || 1);
+    setAllowanceText(formatNumberInput(Number(editingShift?.allowance) || 0));
+    setDeductionText(formatNumberInput(Number(editingShift?.deduction) || 0));
+    setNote(editingShift?.note || '');
+    setExtrasOpen(
+      Boolean(editingShift && (editingShift.otRate !== 1 || editingShift.allowance > 0 || editingShift.deduction > 0 || editingShift.note))
+    );
+  }, [open, editingShift]);
 
   const parsedStart = parseSmartTime(start) || '17:00';
   const parsedEnd = parseSmartTime(end) || '21:00';
@@ -85,37 +101,16 @@ export function ShiftFormView({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 10 }}
-      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-safe"
+    <SheetModal
+      open={open}
+      onClose={onClose}
+      align="bottom"
+      title={isEdit ? txt.editShift : txt.addShift}
+      className="max-h-[90dvh] p-4 gap-3"
     >
-      <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={onCancel}
-            aria-label={txt.back}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline-variant text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95"
-          >
-            <ArrowLeft size={19} />
-          </button>
-          <div className="min-w-0">
-            <h1 className="font-display text-[15px] font-semibold leading-tight truncate">
-              {isEdit ? txt.editShift : txt.addShift}
-            </h1>
-            <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{formatWeekName(currentWeek, lang, state.weeks)}</p>
-          </div>
-        </div>
-        <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
-      </header>
-
-      <main className="flex-1 px-3 pt-3 pb-6 flex flex-col gap-3">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
-            <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
+      <form onSubmit={handleSubmit} className="overflow-y-auto no-scrollbar overscroll-contain flex flex-col gap-3 pb-1">
+        <section className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
+          <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
 
             <label className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold">{txt.workplace}</span>
@@ -161,7 +156,7 @@ export function ShiftFormView({
             </label>
           </section>
 
-          <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+          <section className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
             <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.schedule}</h2>
 
             <div className="flex flex-col gap-1.5">
@@ -241,7 +236,7 @@ export function ShiftFormView({
             </div>
           </section>
 
-          <section className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
+          <section className="rounded-[16px] bg-surface-low border border-outline-variant/60 overflow-hidden">
             <button
               type="button"
               onClick={() => setExtrasOpen((v) => !v)}
@@ -317,12 +312,12 @@ export function ShiftFormView({
             </AnimatePresence>
           </section>
 
-          <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex items-center justify-between gap-3">
+          <article className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex items-center justify-between gap-3">
             <div className="flex flex-col gap-0.5">
               <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.estPay}</span>
               <span className="font-mono text-[13px] tabular-nums">{formatHoursLong(hours)}</span>
             </div>
-            <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(previewEarned, cur)}</p>
+            <p className="font-display text-[26px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(previewEarned, cur)}</p>
           </article>
 
           <div className={isEdit ? 'grid grid-cols-2 gap-3 pt-1' : 'pt-1'}>
@@ -342,8 +337,7 @@ export function ShiftFormView({
               <span>{txt.saveShift}</span>
             </button>
           </div>
-        </form>
-      </main>
-    </motion.div>
+      </form>
+    </SheetModal>
   );
 }

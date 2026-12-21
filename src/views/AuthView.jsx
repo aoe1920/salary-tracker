@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import appLogo from '@/assets/logo.png';
-import { GliderTabs, PasswordField, ThemeToggleButton } from '@/components/ui/primitives';
+import { GliderTabs, PasswordField, SheetModal } from '@/components/ui/primitives';
 import { t } from '@/lib/i18n';
 
 export function AuthView({
+  open,
   state,
-  theme,
-  onToggleTheme,
-  onBack,
+  onClose,
   onSubmitAuth,
   onGoogleAuth,
   onOpenReset,
@@ -34,27 +33,9 @@ export function AuthView({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 8 }}
-      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-safe overflow-x-hidden"
-    >
-      <header className="px-3 pt-safe pb-3 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label={txt.back}
-          className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-outline-variant text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95"
-        >
-          <ArrowLeft size={19} />
-        </button>
-        <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
-      </header>
-
-      <main className="flex-1 px-3 pt-4 pb-6 flex flex-col justify-start gap-4">
-        <div className="flex flex-col items-center text-center gap-2">
+    <SheetModal open={open} onClose={onClose} align="bottom" className="max-h-[90dvh] p-4 gap-3">
+      <div className="overflow-y-auto no-scrollbar overscroll-contain flex flex-col gap-4 pb-1">
+        <div className="flex flex-col items-center text-center gap-2 pt-1">
           <motion.img
             layoutId="app-brand-logo"
             src={appLogo}
@@ -62,41 +43,37 @@ export function AuthView({
             transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
             className="w-14 h-14 rounded-[16px] object-cover shadow-sm"
           />
-          <div>
-            <h1 className="font-display text-[22px] font-semibold">{txt.appName}</h1>
-            <p className="text-[12px] text-on-surface-variant">{txt.localSaved}</p>
-          </div>
+          <h2 className="font-display text-[20px] font-semibold leading-tight">{txt.appName}</h2>
         </div>
 
-        <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4 overflow-hidden">
-          <GliderTabs
-            layoutId="auth-tab-glider"
-            value={tab}
-            onChange={handleTabChange}
-            className="w-full"
-            options={[
-              { value: 'login', label: txt.signIn },
-              { value: 'register', label: txt.register }
-            ]}
-          />
+        <GliderTabs
+          layoutId="auth-tab-glider"
+          value={tab}
+          onChange={handleTabChange}
+          className="w-full"
+          options={[
+            { value: 'login', label: txt.signIn },
+            { value: 'register', label: txt.register }
+          ]}
+        />
 
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.form
-              key={tab}
-              initial={{ opacity: 0, x: tab === 'register' ? 16 : -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: tab === 'register' ? -12 : 12 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (submitting) return;
-                setSubmitting(true);
-                void Promise.resolve(onSubmitAuth({ mode: tab, username, email, password, agreed })).finally(() => {
-                  setSubmitting(false);
-                });
-              }}
-              className="flex flex-col gap-3"
-            >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.form
+            key={tab}
+            initial={{ opacity: 0, x: tab === 'register' ? 16 : -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: tab === 'register' ? -12 : 12 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (submitting) return;
+              setSubmitting(true);
+              void Promise.resolve(onSubmitAuth({ mode: tab, username, email, password, agreed })).finally(() => {
+                setSubmitting(false);
+              });
+            }}
+            className="flex flex-col gap-3"
+          >
             {tab === 'register' && (
               <label className="flex flex-col gap-1.5">
                 <span className="text-[12px] font-semibold text-on-surface-variant">{txt.usernamePh}</span>
@@ -188,48 +165,39 @@ export function AuthView({
               {submitting && <Loader2 size={16} className="animate-spin" />}
               <span>{tab === 'login' ? txt.signIn : txt.register}</span>
             </button>
-            </motion.form>
-          </AnimatePresence>
+          </motion.form>
+        </AnimatePresence>
 
-          <div className="flex items-center gap-3">
-            <div className="flex-1 border-t border-outline-variant/60" />
-            <span className="text-[12px] font-semibold text-on-surface-variant uppercase">{orLabel}</span>
-            <div className="flex-1 border-t border-outline-variant/60" />
-          </div>
+        <div className="flex items-center gap-3">
+          <div className="flex-1 border-t border-outline-variant/60" />
+          <span className="text-[12px] font-semibold text-on-surface-variant uppercase">{orLabel}</span>
+          <div className="flex-1 border-t border-outline-variant/60" />
+        </div>
 
-          <button
-            type="button"
-            disabled={submitting || googleLoading}
-            onClick={() => {
-              setGoogleLoading(true);
-              void Promise.resolve(onGoogleAuth()).finally(() => {
-                setGoogleLoading(false);
-              });
-            }}
-            className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer hover:bg-surface-container active:scale-[0.98] disabled:opacity-70"
-          >
-            {googleLoading ? (
-              <Loader2 size={16} className="animate-spin text-primary" />
-            ) : (
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
-                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
-              </svg>
-            )}
-            <span>{txt.googleBtn}</span>
-          </button>
-        </section>
-
-        <footer className="flex items-center justify-center gap-2 text-[12px] text-on-surface-variant">
-          <span>© 2026 Salary Tracker</span>
-          <span>·</span>
-          <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:text-on-surface">
-            aoe1920
-          </a>
-        </footer>
-      </main>
-    </motion.div>
+        <button
+          type="button"
+          disabled={submitting || googleLoading}
+          onClick={() => {
+            setGoogleLoading(true);
+            void Promise.resolve(onGoogleAuth()).finally(() => {
+              setGoogleLoading(false);
+            });
+          }}
+          className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer hover:bg-surface-container active:scale-[0.98] disabled:opacity-70"
+        >
+          {googleLoading ? (
+            <Loader2 size={16} className="animate-spin text-primary" />
+          ) : (
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+            </svg>
+          )}
+          <span>{txt.googleBtn}</span>
+        </button>
+      </div>
+    </SheetModal>
   );
 }

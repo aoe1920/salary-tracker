@@ -115,10 +115,6 @@ body,
   display: none !important;
 }
 
-html[data-splash-active="true"] [data-app-logo="header"] {
-  opacity: 0;
-}
-
 .password-input {
   font-size: 14px;
   line-height: 1.4;

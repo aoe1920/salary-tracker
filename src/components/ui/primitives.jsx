@@ -83,18 +83,23 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
   );
 }
 
-export function TabHeader({ title, subtitle, theme, onToggleTheme }) {
+export function TabHeader({ title, subtitle, theme, onToggleTheme, logoHidden = false, logoSharedHidden = false }) {
   return (
     <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/90 backdrop-blur-md border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
-        <motion.img
-          layoutId="app-brand-logo"
-          src={appLogo}
-          alt=""
-          data-app-logo="header"
-          transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
-          className="w-9 h-9 rounded-[10px] shrink-0 object-cover"
-        />
+        {logoSharedHidden ? (
+          <span className="w-9 h-9 rounded-[10px] shrink-0" aria-hidden="true" />
+        ) : (
+          <motion.img
+            layoutId="app-brand-logo"
+            src={appLogo}
+            alt=""
+            data-app-logo="header"
+            style={logoHidden ? { visibility: 'hidden' } : undefined}
+            transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
+            className="w-9 h-9 rounded-[10px] shrink-0 object-cover"
+          />
+        )}
         <div className="min-w-0">
           <h1 className="font-display text-[16px] font-semibold leading-tight truncate">{title}</h1>
           <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{subtitle}</p>
@@ -267,7 +272,7 @@ function useKeyboardOpen() {
   return open;
 }
 
-export function SheetModal({ open, onClose, title, align = 'center', children, maxWidth = 'max-w-[390px]' }) {
+export function SheetModal({ open, onClose, title, align = 'center', children, maxWidth = 'max-w-[390px]', className }) {
   useEffect(() => {
     ensureKeyboardTracker();
   }, []);
@@ -324,7 +329,8 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
             aria-modal="true"
             className={cn(
               'w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3 overscroll-contain',
-              align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[85dvh]' : `${maxWidth} rounded-[24px]`
+              align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[85dvh]' : `${maxWidth} rounded-[24px]`,
+              className
             )}
           >
             {title && (

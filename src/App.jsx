@@ -134,6 +134,8 @@ export function App() {
   const [avatarDataUrl, setAvatarDataUrl] = useState('');
 
   const [dialog, setDialog] = useState(null);
+  const [shiftSheetOpen, setShiftSheetOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const [editWeekOpen, setEditWeekOpen] = useState(false);
   const [allWeeksOpen, setAllWeeksOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
@@ -161,7 +163,6 @@ export function App() {
 
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
-  const shiftReturnViewRef = useRef('dashboard');
   const stateRef = useRef(state);
   const userRef = useRef(user);
   stateRef.current = state;
@@ -181,6 +182,8 @@ export function App() {
 
   const closeAllOverlays = useCallback(() => {
     setDialog(null);
+    setShiftSheetOpen(false);
+    setAuthOpen(false);
     setEditWeekOpen(false);
     setAllWeeksOpen(false);
     setAvatarModalOpen(false);
@@ -195,7 +198,7 @@ export function App() {
 
   const navigate = useCallback((nextView) => {
     closeAllOverlays();
-    if (nextView !== 'shift-form') setEditingShift(null);
+    setEditingShift(null);
     setView((prev) => {
       const prevIdx = TAB_ORDER[prev];
       const nextIdx = TAB_ORDER[nextView];
@@ -353,23 +356,38 @@ export function App() {
         }
         return true;
       }
+      if (dialog) {
+        setDialog(null);
+        return true;
+      }
+      if (resetModalOpen) {
+        setResetModalOpen(false);
+        setResetEmail('');
+        return true;
+      }
+      if (legalModalOpen) {
+        setLegalModalOpen(false);
+        return true;
+      }
       if (
-        dialog
-        || editWeekOpen
+        editWeekOpen
         || allWeeksOpen
         || avatarModalOpen
         || cropSrc
         || wpModal
         || goalModalOpen
-        || resetModalOpen
-        || legalModalOpen
         || devToolsOpen
       ) {
         closeAllOverlays();
         return true;
       }
-      if (view === 'shift-form') {
-        navigate(shiftReturnViewRef.current || 'dashboard');
+      if (shiftSheetOpen) {
+        setShiftSheetOpen(false);
+        setEditingShift(null);
+        return true;
+      }
+      if (authOpen) {
+        setAuthOpen(false);
         return true;
       }
       if (view !== 'dashboard') {
@@ -384,6 +402,7 @@ export function App() {
     });
   }, [
     allWeeksOpen,
+    authOpen,
     avatarModalOpen,
     closeAllOverlays,
     cropSrc,
@@ -394,6 +413,7 @@ export function App() {
     legalModalOpen,
     navigate,
     resetModalOpen,
+    shiftSheetOpen,
     updateDownloading,
     updateInfo,
     view,
@@ -553,7 +573,8 @@ export function App() {
     void persistState({ ...state, settings, weeks: nextWeeks });
     void hapticNotify('success');
     showToast(txt.savedToast, '', null, 'success');
-    navigate(shiftReturnViewRef.current || 'dashboard');
+    setShiftSheetOpen(false);
+    setEditingShift(null);
   };
 
   const handleDeleteShift = (shift) => {
@@ -572,7 +593,8 @@ export function App() {
         setDialog(null);
         void persistState({ ...stateRef.current, weeks: nextWeeks });
         void hapticNotify('warning');
-        navigate(shiftReturnViewRef.current || 'dashboard');
+        setShiftSheetOpen(false);
+        setEditingShift(null);
         showToast(txt.deletedToast, txt.undo, () => {
           const restoredWeeks = stateRef.current.weeks.map((w) =>
             w.id === weekId ? { ...w, shifts: sortShifts(shiftSnapshot) } : w
@@ -745,7 +767,6 @@ export function App() {
     return <div className="min-h-[100dvh] bg-bg" />;
   }
 
-  const showBottomBar = view === 'dashboard' || view === 'slip' || view === 'analytics' || view === 'profile';
   const lang = state.settings.language;
   const todayStr = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
     weekday: 'short',
@@ -765,14 +786,14 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-[100dvh] bg-bg text-on-surface flex flex-col overflow-x-hidden">
-        {showBottomBar && (
-          <TabHeader
-            title={headerMeta.title}
-            subtitle={headerMeta.subtitle}
-            theme={theme}
-            onToggleTheme={handleToggleTheme}
-          />
-        )}
+        <TabHeader
+          title={headerMeta.title}
+          subtitle={headerMeta.subtitle}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          logoHidden={showSplash}
+          logoSharedHidden={authOpen}
+        />
         <AnimatePresence mode="wait" custom={navDir}>
           {view === 'dashboard' && (
             <DashboardView
@@ -786,24 +807,9 @@ export function App() {
               onStepWeek={handleStepWeek}
               onEditShift={(s) => {
                 void hapticTap('light');
-                shiftReturnViewRef.current = view;
                 setEditingShift(s);
-                navigate('shift-form');
+                setShiftSheetOpen(true);
               }}
-            />
-          )}
-
-          {view === 'shift-form' && (
-            <ShiftFormView
-              key={`shift-${editingShift?.id || 'new'}-${viewKey}`}
-              state={state}
-              currentWeek={currentWeek}
-              editingShift={editingShift}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-              onCancel={() => navigate(shiftReturnViewRef.current || 'dashboard')}
-              onSave={handleSaveShift}
-              onDelete={handleDeleteShift}
             />
           )}
 
@@ -871,7 +877,7 @@ export function App() {
               user={user}
               syncState={syncState}
               avatarDataUrl={avatarDataUrl}
-              onOpenAuth={() => navigate('auth')}
+              onOpenAuth={() => setAuthOpen(true)}
               onSaveUsername={(val) => {
                 if (!user) return;
                 void (async () => {
@@ -1016,70 +1022,75 @@ export function App() {
               }}
             />
           )}
-
-          {view === 'auth' && (
-            <AuthView
-              key={`auth-${viewKey}`}
-              state={state}
-              theme={theme}
-              onToggleTheme={handleToggleTheme}
-              onBack={() => navigate('profile')}
-              onSubmitAuth={handleSubmitAuth}
-              onGoogleAuth={async () => {
-                try {
-                  const signed = await signInGoogle();
-                  if (!signed) return;
-                  setUser(signed);
-                  setSyncState(navigator.onLine ? 'syncing' : 'offline');
-                  const lang = stateRef.current.settings.language;
-                  const cloud = await pullCloudState(signed, lang, (syncedUser) => {
-                    setUser(syncedUser);
-                  });
-                  const next = cloud || (await loadAppState(signed.id, lang));
-                  setState(next);
-                  const nextAvatar = next.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
-                  setAvatarDataUrl(nextAvatar);
-                  if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
-                  setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
-                  setSyncState(navigator.onLine ? 'synced' : 'offline');
-                  showToast(t(lang).synced, '', null, 'success');
-                  navigate('dashboard');
-                } catch (err) {
-                  if (err?.message === 'cancelled' || err?.code === 'CANCELLED') return;
-                  showToast(err.message || 'Error', '', null, 'error');
-                }
-              }}
-              onOpenReset={() => {
-                setResetEmail('');
-                setResetModalOpen(true);
-              }}
-              onOpenLegal={() => setLegalModalOpen(true)}
-            />
-          )}
         </AnimatePresence>
 
-        {showBottomBar && (
-          <BottomBar
-            view={view}
-            onNavigate={(next) => {
-              void hapticTap('light');
-              navigate(next);
-            }}
-            onAddShift={() => {
-              void hapticTap('medium');
-              shiftReturnViewRef.current = view;
-              setEditingShift(null);
-              navigate('shift-form');
-            }}
-            labels={{
-              home: state.settings.language === 'en' ? 'Home' : state.settings.language === 'ja' ? 'ホーム' : 'Trang chủ',
-              paySlip: state.settings.language === 'en' ? 'Pay Slip' : state.settings.language === 'ja' ? '明細' : 'Phiếu lương',
-              addShift: txt.addShift,
-              analytics: state.settings.language === 'en' ? 'Stats' : state.settings.language === 'ja' ? '統計' : 'Thống kê',
-              profile: state.settings.language === 'en' ? 'Profile' : state.settings.language === 'ja' ? '設定' : 'Hồ sơ'
-            }}
-          />
-        )}
+        <BottomBar
+          view={view}
+          onNavigate={(next) => {
+            void hapticTap('light');
+            navigate(next);
+          }}
+          onAddShift={() => {
+            void hapticTap('medium');
+            setEditingShift(null);
+            setShiftSheetOpen(true);
+          }}
+          labels={{
+            home: state.settings.language === 'en' ? 'Home' : state.settings.language === 'ja' ? 'ホーム' : 'Trang chủ',
+            paySlip: state.settings.language === 'en' ? 'Pay Slip' : state.settings.language === 'ja' ? '明細' : 'Phiếu lương',
+            addShift: txt.addShift,
+            analytics: state.settings.language === 'en' ? 'Stats' : state.settings.language === 'ja' ? '統計' : 'Thống kê',
+            profile: state.settings.language === 'en' ? 'Profile' : state.settings.language === 'ja' ? '設定' : 'Hồ sơ'
+          }}
+        />
+
+        <ShiftFormView
+          open={shiftSheetOpen}
+          state={state}
+          editingShift={editingShift}
+          onClose={() => {
+            setShiftSheetOpen(false);
+            setEditingShift(null);
+          }}
+          onSave={handleSaveShift}
+          onDelete={handleDeleteShift}
+        />
+
+        <AuthView
+          open={authOpen}
+          state={state}
+          onClose={() => setAuthOpen(false)}
+          onSubmitAuth={handleSubmitAuth}
+          onGoogleAuth={async () => {
+            try {
+              const signed = await signInGoogle();
+              if (!signed) return;
+              setUser(signed);
+              setSyncState(navigator.onLine ? 'syncing' : 'offline');
+              const lang = stateRef.current.settings.language;
+              const cloud = await pullCloudState(signed, lang, (syncedUser) => {
+                setUser(syncedUser);
+              });
+              const next = cloud || (await loadAppState(signed.id, lang));
+              setState(next);
+              const nextAvatar = next.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
+              setAvatarDataUrl(nextAvatar);
+              if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
+              setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
+              setSyncState(navigator.onLine ? 'synced' : 'offline');
+              showToast(t(lang).synced, '', null, 'success');
+              navigate('dashboard');
+            } catch (err) {
+              if (err?.message === 'cancelled' || err?.code === 'CANCELLED') return;
+              showToast(err.message || 'Error', '', null, 'error');
+            }
+          }}
+          onOpenReset={() => {
+            setResetEmail('');
+            setResetModalOpen(true);
+          }}
+          onOpenLegal={() => setLegalModalOpen(true)}
+        />
 
         <SheetModal
           open={Boolean(dialog)}

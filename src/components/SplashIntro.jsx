@@ -29,7 +29,6 @@ export function SplashIntro({ onDone }) {
   doneRef.current = onDone;
 
   useEffect(() => {
-    document.documentElement.dataset.splashActive = 'true';
     const measure = () => {
       const el = document.querySelector('[data-app-logo="header"]');
       if (!el) return;
@@ -51,13 +50,11 @@ export function SplashIntro({ onDone }) {
       setPhase('dock');
     }, 1520);
     const t2 = setTimeout(() => {
-      delete document.documentElement.dataset.splashActive;
       setPhase('done');
       doneRef.current?.();
     }, 2680);
 
     return () => {
-      delete document.documentElement.dataset.splashActive;
       clearTimeout(t1);
       clearTimeout(t2);
     };

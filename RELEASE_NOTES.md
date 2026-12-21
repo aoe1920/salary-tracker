@@ -1,6 +1,3 @@
-- Đổi nút quay lại ở trang Đăng nhập thành nút mũi tên tròn đồng bộ và sửa lỗi chuyển tab Đăng nhập / Đăng ký
-- Di chuyển mượt icon ứng dụng giữa Header và trang Đăng nhập như cùng một thực thể
-- Đang ở tab nào bấm Thêm ca thì quay lại, lưu hoặc xóa ca đều trở về đúng tab đó
-- Ở Trang chủ, bấm Back khi đang cuộn dưới sẽ cuộn mượt lên đầu trang; bấm thêm lần nữa mới thoát app
-- Bỏ nút Thêm ca khi danh sách trống ở Trang chủ và bỏ pill lặp thông tin trên thẻ tuần (tô nền nhẹ cho tuần mới nhất)
-- Bỏ nút Ẩn/Hiện cột lương dưới bảng Phiếu lương, chuyển thành lựa chọn Kèm cột lương / Không kèm cột lương khi Sao chép hoặc Chia sẻ ảnh
+- Ẩn hoàn toàn icon trên Header ngay từ frame đầu lúc mở ứng dụng cho tới khi icon Splash bay về đúng vị trí
+- Chuyển màn hình Đăng nhập / Đăng ký sang dạng bottom sheet, giữ Header phía sau để icon bay mượt từ Header xuống sheet và quay lại khi đóng
+- Chuyển màn hình Thêm ca / Sửa ca sang dạng bottom sheet đồng bộ, không mất dữ liệu đang nhập khi có đồng bộ ngầm
