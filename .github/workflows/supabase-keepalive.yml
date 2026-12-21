@@ -1,0 +1,20 @@
+name: Supabase Keep-Alive
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 */4 * *'
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase health endpoint
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+        run: |
+          if [ -z "${SUPABASE_URL}" ]; then
+            echo "Missing VITE_SUPABASE_URL secret"
+            exit 1
+          fi
+          curl -fsS --max-time 15 "${SUPABASE_URL%/}/auth/v1/health"
