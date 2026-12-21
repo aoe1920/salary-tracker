@@ -11,6 +11,7 @@ import {
   formatHoursLong,
   formatMoney,
   formatNumberInput,
+  formatWeekName,
   getShiftEarnings,
   getTodayDayCode,
   parseNumericInput,
@@ -85,8 +86,9 @@ export function ShiftFormView({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 10 }}
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-safe"
     >
@@ -104,7 +106,7 @@ export function ShiftFormView({
             <h1 className="font-display text-[15px] font-semibold leading-tight truncate">
               {isEdit ? txt.editShift : txt.addShift}
             </h1>
-            <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{currentWeek.name}</p>
+            <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{formatWeekName(currentWeek, lang, state.weeks)}</p>
           </div>
         </div>
         <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />

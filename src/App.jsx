@@ -16,6 +16,7 @@ import {
   formatIsoToDisplay,
   formatMoney,
   formatNumberInput,
+  formatWeekName,
   getFirstUnusedPaletteId,
   getLatestWeek,
   getMondayIso,
@@ -141,7 +142,6 @@ export function App() {
   const [legalModalOpen, setLegalModalOpen] = useState(false);
   const [devToolsOpen, setDevToolsOpen] = useState(false);
 
-  const [ewName, setEwName] = useState('');
   const [ewStart, setEwStart] = useState('');
   const [wpName, setWpName] = useState('');
   const [wpRate, setWpRate] = useState('');
@@ -464,27 +464,24 @@ export function App() {
     setCurrentWeekId(w.id);
     void saveCurrentWeekId(w.id);
     void persistState(next);
-    showToast(w.name, '', null, 'success');
+    showToast(formatWeekName(next.weeks.length, state.settings.language), '', null, 'success');
   };
 
   const handleOpenEditWeek = () => {
-    setEwName(currentWeek.name);
     setEwStart(formatIsoToDisplay(currentWeek.startDate));
     setEditWeekOpen(true);
   };
 
   const handleSaveEditWeek = (e) => {
     e.preventDefault();
-    const cleanName = ewName.trim();
     const parsed = parseSmartDate(ewStart);
-    if (!cleanName) return;
     if (!parsed) {
       showToast(txt.invalidDate, '', null, 'error');
       return;
     }
     const next = {
       ...state,
-      weeks: state.weeks.map((w) => (w.id === currentWeek.id ? { ...w, name: cleanName, startDate: parsed } : w))
+      weeks: state.weeks.map((w) => (w.id === currentWeek.id ? { ...w, startDate: parsed } : w))
     };
     setEditWeekOpen(false);
     void persistState(next);
@@ -734,21 +731,11 @@ export function App() {
     month: 'short',
     year: 'numeric'
   });
-  const syncColor =
-    syncState === 'synced'
-      ? 'bg-secondary'
-      : syncState === 'syncing'
-        ? 'bg-primary animate-pulse'
-        : syncState === 'pending'
-          ? 'bg-tertiary'
-          : syncState === 'offline'
-            ? 'bg-error'
-            : 'bg-outline';
   const headerMeta =
     view === 'dashboard'
-      ? { title: txt.appName, subtitle: todayStr, syncColor }
+      ? { title: txt.appName, subtitle: todayStr }
       : view === 'slip'
-        ? { title: txt.paySlip, subtitle: currentWeek.name }
+        ? { title: txt.paySlip, subtitle: formatWeekName(currentWeek, lang, state.weeks) }
         : view === 'analytics'
           ? { title: txt.analytics, subtitle: `${new Date().getFullYear()} · ${txt.analyticsSub}` }
           : { title: txt.profile, subtitle: txt.profileSub };
@@ -762,7 +749,6 @@ export function App() {
             subtitle={headerMeta.subtitle}
             theme={theme}
             onToggleTheme={handleToggleTheme}
-            syncColor={headerMeta.syncColor}
           />
         )}
         <AnimatePresence mode="wait" custom={navDir}>
@@ -833,7 +819,7 @@ export function App() {
                   ...opts,
                   theme
                 });
-                const fname = `ShiftTable_${slugify(currentWeek.name)}.png`;
+                const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
                 const dataUrl = canvas.toDataURL('image/png');
                 void (async () => {
                   const ok = await copyPngDataUrl(fname, dataUrl);
@@ -852,7 +838,7 @@ export function App() {
                   theme,
                   username: user?.username || 'guest'
                 });
-                const fname = `PaySlip_${slugify(currentWeek.name)}.png`;
+                const fname = `PaySlip_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
                 void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
                 showToast(fname, '', null, 'success');
               }}
@@ -1000,10 +986,10 @@ export function App() {
               onDevTapHint={(remaining) => {
                 const msg =
                   state.settings.language === 'en'
-                    ? `${remaining} more taps to unlock Developer Info`
+                    ? `Hold ${remaining}s more to unlock Technical profile`
                     : state.settings.language === 'ja'
-                      ? `あと${remaining}回タップで開発者情報を表示`
-                      : `Nhấn thêm ${remaining} lần nữa để mở Hồ sơ kỹ thuật`;
+                      ? `あと${remaining}秒長押しで技術情報を表示`
+                      : `Giữ thêm ${remaining}s nữa để mở Hồ sơ kỹ thuật`;
                 showToast(msg, '', null, 'default');
               }}
               onOpenDevTools={() => {
@@ -1118,7 +1104,7 @@ export function App() {
                   className={`w-full p-3.5 rounded-[14px] border flex items-center justify-between gap-2 text-left cursor-pointer ${active ? 'bg-primary-container/50 border-primary/50' : 'bg-surface-low border-outline-variant/60 hover:bg-surface-container'}`}
                 >
                   <div className="min-w-0">
-                    <p className="text-[14px] font-semibold truncate">{w.name}</p>
+                    <p className="text-[14px] font-semibold truncate">{formatWeekName(w, lang, state.weeks)}</p>
                     <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">
                       {wt.shiftCount} {txt.shifts.toLowerCase()} · {formatHoursLong(wt.hours)}
                     </p>
@@ -1137,17 +1123,6 @@ export function App() {
           title={txt.editWeek}
         >
           <form onSubmit={handleSaveEditWeek} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weekName}</span>
-              <input
-                type="text"
-                required
-                value={ewName}
-                onChange={(e) => setEwName(e.target.value)}
-                placeholder={txt.weekName}
-                className="min-h-[44px] rounded-[12px] bg-surface-low border border-outline-variant px-3.5 text-[14px] outline-none focus:ring-2 focus:ring-primary"
-              />
-            </label>
             <label className="flex flex-col gap-1">
               <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weekStart}</span>
               <input

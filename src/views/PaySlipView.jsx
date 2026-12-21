@@ -7,6 +7,7 @@ import {
   formatHoursColon,
   formatHoursLong,
   formatMoney,
+  formatWeekName,
   getShiftEarnings,
   getWeekDateRange,
   getWeekTotals,
@@ -235,7 +236,7 @@ export function renderPaySlipCanvas(state, week, opts) {
   ctx.fillStyle = muted;
   ctx.textAlign = 'right';
   ctx.font = '500 12px monospace';
-  ctx.fillText(week.name, width - pad - 26, pad + 64);
+  ctx.fillText(formatWeekName(week, lang, state.weeks), width - pad - 26, pad + 64);
   ctx.textAlign = 'left';
 
   let y = pad + 86;

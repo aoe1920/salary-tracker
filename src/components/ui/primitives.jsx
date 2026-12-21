@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
 import { AnimatePresence, motion } from 'motion/react';
@@ -70,7 +70,7 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
             {active && (
               <motion.span
                 layoutId={layoutId}
-                transition={{ type: 'spring', stiffness: 460, damping: 34, mass: 0.7 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
                 className="absolute inset-0 rounded-full -z-10 bg-primary glider-thumb-primary"
               />
             )}
@@ -82,17 +82,14 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
   );
 }
 
-export function TabHeader({ title, subtitle, theme, onToggleTheme, syncColor }) {
+export function TabHeader({ title, subtitle, theme, onToggleTheme }) {
   return (
     <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/90 backdrop-blur-md border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         <img src={appLogo} alt="" data-app-logo="header" className="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
         <div className="min-w-0">
           <h1 className="font-display text-[16px] font-semibold leading-tight truncate">{title}</h1>
-          <div className="flex items-center gap-1.5">
-            <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{subtitle}</p>
-            {syncColor && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncColor}`} />}
-          </div>
+          <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{subtitle}</p>
         </div>
       </div>
       <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
@@ -119,19 +116,34 @@ export function PasswordToggleIcon({ visible }) {
 
 export function PasswordField({ className, ...props }) {
   const [visible, setVisible] = useState(false);
+  const [revealing, setRevealing] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  const handleToggle = () => {
+    clearTimeout(timerRef.current);
+    setRevealing(true);
+    timerRef.current = setTimeout(() => {
+      setVisible((v) => !v);
+      requestAnimationFrame(() => setRevealing(false));
+    }, 100);
+  };
+
   return (
     <div className="relative flex items-center w-full">
       <input
         type={visible ? 'text' : 'password'}
         className={cn(
-          'password-input w-full min-h-[44px] pl-3.5 pr-11 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary',
+          'password-input w-full h-[44px] pl-3.5 pr-11 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary',
+          revealing && 'is-revealing',
           className
         )}
         {...props}
       />
       <button
         type="button"
-        onClick={() => setVisible((v) => !v)}
+        onClick={handleToggle}
         aria-label="Toggle password visibility"
         className="absolute right-1.5 w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer overflow-hidden"
       >
@@ -259,7 +271,7 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
             initial={align === 'bottom' ? { y: 36, opacity: 0.85 } : { scale: 0.95, opacity: 0 }}
             animate={align === 'bottom' ? { y: 0, opacity: 1 } : { scale: 1, opacity: 1 }}
             exit={align === 'bottom' ? { y: 28, opacity: 0 } : { scale: 0.96, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 440, damping: 34, mass: 0.75 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -384,7 +396,7 @@ export function ToastBar({ toast, onDismiss, onAction }) {
             initial={{ opacity: 0, y: 16, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.96, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
-            transition={{ type: 'spring', stiffness: 480, damping: 32, mass: 0.7 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
             role="status"
             aria-live="polite"
             className={cn(

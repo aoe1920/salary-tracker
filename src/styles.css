@@ -120,19 +120,27 @@ html[data-splash-active="true"] [data-app-logo="header"] {
 }
 
 .password-input {
-  transition: letter-spacing 180ms ease, font-size 180ms ease;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  transition: filter 140ms ease, opacity 140ms ease;
 }
 
-.password-input[type="password"] {
-  font-size: 18px;
-  letter-spacing: 0.16em;
+.password-input[type="password"]:not(:placeholder-shown) {
+  font-size: 22px;
+  letter-spacing: 0.18em;
   line-height: 1;
+}
+
+.password-input.is-revealing:not(:placeholder-shown) {
+  filter: blur(4px);
+  opacity: 0.4;
 }
 
 .password-input::placeholder {
   font-size: 14px;
   letter-spacing: normal;
-  line-height: normal;
+  line-height: 1.4;
 }
 
 .tabular-nums {

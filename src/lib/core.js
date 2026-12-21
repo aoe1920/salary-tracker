@@ -131,6 +131,22 @@ export function formatShiftShortDate(week, dayCode) {
   return `${d}/${m}`;
 }
 
+export function formatWeekName(weekOrIndex, lang = 'vi', weeks = null) {
+  let num = 1;
+  if (typeof weekOrIndex === 'number' && Number.isFinite(weekOrIndex)) {
+    num = Math.max(1, Math.round(weekOrIndex));
+  } else if (Array.isArray(weeks) && weekOrIndex?.id) {
+    const idx = weeks.findIndex((w) => w.id === weekOrIndex.id);
+    num = idx >= 0 ? idx + 1 : 1;
+  } else {
+    const match = String(weekOrIndex?.name || '').match(/(\d+)/);
+    if (match) num = Math.max(1, Number(match[1]) || 1);
+  }
+  if (lang === 'en') return `Week ${num}`;
+  if (lang === 'ja') return `第${num}週`;
+  return `Tuần ${num}`;
+}
+
 export function getWeekDateRange(week) {
   if (!week?.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(week.startDate)) return '';
   const start = week.startDate;
@@ -515,14 +531,16 @@ export function buildCsvContent(state) {
   const rows = [headers.map((h) => `"${sanitizeCsvCell(h)}"`).join(',')];
   let totalHours = 0;
   let totalSalary = 0;
-  for (const w of state.weeks) {
+  for (let wi = 0; wi < state.weeks.length; wi += 1) {
+    const w = state.weeks[wi];
     const range = getWeekDateRange(w);
+    const weekLabel = formatWeekName(wi + 1, state.settings.language);
     for (const s of w.shifts) {
       const earned = getShiftEarnings(s, state.settings);
       totalHours += Number(s.hours) || 0;
       totalSalary += earned;
       rows.push([
-        `"${sanitizeCsvCell(w.name)}"`,
+        `"${sanitizeCsvCell(weekLabel)}"`,
         `"${sanitizeCsvCell(range)}"`,
         `"${sanitizeCsvCell(s.day)}"`,
         `"${sanitizeCsvCell(s.type)}"`,

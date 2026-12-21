@@ -54,7 +54,7 @@ export function SplashIntro({ onDone }) {
       delete document.documentElement.dataset.splashActive;
       setPhase('done');
       doneRef.current?.();
-    }, 2440);
+    }, 2680);
 
     return () => {
       delete document.documentElement.dataset.splashActive;
@@ -109,12 +109,29 @@ export function SplashIntro({ onDone }) {
       )}
 
       {phase === 'dock' && (
-        <motion.div
-          initial={{ x: target.dx, y: target.dy, scale: 0.2, opacity: 0 }}
-          animate={{ x: target.dx, y: target.dy, scale: [0.2, 0.95], opacity: [0, 0.55, 0] }}
-          transition={{ duration: 0.45, delay: 0.52, ease: 'easeOut' }}
-          className="absolute w-16 h-16 rounded-full border-2 border-primary"
-        />
+        <>
+          <motion.div
+            initial={{ x: target.dx, y: target.dy, scale: 0.92, opacity: 0 }}
+            animate={{ x: target.dx, y: target.dy, scale: [0.92, 1.5], opacity: [0, 0.72, 0] }}
+            transition={{ duration: 0.5, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute w-9 h-9 rounded-[10px] border-2 border-primary"
+          />
+          {[
+            { dx: -24, dy: -16, color: '#1a73e8' },
+            { dx: 24, dy: -14, color: '#1e8e3e' },
+            { dx: -20, dy: 20, color: '#fbbc04' },
+            { dx: 22, dy: 18, color: '#06b6d4' }
+          ].map((sp, i) => (
+            <motion.span
+              key={i}
+              initial={{ x: target.dx, y: target.dy, scale: 0, opacity: 0 }}
+              animate={{ x: target.dx + sp.dx, y: target.dy + sp.dy, scale: [0, 1.15, 0], opacity: [0, 0.9, 0] }}
+              transition={{ duration: 0.44, delay: 0.76 + i * 0.02, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute w-1.5 h-1.5 rounded-full"
+              style={{ background: sp.color }}
+            />
+          ))}
+        </>
       )}
 
       <motion.img

@@ -54,9 +54,20 @@ export function ProfileView({
   const [pw2, setPw2] = useState('');
   const [updateCheckStatus, setUpdateCheckStatus] = useState(updateStatus === 'up-to-date' ? 'up-to-date' : 'idle');
   const updateResetRef = useRef(null);
-  const devTapRef = useRef({ count: 0, lastAt: 0 });
+  const devHoldRef = useRef({ timer: null, elapsed: 0, triggered: false });
 
-  useEffect(() => () => clearTimeout(updateResetRef.current), []);
+  const clearDevHold = () => {
+    if (devHoldRef.current.timer) {
+      clearInterval(devHoldRef.current.timer);
+      devHoldRef.current.timer = null;
+    }
+    devHoldRef.current.elapsed = 0;
+  };
+
+  useEffect(() => () => {
+    clearTimeout(updateResetRef.current);
+    clearDevHold();
+  }, []);
 
   useEffect(() => {
     if (updateCheckStatus === 'checking') return;
@@ -108,7 +119,17 @@ export function ProfileView({
           ? txt.pending
           : syncState === 'offline'
             ? txt.offline
-            : txt.guestMode;
+            : txt.localSaved;
+  const syncDotColor =
+    syncState === 'synced'
+      ? 'bg-secondary'
+      : syncState === 'syncing'
+        ? 'bg-primary animate-pulse'
+        : syncState === 'pending'
+          ? 'bg-tertiary'
+          : syncState === 'offline'
+            ? 'bg-error'
+            : 'bg-outline';
 
   return (
     <motion.main
@@ -180,14 +201,17 @@ export function ProfileView({
                   </button>
                 </div>
               )}
-              <p className="text-[12px] text-on-surface-variant truncate">{syncLabel}</p>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncDotColor}`} />
+                <p className="text-[12px] text-on-surface-variant truncate">{syncLabel}</p>
+              </div>
             </div>
           </div>
 
           <div className="pt-3 border-t border-outline-variant/50 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <ShieldCheck size={18} className="text-on-surface-variant shrink-0" />
-              <span className="text-[12px] truncate">{user ? user.email || 'Cloud linked' : txt.guestMode}</span>
+              <span className="text-[12px] truncate">{user ? user.email || 'Cloud linked' : txt.guestLabel}</span>
             </div>
             {!user && (
               <button
@@ -206,21 +230,29 @@ export function ProfileView({
             <button
               type="button"
               disabled={updateCheckStatus === 'checking'}
+              onContextMenu={(e) => e.preventDefault()}
+              onPointerDown={() => {
+                clearDevHold();
+                devHoldRef.current.triggered = false;
+                devHoldRef.current.timer = setInterval(() => {
+                  devHoldRef.current.elapsed += 1;
+                  const remaining = 12 - devHoldRef.current.elapsed;
+                  if (remaining > 0 && remaining <= 5) {
+                    onDevTapHint?.(remaining);
+                  }
+                  if (remaining <= 0) {
+                    clearDevHold();
+                    devHoldRef.current.triggered = true;
+                    onOpenDevTools?.();
+                  }
+                }, 1000);
+              }}
+              onPointerUp={clearDevHold}
+              onPointerLeave={clearDevHold}
+              onPointerCancel={clearDevHold}
               onClick={() => {
-                const now = Date.now();
-                if (now - devTapRef.current.lastAt < 1200) {
-                  devTapRef.current.count += 1;
-                } else {
-                  devTapRef.current.count = 1;
-                }
-                devTapRef.current.lastAt = now;
-                const remaining = 12 - devTapRef.current.count;
-                if (remaining > 0 && remaining <= 5) {
-                  onDevTapHint?.(remaining);
-                }
-                if (devTapRef.current.count >= 12) {
-                  devTapRef.current = { count: 0, lastAt: 0 };
-                  onOpenDevTools?.();
+                if (devHoldRef.current.triggered) {
+                  devHoldRef.current.triggered = false;
                   return;
                 }
                 if (updateCheckStatus === 'checking') return;
@@ -241,7 +273,7 @@ export function ProfileView({
                     updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
                   });
               }}
-              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer active:scale-[0.99] disabled:cursor-wait ${
+              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99] disabled:cursor-wait ${
                 updateCheckStatus === 'up-to-date'
                   ? 'bg-secondary-container/30 border-secondary/40 text-secondary'
                   : updateCheckStatus === 'available'

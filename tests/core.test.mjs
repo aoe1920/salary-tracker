@@ -6,6 +6,7 @@ import {
   createEmptyState,
   detectShiftType,
   formatHoursColon,
+  formatWeekName,
   getFirstUnusedPaletteId,
   getMonthlySeries,
   getShiftEarnings,
@@ -144,4 +145,12 @@ test('suggestDefaultShiftTimes rounds end up to 5 min and uses work habit', () =
   assert.equal(habit.end, '21:05');
   assert.equal(habit.start, '18:05');
   assert.equal(habit.type, 'Evening');
+});
+
+test('formatWeekName formats consistently by language and index', () => {
+  const weeks = [{ id: 'a', name: 'Old' }, { id: 'b', name: 'Week 99' }];
+  assert.equal(formatWeekName(weeks[0], 'vi', weeks), 'Tuần 1');
+  assert.equal(formatWeekName(weeks[1], 'en', weeks), 'Week 2');
+  assert.equal(formatWeekName(weeks[1], 'ja', weeks), '第2週');
+  assert.equal(formatWeekName(3, 'vi'), 'Tuần 3');
 });

@@ -7,6 +7,7 @@ import {
   formatRate,
   formatShiftShortDate,
   formatShortMoney,
+  formatWeekName,
   getDailySeries,
   getShiftEarnings,
   getShiftRate,
@@ -63,7 +64,7 @@ export function DashboardView({
           <div className="p-3.5 flex items-start justify-between gap-2">
             <button type="button" onClick={onEditWeek} className="min-w-0 text-left flex flex-col gap-0.5 cursor-pointer">
               <div className="flex items-center gap-1.5">
-                <h2 className="font-display text-[18px] font-semibold leading-tight truncate">{currentWeek.name}</h2>
+                <h2 className="font-display text-[18px] font-semibold leading-tight truncate">{formatWeekName(currentWeek, lang, state.weeks)}</h2>
                 <Pencil size={14} className="text-on-surface-variant shrink-0" />
               </div>
               <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">{getWeekDateRange(currentWeek)}</p>
@@ -100,11 +101,18 @@ export function DashboardView({
             >
               <ChevronLeft size={19} />
             </button>
-            <div className="flex-1 h-10 px-3.5 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center gap-2">
-              {isLatest && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
+            <div
+              className={`flex-1 h-10 px-3.5 rounded-full border flex items-center justify-center gap-2 transition-colors ${
+                isLatest
+                  ? 'bg-primary-container/55 border-primary/40 text-on-primary-container'
+                  : 'bg-surface-low border-outline-variant/70 text-on-surface'
+              }`}
+            >
               <span className="text-[12px] font-semibold tabular-nums">W{currentIdx + 1}</span>
-              <span className="text-on-surface-variant">·</span>
-              <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{formatShortMoney(totals.salary, cur)}</span>
+              <span className={isLatest ? 'opacity-60' : 'text-on-surface-variant'}>·</span>
+              <span className={`font-mono text-[12px] tabular-nums ${isLatest ? 'text-on-primary-container/85' : 'text-on-surface-variant'}`}>
+                {formatShortMoney(totals.salary, cur)}
+              </span>
             </div>
             <button
               type="button"

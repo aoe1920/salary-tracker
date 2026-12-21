@@ -1,7 +1,6 @@
-- Sửa lỗi nhấn nút Back thoát thẳng ứng dụng thay vì đóng hộp thoại hoặc quay về Trang chủ
-- Sửa lỗi tài khoản Google đã đặt mật khẩu vẫn hiện mục Thêm mật khẩu sau khi mở lại ứng dụng
-- Đồng bộ toàn bộ ô nhập mật khẩu với chấm tròn rõ nét và nút ẩn/hiện mật khẩu
-- Làm mượt animation đổi chủ đề chậm rãi như giọt nước lan ra
-- Bỏ nút Hủy trong các bottom sheet; chạm ra ngoài khi đang mở bàn phím sẽ chỉ tắt bàn phím trước
-- Tự động chuẩn hóa giờ vào/ra, bỏ buổi Khác (chỉ còn Sáng, Trưa, Tối), tự tính buổi ca theo khung giờ chiếm nhiều thời gian hơn
-- Gợi ý thông minh giờ vào/ra mặc định dựa trên thói quen làm việc và làm tròn giờ ra lên 5 phút gần nhất
+- Đồng bộ 100% tên tuần theo ngôn ngữ đang chọn (Tuần N, Week N, 第N週) và bỏ phần đổi tên tuần
+- Làm lớn chấm tròn mật khẩu, giữ cố định vị trí placeholder và thêm hiệu ứng làm mờ mượt khi ẩn/hiện
+- Thêm hiệu ứng rời trang mượt khi quay về Trang chủ từ Thêm/Sửa ca; bàn phím hiển thị gọn không đẩy toàn bộ giao diện
+- Chuyển mở Hồ sơ kỹ thuật sang nhấn giữ 12 giây trên thẻ Kiểm tra cập nhật kèm đếm ngược 5 giây cuối
+- Hiển thị rõ Khách và Lưu cục bộ ở chế độ khách; chuyển chấm trạng thái đồng bộ về thẻ Hồ sơ và tô nền nổi bật cho tuần mới nhất
+- Đồng bộ nhịp animation toàn ứng dụng và chỉnh lại hiệu ứng đáp xuống góc trên của icon khởi động
