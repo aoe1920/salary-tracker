@@ -296,11 +296,11 @@ export function AnalyticsView({
           <button
             type="button"
             onClick={onExportJson}
-            className="h-[44px] px-2 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 whitespace-nowrap"
+            className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
           >
             {txt.exportJson}
           </button>
-          <label className="h-[44px] px-2 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 inline-flex items-center justify-center text-center whitespace-nowrap">
+          <label className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 inline-flex items-center justify-center text-center whitespace-nowrap">
             <span>{txt.importJson}</span>
             <input
               type="file"

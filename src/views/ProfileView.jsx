@@ -3,14 +3,16 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
   Pencil,
+  Plus,
   ShieldCheck,
   Star,
+  Target,
   Trash2,
   User
 } from 'lucide-react';
 import { AlertCircle, Check, RefreshCw as RefreshCwData, WifiOff } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
-import { FlagIcon, GliderTabs, PasswordField } from '@/components/ui/primitives';
+import { FlagIcon, GliderTabs, INPUT_CLASS, PasswordField } from '@/components/ui/primitives';
 import {
   formatIsoToDisplay,
   formatMoney,
@@ -168,7 +170,7 @@ export function ProfileView({
                     value={usernameDraft}
                     onChange={(e) => setUsernameDraft(e.target.value)}
                     placeholder={txt.usernamePh}
-                    className="w-full min-h-9 px-2.5 py-1 rounded-[10px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface"
+                    className={INPUT_CLASS}
                   />
                   <button
                     type="submit"
@@ -354,9 +356,11 @@ export function ProfileView({
             <button
               type="button"
               onClick={onOpenGoalModal}
-              className="inline-flex items-center justify-center min-h-9 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer active:scale-95"
+              aria-label={txt.setGoal}
+              title={txt.setGoal}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary shrink-0 cursor-pointer hover:opacity-90 active:scale-95"
             >
-              <span>{txt.setGoal}</span>
+              <Target size={17} />
             </button>
           </header>
 
@@ -435,9 +439,11 @@ export function ProfileView({
             <button
               type="button"
               onClick={() => onOpenWpModal(null)}
-              className="inline-flex items-center justify-center min-h-9 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer active:scale-95"
+              aria-label={txt.addWp}
+              title={txt.addWp}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary shrink-0 cursor-pointer hover:opacity-90 active:scale-95"
             >
-              <span>{txt.add}</span>
+              <Plus size={18} />
             </button>
           </header>
 
@@ -588,14 +594,14 @@ export function ProfileView({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-[0.98]"
+                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.signOut}
               </button>
               <button
                 type="button"
                 onClick={onDeleteAccount}
-                className="w-full min-h-[44px] px-5 py-2.5 rounded-full border border-error/40 text-error text-[13px] font-semibold cursor-pointer active:scale-[0.98]"
+                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.deleteAccount}
               </button>
@@ -603,10 +609,10 @@ export function ProfileView({
           </>
         )}
 
-        <footer className="py-1 flex items-center justify-center gap-2 text-[12px] text-on-surface-variant">
+        <footer className="py-1 flex items-center justify-center gap-2 text-[12px] font-bold text-on-surface">
           <span>© 2026 Salary Tracker</span>
           <span>·</span>
-          <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:text-on-surface">
+          <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:opacity-80">
             aoe1920
           </a>
         </footer>

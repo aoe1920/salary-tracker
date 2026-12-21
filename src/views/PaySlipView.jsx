@@ -497,7 +497,7 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
           <button
             type="button"
             onClick={() => setExportAction('copy')}
-            className="min-h-[44px] px-4 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center justify-center text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+            className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
           >
             <span>{txt.copyPng}</span>
           </button>
@@ -536,7 +536,7 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
                 if (action === 'copy') onCopy({ mode: 'detailed', showPay: false });
                 else onShare({ mode: 'detailed', showPay: false });
               }}
-              className="w-full min-h-[44px] px-4 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-[0.98]"
+              className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
             >
               {withoutPayLabel}
             </button>

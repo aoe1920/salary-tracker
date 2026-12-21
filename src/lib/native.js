@@ -101,6 +101,38 @@ export async function copyPngDataUrl(fileName, dataUrl) {
   }
 }
 
+export async function downloadPngDataUrl(fileName, dataUrl) {
+  if (Capacitor.isNativePlatform()) {
+    const base64 = dataUrl.replace(/^data:image\/png;base64,/, '');
+    try {
+      await Filesystem.writeFile({
+        path: `SalaryTracker/${fileName}`,
+        data: base64,
+        directory: Directory.Documents,
+        recursive: true
+      });
+      return true;
+    } catch {
+      try {
+        const saved = await Filesystem.writeFile({
+          path: fileName,
+          data: base64,
+          directory: Directory.Cache
+        });
+        await Share.share({ title: fileName, url: saved.uri });
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  }
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = fileName;
+  a.click();
+  return true;
+}
+
 export async function sharePngDataUrl(fileName, dataUrl) {
   if (Capacitor.isNativePlatform()) {
     const base64 = dataUrl.replace(/^data:image\/png;base64,/, '');

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Clock, Pencil, Store, Timer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil, Store, Timer } from 'lucide-react';
 import {
   formatHoursLong,
   formatMoney,
@@ -105,14 +105,14 @@ export function DashboardView({
               type="button"
               onClick={onOpenAllWeeks}
               aria-label={txt.allWeeksTitle}
-              className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+              className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
             >
               <span>{txt.all}</span>
             </button>
             <button
               type="button"
               onClick={onNewWeek}
-              className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+              className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
             >
               <span>{txt.newShort}</span>
             </button>
@@ -214,13 +214,7 @@ export function DashboardView({
           </div>
 
           {currentWeek.shifts.length === 0 ? (
-            <div className="rounded-[16px] bg-surface border border-outline-variant py-6 px-4 flex flex-col items-center text-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-surface-low text-on-surface-variant flex items-center justify-center">
-                <Clock size={19} />
-              </div>
-              <p className="text-[14px] font-semibold">{txt.emptyShiftsTitle}</p>
-              <p className="text-[12px] text-on-surface-variant max-w-[240px]">{txt.emptyShiftsDesc}</p>
-            </div>
+            <div className="rounded-[16px] bg-surface border border-outline-variant h-24" />
           ) : (
             <div className="flex flex-col gap-3">
               {currentWeek.shifts.map((s) => {

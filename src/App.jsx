@@ -6,7 +6,7 @@ import { DevToolsModal } from '@/components/DevToolsModal';
 import { LegalModal } from '@/components/LegalModal';
 import { SplashIntro } from '@/components/SplashIntro';
 import { UpdateModal } from '@/components/UpdateModal';
-import { BottomBar, SelectField, SheetModal, TabHeader, ToastBar, ensureKeyboardTracker } from '@/components/ui/primitives';
+import { BottomBar, INPUT_CLASS, SelectField, SheetModal, TabHeader, ToastBar, ensureKeyboardTracker } from '@/components/ui/primitives';
 import {
   GOAL_DAY_OPTIONS,
   WORKPLACE_PALETTES,
@@ -36,7 +36,7 @@ import { t } from '@/lib/i18n';
 import {
   bindAppUrlOpen,
   bindBackButton,
-  copyPngDataUrl,
+  downloadPngDataUrl,
   hapticNotify,
   hapticTap,
   sharePngDataUrl,
@@ -785,7 +785,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-[100dvh] bg-bg text-on-surface flex flex-col overflow-x-hidden">
+      <div className="min-h-[100dvh] bg-bg text-on-surface flex flex-col overflow-x-clip">
         <TabHeader
           title={headerMeta.title}
           subtitle={headerMeta.subtitle}
@@ -845,7 +845,7 @@ export function App() {
                 const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
                 const dataUrl = canvas.toDataURL('image/png');
                 void (async () => {
-                  const ok = await copyPngDataUrl(fname, dataUrl);
+                  const ok = await downloadPngDataUrl(fname, dataUrl);
                   if (ok) {
                     void hapticNotify('success');
                     showToast(txt.copiedImage, '', null, 'success');
@@ -1101,14 +1101,14 @@ export function App() {
             <button
               type="button"
               onClick={() => setDialog(null)}
-              className="min-h-[44px] px-4 py-2 rounded-full border border-outline-variant text-[13px] font-semibold cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90"
             >
               {txt.cancel}
             </button>
             <button
               type="button"
               onClick={() => dialog?.onConfirm?.()}
-              className={`min-h-[44px] px-5 py-2 rounded-full text-[13px] font-semibold cursor-pointer ${dialog?.danger ? 'bg-error text-surface' : 'bg-primary text-on-primary'}`}
+              className="min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90"
             >
               {dialog?.confirmLabel || txt.save}
             </button>
@@ -1158,7 +1158,7 @@ export function App() {
                 value={ewStart}
                 onChange={(e) => setEwStart(e.target.value)}
                 placeholder="DD/MM/YYYY"
-                className="min-h-[44px] rounded-[12px] bg-surface-low border border-outline-variant px-3.5 font-mono text-[14px] tabular-nums outline-none focus:ring-2 focus:ring-primary"
+                className={INPUT_CLASS}
               />
             </label>
             <footer className="flex items-center gap-2 pt-1">
@@ -1206,7 +1206,7 @@ export function App() {
                 }}
               />
             </label>
-            <label className="min-h-[46px] px-4 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:bg-surface-container active:scale-[0.98]">
+            <label className="min-h-[46px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]">
               <span>{txt.uploadPhoto}</span>
               <input
                 type="file"
@@ -1237,7 +1237,7 @@ export function App() {
                   });
                   setAvatarModalOpen(false);
                 }}
-                className="min-h-[44px] px-4 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer active:scale-[0.98]"
+                className="min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 <span>{txt.removePhoto}</span>
               </button>
@@ -1259,7 +1259,7 @@ export function App() {
                 value={wpName}
                 onChange={(e) => setWpName(e.target.value)}
                 placeholder={txt.wpNamePh}
-                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+                className={INPUT_CLASS}
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -1270,7 +1270,7 @@ export function App() {
                 value={wpRate}
                 onChange={(e) => setWpRate(formatNumberInput(parseNumericInput(e.target.value)))}
                 placeholder="0"
-                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] tabular-nums"
+                className={INPUT_CLASS}
               />
             </label>
             <div className="flex flex-col gap-2">
@@ -1347,7 +1347,7 @@ export function App() {
                 value={goalStart}
                 onChange={(e) => setGoalStart(e.target.value)}
                 placeholder="DD/MM/YYYY"
-                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] tabular-nums"
+                className={INPUT_CLASS}
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -1358,7 +1358,7 @@ export function App() {
                 value={goalAmount}
                 onChange={(e) => setGoalAmount(formatNumberInput(parseNumericInput(e.target.value)))}
                 placeholder="0"
-                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] tabular-nums"
+                className={INPUT_CLASS}
               />
             </label>
             <footer className="pt-2">
@@ -1399,7 +1399,7 @@ export function App() {
               value={resetEmail}
               onChange={(e) => setResetEmail(e.target.value)}
               placeholder="Email"
-              className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+              className={INPUT_CLASS}
             />
             <footer className="pt-1">
               <button

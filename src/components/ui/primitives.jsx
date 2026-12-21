@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
 import { AnimatePresence, motion } from 'motion/react';
@@ -7,6 +8,8 @@ import { Eye, EyeOff, Moon, Sun } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import appLogo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
+
+export const INPUT_CLASS = 'w-full h-[44px] px-3.5 rounded-[12px] bg-surface-low border border-outline-variant font-sans text-[14px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary';
 
 export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' }) {
   if (lang === 'vi') {
@@ -145,7 +148,9 @@ export function PasswordField({ className, ...props }) {
       <input
         type={visible ? 'text' : 'password'}
         className={cn(
-          'password-input w-full h-[44px] pl-3.5 pr-11 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary',
+          'password-input',
+          INPUT_CLASS,
+          'pr-11',
           revealing && 'is-revealing',
           className
         )}
@@ -277,8 +282,6 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
   useEffect(() => {
     if (!open) return;
     activeSheetCount += 1;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
     const onKey = (e) => {
@@ -289,13 +292,13 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
       window.removeEventListener('keydown', onKey);
       activeSheetCount = Math.max(0, activeSheetCount - 1);
       if (activeSheetCount === 0) {
-        document.body.style.overflow = prevBodyOverflow;
-        document.documentElement.style.overflow = prevHtmlOverflow;
+        document.body.style.overflow = '';
+        document.documentElement.style.overflow = '';
       }
     };
   }, [open, onClose]);
 
-  return (
+  const modalNode = (
     <AnimatePresence>
       {open && (
         <motion.div
@@ -306,9 +309,6 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
             if (e.target !== e.currentTarget) return;
             if (dismissKeyboardIfOpen() || Date.now() - lastKeyboardDismissAt < 350) return;
             onClose();
-          }}
-          onTouchMove={(e) => {
-            if (e.target === e.currentTarget) e.preventDefault();
           }}
           className={cn(
             'fixed inset-0 z-[55] flex justify-center bg-[var(--scrim)] overscroll-none',
@@ -332,7 +332,7 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
             aria-modal="true"
             className={cn(
               'w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3 overscroll-contain will-change-transform',
-              align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[88dvh] overflow-hidden' : `${maxWidth} rounded-[24px]`,
+              align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[88dvh] overflow-y-auto touch-pan-y no-scrollbar' : `${maxWidth} rounded-[24px]`,
               className
             )}
           >
@@ -357,6 +357,8 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
       )}
     </AnimatePresence>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 }
 
 export function BottomBar({ view, onNavigate, onAddShift, labels }) {
@@ -428,7 +430,8 @@ export function SelectField({ value, onChange, children, className, ...props }) 
         value={value}
         onChange={onChange}
         className={cn(
-          'w-full appearance-none min-h-[44px] pl-3.5 pr-10 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer',
+          INPUT_CLASS,
+          'appearance-none pr-10 cursor-pointer',
           className
         )}
         {...props}

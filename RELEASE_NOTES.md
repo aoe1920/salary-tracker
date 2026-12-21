@@ -1,5 +1,7 @@
-- Xóa logo và tiêu đề trong bottom sheet Đăng nhập / Đăng ký
-- Bỏ toàn bộ tiêu đề trên tất cả hộp thoại bottom sheet cho gọn gàng đồng bộ
-- Khắc phục triệt để icon header hiện sẵn lúc khởi động (chỉ mount icon sau khi Splash bay về đích)
-- Sửa lỗi không cuộn được trong bottom sheet Thêm ca / Sửa ca và các sheet có danh sách dài
-- Tối ưu chuyển động mở/đóng bottom sheet và chuyển tab mượt mà hơn trên Android
+- Sửa lỗi không cuộn được trên Trang chủ, các trang chính và trong bottom sheet Thêm ca / Sửa ca (render SheetModal qua Portal và mở cuộn native trực tiếp trên sheet)
+- Sửa lỗi bottom sheet Tải ảnh / Chia sẻ bị bottom bar đè lên
+- Đổi nút Sao chép ảnh thành nút Tải ảnh (lưu trực tiếp PNG vào thiết bị, fallback chia sẻ nếu bị hạn chế quyền)
+- Đồng bộ toàn bộ nút pill sang màu xanh chủ đạo và thu gọn nút trong thẻ (Đặt mục tiêu, Thêm nơi làm) thành nút icon tròn
+- Đồng bộ toàn bộ ô nhập liệu cùng một thiết kế, kích thước và phông chữ
+- Hiển thị thẻ trống gọn gàng khi chưa có ca làm và in đậm dòng chân trang © 2026 Salary Tracker · aoe1920
+- Tăng cường độ glow xanh ở chủ đề tối để cân đối với chủ đề sáng

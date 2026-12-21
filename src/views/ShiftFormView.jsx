@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
-import { GliderTabs, SelectField, SheetModal } from '@/components/ui/primitives';
+import { GliderTabs, INPUT_CLASS, SelectField, SheetModal } from '@/components/ui/primitives';
 import {
   DAY_CODES,
   SHIFT_TYPES,
@@ -107,7 +107,7 @@ export function ShiftFormView({
       align="bottom"
       className="max-h-[90dvh] p-4 gap-3"
     >
-      <form onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto no-scrollbar overscroll-contain touch-pan-y flex flex-col gap-3 pb-2">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3 pb-2">
         <section className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
           <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
 
@@ -136,7 +136,7 @@ export function ShiftFormView({
                     value={workplace}
                     onChange={(e) => setWorkplace(e.target.value)}
                     placeholder={txt.wpNamePh}
-                    className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+                    className={INPUT_CLASS}
                   />
                   <span className="text-[12px] text-on-surface-variant">{txt.noWpHint}</span>
                 </>
@@ -150,7 +150,7 @@ export function ShiftFormView({
                 value={rateText}
                 onChange={(e) => setRateText(formatNumberInput(parseNumericInput(e.target.value)))}
                 placeholder="0"
-                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
+                className={INPUT_CLASS}
               />
             </label>
           </section>
@@ -204,7 +204,7 @@ export function ShiftFormView({
                     setType(detectShiftType(normalized, parseSmartTime(end) || editingShift?.end || '21:00'));
                   }}
                   placeholder="HH:MM"
-                  className="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
+                  className={INPUT_CLASS}
                 />
               </label>
               <label className="flex flex-col gap-1.5">
@@ -229,7 +229,7 @@ export function ShiftFormView({
                     setType(detectShiftType(pStart === '24:00' ? '00:00' : pStart, p));
                   }}
                   placeholder="HH:MM"
-                  className="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
+                  className={INPUT_CLASS}
                 />
               </label>
             </div>
@@ -280,7 +280,7 @@ export function ShiftFormView({
                           value={allowanceText}
                           onChange={(e) => setAllowanceText(formatNumberInput(parseNumericInput(e.target.value)))}
                           placeholder="0"
-                          className="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums"
+                          className={INPUT_CLASS}
                         />
                       </label>
                       <label className="flex flex-col gap-1">
@@ -290,7 +290,7 @@ export function ShiftFormView({
                           value={deductionText}
                           onChange={(e) => setDeductionText(formatNumberInput(parseNumericInput(e.target.value)))}
                           placeholder="0"
-                          className="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface tabular-nums"
+                          className={INPUT_CLASS}
                         />
                       </label>
                     </div>
@@ -302,7 +302,7 @@ export function ShiftFormView({
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                         placeholder={txt.notePh}
-                        className="min-h-[44px] px-3 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface"
+                        className={INPUT_CLASS}
                       />
                     </label>
                   </div>
@@ -324,7 +324,7 @@ export function ShiftFormView({
               <button
                 type="button"
                 onClick={() => onDelete(editingShift)}
-                className="min-h-[44px] px-4 py-2.5 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer active:scale-[0.98]"
+                className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.delete}
               </button>

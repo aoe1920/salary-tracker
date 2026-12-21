@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2 } from 'lucide-react';
-import { GliderTabs, PasswordField, SheetModal } from '@/components/ui/primitives';
+import { GliderTabs, INPUT_CLASS, PasswordField, SheetModal } from '@/components/ui/primitives';
 import { t } from '@/lib/i18n';
 
 export function AuthView({
@@ -33,7 +33,7 @@ export function AuthView({
 
   return (
     <SheetModal open={open} onClose={onClose} align="bottom" className="max-h-[90dvh] p-4 gap-3">
-      <div className="min-h-0 flex-1 overflow-y-auto no-scrollbar overscroll-contain touch-pan-y flex flex-col gap-4 pb-2">
+      <div className="flex flex-col gap-4 pb-2">
         <GliderTabs
           layoutId="auth-tab-glider"
           value={tab}
@@ -71,7 +71,7 @@ export function AuthView({
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder={txt.usernamePh}
-                  className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
+                  className={INPUT_CLASS}
                 />
               </label>
             )}
@@ -89,7 +89,7 @@ export function AuthView({
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={tab === 'login' ? txt.loginIdLabel : 'Email'}
                 autoComplete={tab === 'login' ? 'username' : 'email'}
-                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
+                className={INPUT_CLASS}
               />
             </label>
 
@@ -171,7 +171,7 @@ export function AuthView({
               setGoogleLoading(false);
             });
           }}
-          className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer hover:bg-surface-container active:scale-[0.98] disabled:opacity-70"
+          className="w-full min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center gap-2.5 cursor-pointer hover:opacity-90 active:scale-[0.98] disabled:opacity-70"
         >
           {googleLoading ? (
             <Loader2 size={16} className="animate-spin text-primary" />

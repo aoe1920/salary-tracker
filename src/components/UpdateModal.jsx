@@ -101,7 +101,7 @@ export function UpdateModal({
                 type="button"
                 disabled={downloading}
                 onClick={onLater}
-                className="min-h-[40px] px-3.5 rounded-full text-[13px] font-semibold text-on-surface hover:bg-surface-container cursor-pointer disabled:opacity-40"
+                className="min-h-[40px] px-3.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 disabled:opacity-40"
               >
                 {laterLabel}
               </button>
