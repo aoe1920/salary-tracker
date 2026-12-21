@@ -13,6 +13,7 @@ import {
   addDaysIso,
   buildCsvContent,
   createId,
+  formatDateDigitsInput,
   formatHoursLong,
   formatIsoToDisplay,
   formatMoney,
@@ -1137,7 +1138,7 @@ export function App() {
             <button
               type="button"
               onClick={() => dialog?.onConfirm?.()}
-              className="min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90"
+              className={`min-h-[44px] px-5 py-2 rounded-full text-[13px] font-semibold cursor-pointer hover:opacity-90 ${dialog?.danger ? 'bg-error text-surface' : 'bg-primary text-on-primary'}`}
             >
               {dialog?.confirmLabel || txt.save}
             </button>
@@ -1184,8 +1185,13 @@ export function App() {
               <input
                 inputMode="numeric"
                 required
+                maxLength={10}
                 value={ewStart}
-                onChange={(e) => setEwStart(e.target.value)}
+                onChange={(e) => setEwStart(formatDateDigitsInput(e.target.value))}
+                onBlur={() => {
+                  const parsed = parseSmartDate(ewStart);
+                  if (parsed) setEwStart(formatIsoToDisplay(parsed));
+                }}
                 placeholder="DD/MM/YYYY"
                 className={INPUT_CLASS}
               />
@@ -1195,7 +1201,7 @@ export function App() {
                 type="button"
                 onClick={() => handleDeleteWeek(currentWeek.id)}
                 aria-label={txt.delete}
-                className="w-11 h-11 rounded-full border border-error/40 text-error inline-flex items-center justify-center shrink-0 cursor-pointer"
+                className="w-11 h-11 rounded-full bg-error text-surface inline-flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:scale-95"
               >
                 <Trash2 size={17} />
               </button>
@@ -1266,7 +1272,7 @@ export function App() {
                   });
                   setAvatarModalOpen(false);
                 }}
-                className="min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
+                className="min-h-[44px] px-4 rounded-full bg-error text-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 <span>{txt.removePhoto}</span>
               </button>
@@ -1373,8 +1379,13 @@ export function App() {
               <input
                 inputMode="numeric"
                 required
+                maxLength={10}
                 value={goalStart}
-                onChange={(e) => setGoalStart(e.target.value)}
+                onChange={(e) => setGoalStart(formatDateDigitsInput(e.target.value))}
+                onBlur={() => {
+                  const parsed = parseSmartDate(goalStart);
+                  if (parsed) setGoalStart(formatIsoToDisplay(parsed));
+                }}
                 placeholder="DD/MM/YYYY"
                 className={INPUT_CLASS}
               />

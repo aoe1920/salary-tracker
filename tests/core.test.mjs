@@ -5,6 +5,7 @@ import {
   calculateHoursDiff,
   createEmptyState,
   detectShiftType,
+  formatDateDigitsInput,
   formatHoursColon,
   formatWeekName,
   getFirstUnusedPaletteId,
@@ -189,4 +190,11 @@ test('getGoalProgress sums shifts inside custom start and day window', () => {
 
   const migrated = normalizeState({ settings: { goalPeriod: 'weekly', goalAmount: 500 } });
   assert.equal(migrated.settings.goalDays, 7);
+});
+
+test('formatDateDigitsInput caps at 8 digits, auto-formats slashes, and clamps invalid dates', () => {
+  assert.equal(formatDateDigitsInput('31022026'), '28/02/2026');
+  assert.equal(formatDateDigitsInput('99152026999'), '31/12/2026');
+  assert.equal(formatDateDigitsInput('29022024'), '29/02/2024');
+  assert.equal(formatDateDigitsInput('0512'), '05/12');
 });

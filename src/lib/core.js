@@ -126,6 +126,32 @@ export function parseSmartDate(raw) {
   return `${y}-${pad(m)}-${pad(d)}`;
 }
 
+export function formatDateDigitsInput(raw) {
+  const digits = String(raw || '').replace(/\D/g, '').slice(0, 8);
+  if (digits.length <= 2) {
+    if (digits.length === 2) {
+      return String(Math.min(31, Math.max(1, Number(digits)))).padStart(2, '0');
+    }
+    return digits;
+  }
+  const d = String(Math.min(31, Math.max(1, Number(digits.slice(0, 2))))).padStart(2, '0');
+  if (digits.length <= 4) {
+    if (digits.length === 4) {
+      const m = String(Math.min(12, Math.max(1, Number(digits.slice(2, 4))))).padStart(2, '0');
+      return `${d}/${m}`;
+    }
+    return `${d}/${digits.slice(2)}`;
+  }
+  const m = String(Math.min(12, Math.max(1, Number(digits.slice(2, 4))))).padStart(2, '0');
+  const y = digits.slice(4, 8);
+  if (y.length === 4) {
+    const maxDay = new Date(Number(y), Number(m), 0).getDate();
+    const safeDay = String(Math.min(maxDay, Math.max(1, Number(d)))).padStart(2, '0');
+    return `${safeDay}/${m}/${y}`;
+  }
+  return `${d}/${m}/${y}`;
+}
+
 export function formatIsoToDisplay(iso) {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
   const [y, m, d] = iso.split('-');

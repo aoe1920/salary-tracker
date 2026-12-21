@@ -1,1 +1,2 @@
-- Đổi nút Xóa ca trong bottom sheet sửa ca sang nền đỏ đồng bộ với Xóa mục tiêu và Xóa tài khoản
+- Đồng bộ toàn bộ nút xóa sang nền đỏ nổi bật (xác nhận xóa, xóa tuần, xóa ảnh đại diện, xóa cache tạm, xóa ca, xóa mục tiêu, xóa tài khoản)
+- Ô nhập ngày tháng giới hạn tối đa 8 chữ số, tự động chèn dấu / theo định dạng DD/MM/YYYY và tự chuẩn hóa ngày/tháng không hợp lệ ở mọi nơi
