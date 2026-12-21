@@ -50,11 +50,23 @@ async function delRaw(key) {
 
 export async function loadTheme() {
   const saved = await getRaw(KEYS.theme);
-  if (saved === 'dark' || saved === 'light') return saved;
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const resolved = saved === 'dark' || saved === 'light'
+    ? saved
+    : typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  try {
+    localStorage.setItem(KEYS.theme, resolved);
+  } catch {
+    return resolved;
+  }
+  return resolved;
 }
 
 export async function saveTheme(theme) {
+  try {
+    localStorage.setItem(KEYS.theme, theme);
+  } catch {
+    return setRaw(KEYS.theme, theme);
+  }
   await setRaw(KEYS.theme, theme);
 }
 

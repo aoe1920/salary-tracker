@@ -125,7 +125,7 @@ export function App() {
   const [view, setView] = useState('dashboard');
   const [viewKey, setViewKey] = useState(0);
   const [navDir, setNavDir] = useState(1);
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState(() => (typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
   const [user, setUser] = useState(null);
   const [syncState, setSyncState] = useState('guest');
   const [state, setState] = useState(() => normalizeState(null, 'vi'));
