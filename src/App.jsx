@@ -982,31 +982,29 @@ export function App() {
               onToggleTheme={handleToggleTheme}
               onBack={() => navigate('dashboard')}
               onSubmitAuth={handleSubmitAuth}
-              onGoogleAuth={() => {
-                void (async () => {
-                  try {
-                    const signed = await signInGoogle();
-                    if (!signed) return;
-                    setUser(signed);
-                    setSyncState(navigator.onLine ? 'syncing' : 'offline');
-                    const lang = stateRef.current.settings.language;
-                    const cloud = await pullCloudState(signed, lang, (syncedUser) => {
-                      setUser(syncedUser);
-                    });
-                    const next = cloud || (await loadAppState(signed.id, lang));
-                    setState(next);
-                    const nextAvatar = next.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
-                    setAvatarDataUrl(nextAvatar);
-                    if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
-                    setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
-                    setSyncState(navigator.onLine ? 'synced' : 'offline');
-                    showToast(t(lang).synced, '', null, 'success');
-                    navigate('dashboard');
-                  } catch (err) {
-                    if (err?.message === 'cancelled' || err?.code === 'CANCELLED') return;
-                    showToast(err.message || 'Error', '', null, 'error');
-                  }
-                })();
+              onGoogleAuth={async () => {
+                try {
+                  const signed = await signInGoogle();
+                  if (!signed) return;
+                  setUser(signed);
+                  setSyncState(navigator.onLine ? 'syncing' : 'offline');
+                  const lang = stateRef.current.settings.language;
+                  const cloud = await pullCloudState(signed, lang, (syncedUser) => {
+                    setUser(syncedUser);
+                  });
+                  const next = cloud || (await loadAppState(signed.id, lang));
+                  setState(next);
+                  const nextAvatar = next.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
+                  setAvatarDataUrl(nextAvatar);
+                  if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
+                  setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
+                  setSyncState(navigator.onLine ? 'synced' : 'offline');
+                  showToast(t(lang).synced, '', null, 'success');
+                  navigate('dashboard');
+                } catch (err) {
+                  if (err?.message === 'cancelled' || err?.code === 'CANCELLED') return;
+                  showToast(err.message || 'Error', '', null, 'error');
+                }
               }}
               onOpenReset={() => {
                 setResetEmail('');

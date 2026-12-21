@@ -1,3 +1,3 @@
-- Thêm công cụ cắt và phóng to ảnh đại diện (crop tròn kéo thả) trước khi lưu
-- Nâng cấp Hồ sơ kỹ thuật với Build ID, Build time, GL Renderer, Viewport và múi giờ
-- Bỏ hai dòng thông tin Tài khoản và Dữ liệu khỏi Hồ sơ kỹ thuật
+- Thêm hiệu ứng chuyển đổi mượt mà giữa Đăng nhập / Đăng ký và vòng xoay chờ khi xử lý
+- Việt hóa chữ phân cách "hoặc" và đồng nhất cách viết chữ "và" trên toàn giao diện
+- Chuyển tab mượt hơn ở Thống kê và giữ cố định thanh nút dưới cùng
