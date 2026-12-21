@@ -42,6 +42,7 @@ export function ProfileView({
   onSignOut,
   onDeleteAccount,
   appVersion,
+  updateStatus = 'idle',
   onCheckUpdate
 }) {
   const [editingUsername, setEditingUsername] = useState(false);
@@ -50,10 +51,17 @@ export function ProfileView({
   const [pwCur, setPwCur] = useState('');
   const [pw1, setPw1] = useState('');
   const [pw2, setPw2] = useState('');
-  const [updateCheckStatus, setUpdateCheckStatus] = useState('idle');
+  const [updateCheckStatus, setUpdateCheckStatus] = useState(updateStatus === 'up-to-date' ? 'up-to-date' : 'idle');
   const updateResetRef = useRef(null);
 
   useEffect(() => () => clearTimeout(updateResetRef.current), []);
+
+  useEffect(() => {
+    if (updateCheckStatus === 'checking') return;
+    if (updateStatus === 'up-to-date' || updateStatus === 'available') {
+      setUpdateCheckStatus(updateStatus);
+    }
+  }, [updateCheckStatus, updateStatus]);
 
   const lang = state.settings.language;
   const cur = state.settings.currency;
@@ -472,9 +480,9 @@ export function ProfileView({
           <section>
             <button
               type="button"
-              disabled={updateCheckStatus === 'checking'}
+              disabled={updateCheckStatus === 'checking' || updateCheckStatus === 'up-to-date'}
               onClick={() => {
-                if (updateCheckStatus === 'checking') return;
+                if (updateCheckStatus === 'checking' || updateCheckStatus === 'up-to-date') return;
                 clearTimeout(updateResetRef.current);
                 if (!navigator.onLine) {
                   setUpdateCheckStatus('offline');
@@ -485,26 +493,23 @@ export function ProfileView({
                 const delay = new Promise((resolve) => setTimeout(resolve, 3000));
                 Promise.all([onCheckUpdate(), delay])
                   .then(([found]) => {
-                    if (found) {
-                      setUpdateCheckStatus('idle');
-                    } else {
-                      setUpdateCheckStatus('up-to-date');
-                      updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3500);
-                    }
+                    setUpdateCheckStatus(found ? 'available' : 'up-to-date');
                   })
                   .catch((err) => {
                     setUpdateCheckStatus(err?.message === 'offline' ? 'offline' : 'error');
                     updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
                   });
               }}
-              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left cursor-pointer active:scale-[0.99] disabled:cursor-wait transition-colors ${
+              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors ${
                 updateCheckStatus === 'up-to-date'
-                  ? 'bg-secondary-container/30 border-secondary/40 text-secondary'
-                  : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
-                    ? 'bg-error-container/30 border-error/40 text-error'
-                    : updateCheckStatus === 'checking'
-                      ? 'bg-surface border-primary/40 text-on-surface'
-                      : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-low'
+                  ? 'bg-secondary-container/30 border-secondary/40 text-secondary cursor-default'
+                  : updateCheckStatus === 'available'
+                    ? 'bg-primary-container/35 border-primary/45 text-primary cursor-pointer active:scale-[0.99]'
+                    : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
+                      ? 'bg-error-container/30 border-error/40 text-error cursor-pointer active:scale-[0.99]'
+                      : updateCheckStatus === 'checking'
+                        ? 'bg-surface border-primary/40 text-on-surface cursor-wait'
+                        : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-low cursor-pointer active:scale-[0.99]'
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -512,9 +517,11 @@ export function ProfileView({
                   className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 ${
                     updateCheckStatus === 'up-to-date'
                       ? 'bg-secondary/15 text-secondary'
-                      : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
-                        ? 'bg-error/15 text-error'
-                        : 'bg-surface-container text-on-surface'
+                      : updateCheckStatus === 'available'
+                        ? 'bg-primary/15 text-primary'
+                        : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
+                          ? 'bg-error/15 text-error'
+                          : 'bg-surface-container text-on-surface'
                   }`}
                 >
                   <MorphIcon
@@ -542,11 +549,17 @@ export function ProfileView({
                   ? txt.checkingUpdate
                   : updateCheckStatus === 'up-to-date'
                     ? txt.upToDate
-                    : updateCheckStatus === 'offline'
-                      ? txt.offline
-                      : updateCheckStatus === 'error'
-                        ? txt.updateCheckFailed
-                        : ''}
+                    : updateCheckStatus === 'available'
+                      ? lang === 'en'
+                        ? 'Update'
+                        : lang === 'ja'
+                          ? '更新あり'
+                          : 'Có bản mới'
+                      : updateCheckStatus === 'offline'
+                        ? txt.offline
+                        : updateCheckStatus === 'error'
+                          ? txt.updateCheckFailed
+                          : ''}
               </span>
             </button>
           </section>

@@ -160,6 +160,7 @@ export function App() {
   const [resetEmail, setResetEmail] = useState('');
 
   const [updateInfo, setUpdateInfo] = useState(null);
+  const [updateStatus, setUpdateStatus] = useState('idle');
   const [updateDownloading, setUpdateDownloading] = useState(false);
   const [updateProgress, setUpdateProgress] = useState(0);
   const [updateError, setUpdateError] = useState('');
@@ -264,9 +265,17 @@ export function App() {
       setCurrentWeekId(pick.id);
       setReady(true);
 
-      const available = await checkForAppUpdate({ force: false });
-      if (mounted && available) {
-        setUpdateInfo(available);
+      try {
+        const available = await checkForAppUpdate({ force: false });
+        if (!mounted) return;
+        if (available) {
+          setUpdateInfo(available);
+          setUpdateStatus('available');
+        } else {
+          setUpdateStatus('up-to-date');
+        }
+      } catch {
+        if (mounted) setUpdateStatus('idle');
       }
     })();
 
@@ -935,14 +944,18 @@ export function App() {
                 });
               }}
               appVersion={APP_VERSION}
+              updateStatus={updateStatus}
               onCheckUpdate={async () => {
+                setUpdateStatus('checking');
                 const found = await checkForAppUpdate({ force: true });
                 if (found) {
                   setUpdateError('');
                   setUpdateProgress(0);
                   setUpdateInfo(found);
+                  setUpdateStatus('available');
                   return true;
                 }
+                setUpdateStatus('up-to-date');
                 return false;
               }}
             />
