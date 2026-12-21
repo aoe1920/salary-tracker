@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { BarChart3, Check, Home, Moon, Plus, ReceiptText, Sun, User, X } from 'lucide-react';
+import { AlertCircle, BarChart3, Check, ChevronDown, Home, Moon, Plus, ReceiptText, Sun, User, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' }) {
@@ -209,43 +209,74 @@ export function BottomBar({ view, onNavigate, onAddShift, labels }) {
   );
 }
 
-export function ToastBar({ toast, onDismiss, onAction }) {
+export function SelectField({ value, onChange, children, className, ...props }) {
   return (
-    <AnimatePresence>
-      {toast && (
-        <motion.div
-          key={toast.id}
-          initial={{ opacity: 0, y: -12, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -8, scale: 0.97 }}
-          transition={{ duration: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          role="status"
-          aria-live="polite"
-          className={cn(
-            'fixed top-safe left-1/2 -translate-x-1/2 z-[70] max-w-[calc(100%-32px)] px-3.5 py-2 rounded-full border shadow-lg inline-flex items-center gap-2.5 text-[13px] font-medium',
-            toast.tone === 'error'
-              ? 'bg-error-container text-on-error-container border-error/30'
-              : 'bg-surface text-on-surface border-outline-variant'
-          )}
-        >
-          <span className="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
-            <Check size={13} strokeWidth={2.4} />
-          </span>
-          <span className="truncate">{toast.message}</span>
-          {toast.actionLabel && (
-            <button
-              type="button"
-              onClick={() => {
-                onAction?.();
-                onDismiss?.();
-              }}
-              className="px-2.5 py-0.5 rounded-full bg-surface-low border border-outline-variant/60 text-[12px] font-semibold text-primary shrink-0 cursor-pointer"
+    <div className="relative w-full">
+      <select
+        value={value}
+        onChange={onChange}
+        className={cn(
+          'w-full appearance-none min-h-[44px] pl-3.5 pr-10 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer',
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown
+        size={18}
+        strokeWidth={2}
+        className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant"
+      />
+    </div>
+  );
+}
+
+export function ToastBar({ toast, onDismiss, onAction }) {
+  const isError = toast?.tone === 'error';
+  return (
+    <div className="fixed inset-x-0 bottom-[calc(68px+max(env(safe-area-inset-bottom),14px))] z-[70] flex justify-center px-4 pointer-events-none">
+      <AnimatePresence mode="wait">
+        {toast && (
+          <motion.div
+            key={toast.id}
+            initial={{ opacity: 0, y: 16, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.96, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
+            transition={{ type: 'spring', stiffness: 480, damping: 32, mass: 0.7 }}
+            role="status"
+            aria-live="polite"
+            className={cn(
+              'pointer-events-auto max-w-[398px] px-3.5 py-2.5 rounded-full border shadow-lg inline-flex items-center gap-2.5 text-[13px] font-medium backdrop-blur-md',
+              isError
+                ? 'bg-error-container/95 text-on-error-container border-error/30'
+                : 'bg-surface/95 text-on-surface border-outline-variant'
+            )}
+          >
+            <span
+              className={cn(
+                'w-5 h-5 rounded-full flex items-center justify-center shrink-0',
+                isError ? 'bg-error text-on-primary' : 'bg-secondary-container text-on-secondary-container'
+              )}
             >
-              {toast.actionLabel}
-            </button>
-          )}
-        </motion.div>
-      )}
-    </AnimatePresence>
+              {isError ? <AlertCircle size={13} strokeWidth={2.4} /> : <Check size={13} strokeWidth={2.4} />}
+            </span>
+            <span className="truncate">{toast.message}</span>
+            {toast.actionLabel && (
+              <button
+                type="button"
+                onClick={() => {
+                  onAction?.();
+                  onDismiss?.();
+                }}
+                className="px-2.5 py-0.5 rounded-full bg-surface-low border border-outline-variant/60 text-[12px] font-semibold text-primary shrink-0 cursor-pointer"
+              >
+                {toast.actionLabel}
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

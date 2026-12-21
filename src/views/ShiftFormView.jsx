@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft, Check, ChevronDown } from 'lucide-react';
-import { GliderTabs, ThemeToggleButton } from '@/components/ui/primitives';
+import { GliderTabs, SelectField, ThemeToggleButton } from '@/components/ui/primitives';
 import {
   DAY_CODES,
   SHIFT_TYPES,
@@ -116,21 +116,20 @@ export function ShiftFormView({
             <label className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold">{txt.workplace}</span>
               {workplaces.length > 0 ? (
-                <select
+                <SelectField
                   value={workplace}
                   onChange={(e) => {
                     const nextWp = e.target.value;
                     setWorkplace(nextWp);
                     setRateText(formatNumberInput(state.settings.workplaceRates[nextWp] || 0));
                   }}
-                  className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   {workplaces.map((wp) => (
                     <option key={wp} value={wp}>
                       {wp} ({formatMoney(state.settings.workplaceRates[wp] || 0, cur)}/h)
                     </option>
                   ))}
-                </select>
+                </SelectField>
               ) : (
                 <>
                   <input
@@ -312,7 +311,7 @@ export function ShiftFormView({
               <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.estPay}</span>
               <span className="font-mono text-[13px] tabular-nums">{formatHoursLong(hours)}</span>
             </div>
-            <p className="font-display text-[28px] font-bold leading-tight tabular-nums">{formatMoney(previewEarned, cur)}</p>
+            <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(previewEarned, cur)}</p>
           </article>
 
           <div className="grid grid-cols-3 gap-2.5 pt-1">

@@ -7,7 +7,6 @@ import {
   formatRate,
   formatShortMoney,
   getMonthlySeries,
-  getWeekTotals,
   getWorkplaceBreakdown,
   getWorkplaceColor
 } from '@/lib/core';
@@ -17,7 +16,6 @@ export function AnalyticsView({
   state,
   theme,
   onToggleTheme,
-  onOpenWeek,
   onExportJson,
   onImportJson,
   onExportCsv
@@ -71,7 +69,6 @@ export function AnalyticsView({
           className="w-full"
           options={[
             { value: 'overview', label: txt.tabOverview },
-            { value: 'history', label: txt.tabHistory },
             { value: 'monthly', label: txt.tabMonthly }
           ]}
         />
@@ -113,7 +110,7 @@ export function AnalyticsView({
                     )}
                   </header>
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-display text-[28px] font-bold leading-tight tabular-nums">{formatMoney(activeMonth.salary, cur)}</p>
+                    <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(activeMonth.salary, cur)}</p>
                     <span className="font-mono text-[12px] text-on-surface-variant tabular-nums shrink-0">
                       {activeMonth.hours > 0 ? formatRate(activeMonth.salary / activeMonth.hours, cur) : '0/h'}
                     </span>
@@ -197,7 +194,7 @@ export function AnalyticsView({
                             {m.shifts} {txt.shifts.toLowerCase()} · {formatHoursLong(m.hours)}
                           </p>
                         </div>
-                        <span className="text-[15px] font-semibold tabular-nums">{formatMoney(m.salary, cur)}</span>
+                        <span className="text-[15px] font-semibold tabular-nums text-secondary">{formatMoney(m.salary, cur)}</span>
                       </button>
                     ))
                 )}
@@ -243,7 +240,7 @@ export function AnalyticsView({
                           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: c.hex }} />
                           <span className="truncate">{r.name}</span>
                         </span>
-                        <span className="font-mono text-[13px] tabular-nums shrink-0">
+                        <span className="font-mono text-[13px] font-semibold tabular-nums shrink-0 text-secondary">
                           {formatMoney(r.salary, cur)} ({pct}%)
                         </span>
                       </div>
@@ -255,47 +252,15 @@ export function AnalyticsView({
           </motion.section>
         )}
 
-        {tab === 'history' && (
-          <motion.section
-            key="history"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.14 }}
-            className="flex flex-col gap-3"
-          >
-            <div className="rounded-[16px] overflow-hidden bg-surface border border-outline-variant divide-y divide-outline-variant/50">
-              {[...state.weeks].reverse().map((w) => {
-                const wt = getWeekTotals(w, state.settings);
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    onClick={() => onOpenWeek(w.id)}
-                    className="w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-semibold truncate">{w.name}</p>
-                      <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">
-                        {wt.shiftCount} {txt.shifts.toLowerCase()} · {formatHoursLong(wt.hours)}
-                      </p>
-                    </div>
-                    <span className="text-[15px] font-semibold tabular-nums shrink-0">{formatMoney(wt.salary, cur)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </motion.section>
-        )}
-
         <footer className="pt-3 border-t border-outline-variant/60 grid grid-cols-3 gap-2">
           <button
             type="button"
             onClick={onExportJson}
-            className="min-h-[44px] px-2 py-2 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold text-on-surface cursor-pointer hover:bg-surface-container active:scale-95"
+            className="h-[44px] px-2 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 whitespace-nowrap"
           >
             {txt.exportJson}
           </button>
-          <label className="min-h-[44px] px-2 py-2 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 inline-flex items-center justify-center text-center">
+          <label className="h-[44px] px-2 rounded-full bg-surface border border-outline-variant text-[12px] font-semibold text-on-surface cursor-pointer hover:bg-surface-container active:scale-95 inline-flex items-center justify-center text-center whitespace-nowrap">
             <span>{txt.importJson}</span>
             <input
               type="file"
@@ -311,7 +276,7 @@ export function AnalyticsView({
           <button
             type="button"
             onClick={onExportCsv}
-            className="min-h-[44px] px-2 py-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
+            className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
           >
             {txt.exportCsv}
           </button>

@@ -27,7 +27,6 @@ export function DashboardView({
   onEditWeek,
   onNewWeek,
   onOpenAllWeeks,
-  onJumpCurrentWeek,
   onStepWeek,
   onAddShift,
   onEditShift
@@ -107,16 +106,6 @@ export function DashboardView({
             </button>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {!isLatest && (
-                <button
-                  type="button"
-                  onClick={onJumpCurrentWeek}
-                  className="inline-flex items-center gap-1 h-9 px-2.5 rounded-full bg-surface-container text-on-surface text-[12px] font-semibold cursor-pointer active:scale-95"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
-                  <span>{txt.current}</span>
-                </button>
-              )}
               <button
                 type="button"
                 onClick={onOpenAllWeeks}
@@ -176,7 +165,7 @@ export function DashboardView({
               )}
             </header>
             <div className="flex items-baseline justify-between gap-2">
-              <p className="font-display text-[28px] font-bold leading-tight tabular-nums">{formatMoney(totals.salary, cur)}</p>
+              <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totals.salary, cur)}</p>
               <span className="text-[12px] text-on-surface-variant tabular-nums shrink-0">{txt.netEst}</span>
             </div>
             {state.settings.goalPeriod === 'weekly' && state.settings.goalAmount > 0 && (
@@ -301,7 +290,7 @@ export function DashboardView({
                           {SHIFT_TYPE_LABELS[lang][s.type]}
                         </span>
                       </div>
-                      <span className="text-[15px] font-semibold tabular-nums shrink-0">{formatMoney(earned, cur)}</span>
+                      <span className="text-[15px] font-semibold tabular-nums shrink-0 text-secondary">{formatMoney(earned, cur)}</span>
                     </header>
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[13px] text-on-surface-variant tabular-nums">

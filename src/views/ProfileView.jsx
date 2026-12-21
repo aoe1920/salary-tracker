@@ -169,7 +169,7 @@ export function ProfileView({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="min-h-8 px-3 py-1 rounded-full bg-primary text-on-primary text-[12px] font-semibold shrink-0 cursor-pointer"
+                className="h-9 px-3.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold shrink-0 cursor-pointer"
               >
                 {txt.signIn}
               </button>
@@ -177,7 +177,7 @@ export function ProfileView({
               <button
                 type="button"
                 onClick={onSyncNow}
-                className="min-h-8 px-3 py-1 rounded-full bg-surface-container text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer"
+                className="h-9 px-3.5 rounded-full bg-surface-container text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer"
               >
                 Sync
               </button>
@@ -274,8 +274,8 @@ export function ProfileView({
               onChange={onSetCurrency}
               options={[
                 { value: 'VND', label: 'đ' },
-                { value: 'JPY', label: '¥' },
-                { value: 'USD', label: '$' }
+                { value: 'USD', label: '$' },
+                { value: 'JPY', label: '¥' }
               ]}
             />
           </div>
@@ -329,7 +329,7 @@ export function ProfileView({
                         <button
                           type="button"
                           onClick={() => onSetDefaultWp(wp)}
-                          className="min-h-8 px-2.5 rounded-full bg-surface border border-outline-variant text-[11px] font-semibold cursor-pointer"
+                          className="h-9 px-3 rounded-full bg-surface border border-outline-variant text-[11px] font-semibold cursor-pointer"
                         >
                           {txt.setDefault}
                         </button>

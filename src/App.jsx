@@ -3,7 +3,7 @@ import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Camera, ImagePlus, Trash2 } from 'lucide-react';
 import { LegalModal } from '@/components/LegalModal';
 import { UpdateModal } from '@/components/UpdateModal';
-import { BottomBar, SheetModal, ToastBar } from '@/components/ui/primitives';
+import { BottomBar, SelectField, SheetModal, ToastBar } from '@/components/ui/primitives';
 import {
   WORKPLACE_PALETTES,
   addDaysIso,
@@ -69,7 +69,7 @@ import {
 import { AnalyticsView } from '@/views/AnalyticsView';
 import { AuthView } from '@/views/AuthView';
 import { DashboardView } from '@/views/DashboardView';
-import { PaySlipView, renderPaySlipCanvas } from '@/views/PaySlipView';
+import { PaySlipView, renderPaySlipCanvas, renderPaySlipTableCanvas } from '@/views/PaySlipView';
 import { ProfileView } from '@/views/ProfileView';
 import { ShiftFormView } from '@/views/ShiftFormView';
 
@@ -620,7 +620,6 @@ export function App() {
               onEditWeek={handleOpenEditWeek}
               onNewWeek={handleNewWeek}
               onOpenAllWeeks={() => setAllWeeksOpen(true)}
-              onJumpCurrentWeek={() => handleSelectWeek(getLatestWeek(state.weeks).id)}
               onStepWeek={handleStepWeek}
               onAddShift={() => {
                 void hapticTap('medium');
@@ -655,7 +654,6 @@ export function App() {
               state={state}
               theme={theme}
               onToggleTheme={handleToggleTheme}
-              onOpenWeek={handleSelectWeek}
               onExportJson={() => {
                 const name = `SalaryTracker_Backup_${new Date().toISOString().slice(0, 10)}.json`;
                 void shareTextFile(name, JSON.stringify({ version: '3.3', ...state }, null, 2), 'application/json');
@@ -679,22 +677,24 @@ export function App() {
               user={user}
               onToggleTheme={handleToggleTheme}
               onCopy={(opts) => {
+                const canvas = renderPaySlipTableCanvas(state, currentWeek, {
+                  ...opts,
+                  theme
+                });
+                const fname = `ShiftTable_${slugify(currentWeek.name)}.png`;
                 if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
-                  showToast('Clipboard unavailable', '', null, 'error');
+                  void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
+                  showToast(fname, '', null, 'success');
                   return;
                 }
-                const canvas = renderPaySlipCanvas(state, currentWeek, {
-                  ...opts,
-                  theme,
-                  username: user?.username || 'guest'
-                });
                 canvas.toBlob(async (blob) => {
                   if (!blob) return;
                   try {
                     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
                     showToast(txt.copyPng, '', null, 'success');
                   } catch {
-                    showToast('Clipboard unavailable', '', null, 'error');
+                    void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
+                    showToast(fname, '', null, 'success');
                   }
                 }, 'image/png');
               }}
@@ -1127,14 +1127,10 @@ export function App() {
           <form onSubmit={handleSaveGoal} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1">
               <span className="text-[12px] font-semibold text-on-surface-variant">{txt.period}</span>
-              <select
-                value={goalPeriod}
-                onChange={(e) => setGoalPeriod(e.target.value)}
-                className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
-              >
+              <SelectField value={goalPeriod} onChange={(e) => setGoalPeriod(e.target.value)}>
                 <option value="monthly">{txt.monthly}</option>
                 <option value="weekly">{txt.weekly}</option>
-              </select>
+              </SelectField>
             </label>
             <label className="flex flex-col gap-1">
               <span className="text-[12px] font-semibold text-on-surface-variant">{txt.targetAmount}</span>
