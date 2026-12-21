@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
 import { AnimatePresence, motion } from 'motion/react';
-import { AlertCircle, BarChart3, Check, ChevronDown, Home, Plus, ReceiptText, User, X } from 'lucide-react';
+import { AlertCircle, BarChart3, Check, ChevronDown, Home, User, X } from 'lucide-react';
 import { Eye, EyeOff, Moon, Sun } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import appLogo from '@/assets/logo.png';
@@ -378,12 +378,10 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
   return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 }
 
-export function BottomBar({ view, onNavigate, onAddShift, labels }) {
+export function BottomBar({ view, onNavigate, labels }) {
   const keyboardOpen = useKeyboardOpen();
   const items = [
     { id: 'dashboard', label: labels.home, icon: Home },
-    { id: 'slip', label: labels.paySlip, icon: ReceiptText },
-    { id: 'add', label: labels.addShift, icon: Plus, isCreate: true },
     { id: 'analytics', label: labels.analytics, icon: BarChart3 },
     { id: 'profile', label: labels.profile, icon: User }
   ];
@@ -397,24 +395,9 @@ export function BottomBar({ view, onNavigate, onAddShift, labels }) {
         keyboardOpen ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
       )}
     >
-      <div className="mx-auto w-full max-w-[430px] h-[56px] grid grid-cols-5 items-center px-1">
+      <div className="mx-auto w-full max-w-[430px] h-[56px] grid grid-cols-3 items-center px-2">
         {items.map((item) => {
           const IconComp = item.icon;
-          if (item.isCreate) {
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={onAddShift}
-                aria-label={item.label}
-                className="flex items-center justify-center h-full cursor-pointer"
-              >
-                <span className="w-10 h-10 rounded-full bg-primary text-on-primary inline-flex items-center justify-center glider-thumb-primary active:scale-92 transition-transform">
-                  <IconComp size={22} strokeWidth={2.2} />
-                </span>
-              </button>
-            );
-          }
           const active = view === item.id;
           return (
             <button

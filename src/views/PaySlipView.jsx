@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import { SheetModal } from '@/components/ui/primitives';
 import {
   formatHoursColon,
@@ -427,7 +426,7 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onDownload, onShare }) {
+export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDownload, onShare }) {
   const [exportAction, setExportAction] = useState(null);
 
   const lang = state.settings.language;
@@ -443,147 +442,138 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onDownl
   });
 
   return (
-    <motion.main
-      initial={{ opacity: 0, x: direction * 12 }}
-      animate={{ opacity: 1, x: 0, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
-      exit={{ opacity: 0, x: direction * -10, transition: { duration: 0.11, ease: [0.4, 0, 1, 1] } }}
-      className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3 will-change-transform"
-    >
-
-        <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
-          <section className="flex flex-col gap-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold text-on-surface-variant truncate">
-                  {formatWeekName(currentWeek, lang, state.weeks)} · {getWeekDateRange(currentWeek)}
-                </span>
-              </div>
-              <div className="rounded-[12px] border border-outline-variant overflow-hidden">
-                <table className="w-full table-fixed border-collapse text-left">
-                  <colgroup>
-                    <col style={{ width: '34%' }} />
-                    <col style={{ width: '14%' }} />
-                    <col style={{ width: '14%' }} />
-                    <col style={{ width: '14%' }} />
-                    <col style={{ width: '24%' }} />
-                  </colgroup>
-                  <thead>
-                    <tr className="bg-on-surface text-surface dark:bg-surface-high dark:text-on-surface">
-                      <th className="py-2 px-2.5 text-[12px] font-semibold">{txt.shifts}</th>
-                      <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colIn}</th>
-                      <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colOut}</th>
-                      <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colHours}</th>
-                      <th className="py-2 px-2.5 text-[12px] font-semibold text-right">{txt.colPay}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-outline-variant/40">
-                    {currentWeek.shifts.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="py-4 text-center text-[13px] text-on-surface-variant">
-                          {txt.emptyLabel}
-                        </td>
-                      </tr>
-                    ) : (
-                      currentWeek.shifts.map((s, idx) => {
-                        const c = getWorkplaceColor(s.workplace, state.settings);
-                        const earned = getShiftEarnings(s, state.settings);
-                        return (
-                          <tr key={s.id} className={idx % 2 === 1 ? 'bg-surface-low/60' : 'bg-surface'}>
-                            <td className="py-2 px-2.5">
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: c.hex }} />
-                                <span className="text-[12px] truncate">
-                                  {DAY_LABELS[lang][s.day]} · {SHIFT_TYPE_LABELS[lang][s.type]}
-                                </span>
-                              </div>
-                            </td>
-                            <td className="py-2 px-1 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.start}</td>
-                            <td className="py-2 px-1 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.end}</td>
-                            <td className="py-2 px-1 font-mono text-[12px] text-on-surface text-center tabular-nums">{formatHoursColon(s.hours)}</td>
-                            <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(earned, cur)}</td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                  <tfoot>
-                    <tr className="bg-surface-low border-t border-outline-variant">
-                      <td colSpan={3} className="py-2 px-2.5 text-[12px] font-semibold truncate">
-                        {txt.totalLabel}
-                      </td>
-                      <td className="py-2 px-1 font-mono text-[12px] font-semibold text-center tabular-nums">
-                        {formatHoursColon(totals.hours)}
-                      </td>
-                      <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(totals.salary, cur)}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </section>
-
-          <footer className="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant/40">
-            <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{txt.generated} {genDate}</span>
-            <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">ID #{currentWeek.id.slice(0, 8).toUpperCase()}</span>
-          </footer>
-        </article>
-
-        <footer className="mt-auto pt-3 border-t border-outline-variant/60 grid grid-cols-3 gap-3">
-          <button
-            type="button"
-            onClick={() => setExportAction('copy')}
-            className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
-          >
-            {txt.copyPng}
-          </button>
-          <button
-            type="button"
-            onClick={() => setExportAction('download')}
-            className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
-          >
-            {txt.downloadPng}
-          </button>
-          <button
-            type="button"
-            onClick={() => setExportAction('share')}
-            className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
-          >
-            {txt.sharePng}
-          </button>
-        </footer>
-
-        <SheetModal
-          open={Boolean(exportAction)}
-          onClose={() => setExportAction(null)}
-          align="bottom"
-        >
-          <div className="flex flex-col gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                const action = exportAction;
-                setExportAction(null);
-                if (action === 'copy') onCopy({ mode: 'detailed', showPay: true });
-                else if (action === 'download') onDownload({ mode: 'detailed', showPay: true });
-                else onShare({ mode: 'detailed', showPay: true });
-              }}
-              className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-            >
-              {withPayLabel}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const action = exportAction;
-                setExportAction(null);
-                if (action === 'copy') onCopy({ mode: 'detailed', showPay: false });
-                else if (action === 'download') onDownload({ mode: 'detailed', showPay: false });
-                else onShare({ mode: 'detailed', showPay: false });
-              }}
-              className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-            >
-              {withoutPayLabel}
-            </button>
+    <>
+      <SheetModal open={open} onClose={onClose} align="bottom">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-semibold text-on-surface-variant truncate">
+              {formatWeekName(currentWeek, lang, state.weeks)} · {getWeekDateRange(currentWeek)}
+            </span>
           </div>
-        </SheetModal>
-    </motion.main>
+          <div className="rounded-[12px] border border-outline-variant overflow-hidden">
+            <table className="w-full table-fixed border-collapse text-left">
+              <colgroup>
+                <col style={{ width: '34%' }} />
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '24%' }} />
+              </colgroup>
+              <thead>
+                <tr className="bg-on-surface text-surface dark:bg-surface-high dark:text-on-surface">
+                  <th className="py-2 px-2.5 text-[12px] font-semibold">{txt.shifts}</th>
+                  <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colIn}</th>
+                  <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colOut}</th>
+                  <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colHours}</th>
+                  <th className="py-2 px-2.5 text-[12px] font-semibold text-right">{txt.colPay}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant/40">
+                {currentWeek.shifts.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-4 text-center text-[13px] text-on-surface-variant">
+                      {txt.emptyLabel}
+                    </td>
+                  </tr>
+                ) : (
+                  currentWeek.shifts.map((s, idx) => {
+                    const c = getWorkplaceColor(s.workplace, state.settings);
+                    const earned = getShiftEarnings(s, state.settings);
+                    return (
+                      <tr key={s.id} className={idx % 2 === 1 ? 'bg-surface-low/60' : 'bg-surface'}>
+                        <td className="py-2 px-2.5">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: c.hex }} />
+                            <span className="text-[12px] truncate">
+                              {DAY_LABELS[lang][s.day]} · {SHIFT_TYPE_LABELS[lang][s.type]}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-2 px-1 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.start}</td>
+                        <td className="py-2 px-1 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.end}</td>
+                        <td className="py-2 px-1 font-mono text-[12px] text-on-surface text-center tabular-nums">{formatHoursColon(s.hours)}</td>
+                        <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(earned, cur)}</td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+              <tfoot>
+                <tr className="bg-surface-low border-t border-outline-variant">
+                  <td colSpan={3} className="py-2 px-2.5 text-[12px] font-semibold truncate">
+                    {txt.totalLabel}
+                  </td>
+                  <td className="py-2 px-1 font-mono text-[12px] font-semibold text-center tabular-nums">
+                    {formatHoursColon(totals.hours)}
+                  </td>
+                  <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(totals.salary, cur)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">{txt.generated} {genDate}</span>
+          </div>
+          <footer className="pt-2 border-t border-outline-variant/60 grid grid-cols-3 gap-3">
+            <button
+              type="button"
+              onClick={() => setExportAction('copy')}
+              className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
+            >
+              {txt.copyPng}
+            </button>
+            <button
+              type="button"
+              onClick={() => setExportAction('download')}
+              className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
+            >
+              {txt.downloadPng}
+            </button>
+            <button
+              type="button"
+              onClick={() => setExportAction('share')}
+              className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
+            >
+              {txt.sharePng}
+            </button>
+          </footer>
+        </div>
+      </SheetModal>
+
+      <SheetModal
+        open={Boolean(exportAction)}
+        onClose={() => setExportAction(null)}
+        align="bottom"
+      >
+        <div className="flex flex-col gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              const action = exportAction;
+              setExportAction(null);
+              if (action === 'copy') onCopy({ mode: 'detailed', showPay: true });
+              else if (action === 'download') onDownload({ mode: 'detailed', showPay: true });
+              else onShare({ mode: 'detailed', showPay: true });
+            }}
+            className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+          >
+            {withPayLabel}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const action = exportAction;
+              setExportAction(null);
+              if (action === 'copy') onCopy({ mode: 'detailed', showPay: false });
+              else if (action === 'download') onDownload({ mode: 'detailed', showPay: false });
+              else onShare({ mode: 'detailed', showPay: false });
+            }}
+            className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+          >
+            {withoutPayLabel}
+          </button>
+        </div>
+      </SheetModal>
+    </>
   );
 }

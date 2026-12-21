@@ -83,7 +83,7 @@ import {
 import { AnalyticsView } from '@/views/AnalyticsView';
 import { AuthView } from '@/views/AuthView';
 import { DashboardView } from '@/views/DashboardView';
-import { PaySlipView, renderPaySlipCanvas, renderPaySlipTableCanvas } from '@/views/PaySlipView';
+import { PaySlipSheet, renderPaySlipCanvas, renderPaySlipTableCanvas } from '@/views/PaySlipView';
 import { ProfileView } from '@/views/ProfileView';
 import { ShiftFormView } from '@/views/ShiftFormView';
 
@@ -111,7 +111,7 @@ function saveAvatarForUser(userId, dataUrl) {
   }
 }
 
-const TAB_ORDER = { dashboard: 0, slip: 1, analytics: 2, profile: 3 };
+const TAB_ORDER = { dashboard: 0, analytics: 1, profile: 2 };
 
 function readImageAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -138,6 +138,7 @@ export function App() {
 
   const [dialog, setDialog] = useState(null);
   const [shiftSheetOpen, setShiftSheetOpen] = useState(false);
+  const [paySlipOpen, setPaySlipOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [editWeekOpen, setEditWeekOpen] = useState(false);
   const [allWeeksOpen, setAllWeeksOpen] = useState(false);
@@ -169,6 +170,8 @@ export function App() {
   const [updateStatus, setUpdateStatus] = useState('idle');
   const [updateDownloading, setUpdateDownloading] = useState(false);
   const [updateProgress, setUpdateProgress] = useState(0);
+  const [updateDownloadedBytes, setUpdateDownloadedBytes] = useState(0);
+  const [updateTotalBytes, setUpdateTotalBytes] = useState(0);
   const [updateError, setUpdateError] = useState('');
 
   const [toast, setToast] = useState(null);
@@ -199,6 +202,7 @@ export function App() {
   const closeAllOverlays = useCallback(() => {
     setDialog(null);
     setShiftSheetOpen(false);
+    setPaySlipOpen(false);
     setAuthOpen(false);
     setEditWeekOpen(false);
     setAllWeeksOpen(false);
@@ -374,6 +378,8 @@ export function App() {
           setUpdateInfo(null);
           setUpdateError('');
           setUpdateProgress(0);
+          setUpdateDownloadedBytes(0);
+          setUpdateTotalBytes(0);
         }
         return true;
       }
@@ -407,6 +413,10 @@ export function App() {
         closeAllOverlays();
         return true;
       }
+      if (paySlipOpen) {
+        setPaySlipOpen(false);
+        return true;
+      }
       if (shiftSheetOpen) {
         setShiftSheetOpen(false);
         setEditingShift(null);
@@ -438,6 +448,7 @@ export function App() {
     goalModalOpen,
     legalModalOpen,
     navigate,
+    paySlipOpen,
     resetModalOpen,
     shiftSheetOpen,
     updateDownloading,
@@ -803,11 +814,9 @@ export function App() {
   const headerMeta =
     view === 'dashboard'
       ? { title: txt.appName, subtitle: todayStr }
-      : view === 'slip'
-        ? { title: txt.paySlip, subtitle: formatWeekName(currentWeek, lang, state.weeks) }
-        : view === 'analytics'
-          ? { title: txt.analytics, subtitle: `${new Date().getFullYear()} · ${txt.analyticsSub}` }
-          : { title: txt.profile, subtitle: txt.profileSub };
+      : view === 'analytics'
+        ? { title: txt.analytics, subtitle: txt.analyticsSub }
+        : { title: txt.profile, subtitle: txt.profileSub };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -830,6 +839,15 @@ export function App() {
               onNewWeek={handleNewWeek}
               onOpenAllWeeks={() => setAllWeeksOpen(true)}
               onStepWeek={handleStepWeek}
+              onOpenPaySlip={() => {
+                void hapticTap('light');
+                setPaySlipOpen(true);
+              }}
+              onAddShift={() => {
+                void hapticTap('medium');
+                setEditingShift(null);
+                setShiftSheetOpen(true);
+              }}
               onEditShift={(s) => {
                 void hapticTap('light');
                 setEditingShift(s);
@@ -853,61 +871,6 @@ export function App() {
                 const name = `SalaryTracker_Export_${new Date().toISOString().slice(0, 10)}.csv`;
                 void shareTextFile(name, buildCsvContent(state), 'text/csv;charset=utf-8;');
                 showToast(name, '', null, 'success');
-              }}
-            />
-          )}
-
-          {view === 'slip' && (
-            <PaySlipView
-              key={`slip-${viewKey}`}
-              direction={navDir}
-              state={state}
-              currentWeek={currentWeek}
-              onCopy={(opts) => {
-                const canvas = renderPaySlipTableCanvas(state, currentWeek, {
-                  ...opts,
-                  theme
-                });
-                const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
-                const dataUrl = canvas.toDataURL('image/png');
-                void (async () => {
-                  const ok = await copyPngDataUrl(fname, dataUrl);
-                  if (ok) {
-                    void hapticNotify('success');
-                    showToast(txt.copiedImage, '', null, 'success');
-                  } else {
-                    void hapticNotify('warning');
-                    showToast(txt.copyFailed, '', null, 'error');
-                  }
-                })();
-              }}
-              onDownload={(opts) => {
-                const canvas = renderPaySlipTableCanvas(state, currentWeek, {
-                  ...opts,
-                  theme
-                });
-                const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
-                const dataUrl = canvas.toDataURL('image/png');
-                void (async () => {
-                  const ok = await downloadPngDataUrl(fname, dataUrl);
-                  if (ok) {
-                    void hapticNotify('success');
-                    showToast(txt.downloadedImage, '', null, 'success');
-                  } else {
-                    void hapticNotify('warning');
-                    showToast(txt.downloadFailed, '', null, 'error');
-                  }
-                })();
-              }}
-              onShare={(opts) => {
-                const canvas = renderPaySlipCanvas(state, currentWeek, {
-                  ...opts,
-                  theme,
-                  username: user?.username || 'guest'
-                });
-                const fname = `PaySlip_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
-                void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
-                showToast(fname, '', null, 'success');
               }}
             />
           )}
@@ -1065,6 +1028,8 @@ export function App() {
                   if (found) {
                     setUpdateError('');
                     setUpdateProgress(0);
+                    setUpdateDownloadedBytes(0);
+                    setUpdateTotalBytes(0);
                     setUpdateInfo(found);
                     setUpdateStatus('available');
                     return true;
@@ -1099,17 +1064,63 @@ export function App() {
             void hapticTap('light');
             navigate(next);
           }}
-          onAddShift={() => {
-            void hapticTap('medium');
-            setEditingShift(null);
-            setShiftSheetOpen(true);
-          }}
           labels={{
             home: state.settings.language === 'en' ? 'Home' : state.settings.language === 'ja' ? 'ホーム' : 'Trang chủ',
-            paySlip: state.settings.language === 'en' ? 'Pay Slip' : state.settings.language === 'ja' ? '明細' : 'Phiếu lương',
-            addShift: txt.addShift,
             analytics: state.settings.language === 'en' ? 'Stats' : state.settings.language === 'ja' ? '統計' : 'Thống kê',
             profile: state.settings.language === 'en' ? 'Profile' : state.settings.language === 'ja' ? '設定' : 'Hồ sơ'
+          }}
+        />
+
+        <PaySlipSheet
+          open={paySlipOpen}
+          onClose={() => setPaySlipOpen(false)}
+          state={state}
+          currentWeek={currentWeek}
+          onCopy={(opts) => {
+            const canvas = renderPaySlipTableCanvas(state, currentWeek, {
+              ...opts,
+              theme
+            });
+            const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
+            const dataUrl = canvas.toDataURL('image/png');
+            void (async () => {
+              const ok = await copyPngDataUrl(fname, dataUrl);
+              if (ok) {
+                void hapticNotify('success');
+                showToast(txt.copiedImage, '', null, 'success');
+              } else {
+                void hapticNotify('warning');
+                showToast(txt.copyFailed, '', null, 'error');
+              }
+            })();
+          }}
+          onDownload={(opts) => {
+            const canvas = renderPaySlipTableCanvas(state, currentWeek, {
+              ...opts,
+              theme
+            });
+            const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
+            const dataUrl = canvas.toDataURL('image/png');
+            void (async () => {
+              const ok = await downloadPngDataUrl(fname, dataUrl);
+              if (ok) {
+                void hapticNotify('success');
+                showToast(txt.downloadedImage, '', null, 'success');
+              } else {
+                void hapticNotify('warning');
+                showToast(txt.downloadFailed, '', null, 'error');
+              }
+            })();
+          }}
+          onShare={(opts) => {
+            const canvas = renderPaySlipCanvas(state, currentWeek, {
+              ...opts,
+              theme,
+              username: user?.username || 'guest'
+            });
+            const fname = `PaySlip_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
+            void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
+            showToast(fname, '', null, 'success');
           }}
         />
 
@@ -1768,21 +1779,29 @@ export function App() {
           lang={state.settings.language}
           downloading={updateDownloading}
           progress={updateProgress}
+          downloadedBytes={updateDownloadedBytes}
+          totalBytes={updateTotalBytes}
           error={updateError}
           onLater={() => {
             setUpdateInfo(null);
             setUpdateError('');
             setUpdateProgress(0);
+            setUpdateDownloadedBytes(0);
+            setUpdateTotalBytes(0);
           }}
           onUpdate={() => {
             if (!updateInfo) return;
             setUpdateDownloading(true);
             setUpdateError('');
             setUpdateProgress(0);
+            setUpdateDownloadedBytes(0);
+            setUpdateTotalBytes(updateInfo.sizeBytes || 0);
             void (async () => {
               try {
                 const res = await installAppUpdate(updateInfo, (p) => {
                   if (typeof p?.percent === 'number') setUpdateProgress(p.percent);
+                  if (typeof p?.downloaded === 'number') setUpdateDownloadedBytes(p.downloaded);
+                  if (typeof p?.total === 'number' && p.total > 0) setUpdateTotalBytes(p.total);
                 });
                 if (res?.needsPermission) {
                   setUpdateError(

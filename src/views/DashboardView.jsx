@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Pencil, Store, Timer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer } from 'lucide-react';
 import {
   formatHoursLong,
   formatMoney,
@@ -25,6 +25,8 @@ export function DashboardView({
   onNewWeek,
   onOpenAllWeeks,
   onStepWeek,
+  onOpenPaySlip,
+  onAddShift,
   onEditShift
 }) {
   const lang = state.settings.language;
@@ -102,19 +104,26 @@ export function DashboardView({
             </button>
           </div>
 
-          <div className="px-3.5 pb-3 pt-2.5 border-t border-outline-variant/50 grid grid-cols-2 gap-2.5">
+          <div className="px-3.5 pb-3 pt-2.5 border-t border-outline-variant/50 grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={onOpenAllWeeks}
               aria-label={txt.allWeeksTitle}
-              className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
+              className="inline-flex items-center justify-center h-9 px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
             >
               <span>{txt.all}</span>
             </button>
             <button
               type="button"
+              onClick={onOpenPaySlip}
+              className="inline-flex items-center justify-center h-9 px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
+            >
+              <span>{txt.paySlip}</span>
+            </button>
+            <button
+              type="button"
               onClick={onNewWeek}
-              className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
+              className="inline-flex items-center justify-center h-9 px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
             >
               <span>{txt.newShort}</span>
             </button>
@@ -209,7 +218,17 @@ export function DashboardView({
         </section>
 
         <section aria-label="Shifts list" className="flex flex-col gap-3">
-          <h2 className="font-display text-[18px] font-semibold">{txt.shiftsTitle}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-[18px] font-semibold">{txt.shiftsTitle}</h2>
+            <button
+              type="button"
+              onClick={onAddShift}
+              aria-label={txt.addShift}
+              className="w-9 h-9 rounded-full bg-primary text-on-primary inline-flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:scale-95"
+            >
+              <Plus size={19} strokeWidth={2.2} />
+            </button>
+          </div>
 
           {currentWeek.shifts.length === 0 ? (
             <div className="rounded-[16px] bg-surface border border-outline-variant h-24 flex items-center justify-center">
