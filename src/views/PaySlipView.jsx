@@ -387,7 +387,7 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare }) {
+export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onDownload, onShare }) {
   const [exportAction, setExportAction] = useState(null);
 
   const lang = state.settings.language;
@@ -493,22 +493,29 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
           </footer>
         </article>
 
-        <section className="grid grid-cols-2 gap-3">
+        <footer className="mt-auto pt-3 border-t border-outline-variant/60 grid grid-cols-3 gap-3">
           <button
             type="button"
             onClick={() => setExportAction('copy')}
-            className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
+            className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
           >
-            <span>{txt.copyPng}</span>
+            {txt.copyPng}
+          </button>
+          <button
+            type="button"
+            onClick={() => setExportAction('download')}
+            className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
+          >
+            {txt.downloadPng}
           </button>
           <button
             type="button"
             onClick={() => setExportAction('share')}
-            className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
+            className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
           >
-            <span>{txt.sharePng}</span>
+            {txt.sharePng}
           </button>
-        </section>
+        </footer>
 
         <SheetModal
           open={Boolean(exportAction)}
@@ -522,6 +529,7 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
                 const action = exportAction;
                 setExportAction(null);
                 if (action === 'copy') onCopy({ mode: 'detailed', showPay: true });
+                else if (action === 'download') onDownload({ mode: 'detailed', showPay: true });
                 else onShare({ mode: 'detailed', showPay: true });
               }}
               className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
@@ -534,6 +542,7 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
                 const action = exportAction;
                 setExportAction(null);
                 if (action === 'copy') onCopy({ mode: 'detailed', showPay: false });
+                else if (action === 'download') onDownload({ mode: 'detailed', showPay: false });
                 else onShare({ mode: 'detailed', showPay: false });
               }}
               className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"

@@ -37,6 +37,7 @@ import { t } from '@/lib/i18n';
 import {
   bindAppUrlOpen,
   bindBackButton,
+  copyPngDataUrl,
   downloadPngDataUrl,
   hapticNotify,
   hapticTap,
@@ -870,13 +871,31 @@ export function App() {
                 const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
                 const dataUrl = canvas.toDataURL('image/png');
                 void (async () => {
-                  const ok = await downloadPngDataUrl(fname, dataUrl);
+                  const ok = await copyPngDataUrl(fname, dataUrl);
                   if (ok) {
                     void hapticNotify('success');
                     showToast(txt.copiedImage, '', null, 'success');
                   } else {
                     void hapticNotify('warning');
                     showToast(txt.copyFailed, '', null, 'error');
+                  }
+                })();
+              }}
+              onDownload={(opts) => {
+                const canvas = renderPaySlipTableCanvas(state, currentWeek, {
+                  ...opts,
+                  theme
+                });
+                const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
+                const dataUrl = canvas.toDataURL('image/png');
+                void (async () => {
+                  const ok = await downloadPngDataUrl(fname, dataUrl);
+                  if (ok) {
+                    void hapticNotify('success');
+                    showToast(txt.downloadedImage, '', null, 'success');
+                  } else {
+                    void hapticNotify('warning');
+                    showToast(txt.downloadFailed, '', null, 'error');
                   }
                 })();
               }}

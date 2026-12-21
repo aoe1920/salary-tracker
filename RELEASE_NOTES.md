@@ -1,1 +1,2 @@
-- Thu gọn badge phần trăm trên thẻ Thu nhập tuần (chỉ hiển thị +X% / -X% kiểu chứng khoán, bỏ chữ "so với tuần trước")
+- Thêm lại nút Sao chép ảnh bảng ca làm bên cạnh nút Tải ảnh và Chia sẻ ảnh
+- Bố trí bộ 3 nút Sao chép / Tải ảnh / Chia sẻ ở chân trang Phiếu lương đồng bộ với bộ 3 nút Backup / Restore / CSV ở trang Thống kê
