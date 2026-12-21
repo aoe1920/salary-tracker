@@ -1,2 +1,1 @@
-- Thêm lại nút Sao chép ảnh bảng ca làm bên cạnh nút Tải ảnh và Chia sẻ ảnh
-- Bố trí bộ 3 nút Sao chép / Tải ảnh / Chia sẻ ở chân trang Phiếu lương đồng bộ với bộ 3 nút Backup / Restore / CSV ở trang Thống kê
+- Sửa lỗi lóe tối rồi mới sáng khi mở app ở chủ đề sáng trên máy đang bật Dark Mode hệ thống (script khởi động chỉ bật .dark khi người dùng đã chọn dark)
