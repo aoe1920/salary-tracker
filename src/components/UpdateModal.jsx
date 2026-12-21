@@ -28,10 +28,10 @@ export function UpdateModal({
   const laterLabel = isEn ? 'Later' : isJa ? '後で' : 'Để sau';
   const updateLabel = downloading
     ? isEn
-      ? 'Downloading...'
+      ? 'Downloading'
       : isJa
-        ? 'ダウンロード中...'
-        : 'Đang tải...'
+        ? 'ダウンロード中'
+        : 'Đang tải'
     : isEn
       ? 'Update'
       : isJa
