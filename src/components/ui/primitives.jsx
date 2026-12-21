@@ -73,6 +73,7 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
             {active && (
               <motion.span
                 layoutId={layoutId}
+                layoutDependency={value}
                 style={{ borderRadius: 9999 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
                 className="absolute inset-0 -z-10 bg-primary glider-thumb-primary transform-gpu"
@@ -417,7 +418,10 @@ export function BottomBar({ view, onNavigate, onAddShift, labels }) {
             <button
               key={item.id}
               type="button"
-              onClick={() => onNavigate(item.id)}
+              onClick={() => {
+                if (active) return;
+                onNavigate(item.id);
+              }}
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
               className={cn(

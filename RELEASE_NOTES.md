@@ -1,2 +1,3 @@
-- Hiển thị nhãn đa ngôn ngữ Trống / Empty / 空 tại toàn bộ vùng chưa có dữ liệu
-- Bỏ dấu gạch giữa 2 nhóm 4 ô nhập OTP quên mật khẩu, thay bằng khoảng trống thoáng mắt
+- Bấm lại vào tab đang mở trên thanh điều hướng dưới sẽ không tải lại tab nữa
+- Khóa glider bằng layoutDependency để không bị trôi trễ khi các mục khác giãn mở
+- Đổi nền avatar mặc định sang màu xanh dịu hài hòa với chủ đề sáng và tối
