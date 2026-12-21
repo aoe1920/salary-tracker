@@ -196,6 +196,95 @@ export function ProfileView({
           </div>
         </section>
 
+        {appVersion && (
+          <section>
+            <button
+              type="button"
+              disabled={updateCheckStatus === 'checking' || updateCheckStatus === 'up-to-date'}
+              onClick={() => {
+                if (updateCheckStatus === 'checking' || updateCheckStatus === 'up-to-date') return;
+                clearTimeout(updateResetRef.current);
+                if (!navigator.onLine) {
+                  setUpdateCheckStatus('offline');
+                  updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
+                  return;
+                }
+                setUpdateCheckStatus('checking');
+                const delay = new Promise((resolve) => setTimeout(resolve, 3000));
+                Promise.all([onCheckUpdate(), delay])
+                  .then(([found]) => {
+                    setUpdateCheckStatus(found ? 'available' : 'up-to-date');
+                  })
+                  .catch((err) => {
+                    setUpdateCheckStatus(err?.message === 'offline' ? 'offline' : 'error');
+                    updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
+                  });
+              }}
+              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors ${
+                updateCheckStatus === 'up-to-date'
+                  ? 'bg-secondary-container/30 border-secondary/40 text-secondary cursor-default'
+                  : updateCheckStatus === 'available'
+                    ? 'bg-primary-container/35 border-primary/45 text-primary cursor-pointer active:scale-[0.99]'
+                    : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
+                      ? 'bg-error-container/30 border-error/40 text-error cursor-pointer active:scale-[0.99]'
+                      : updateCheckStatus === 'checking'
+                        ? 'bg-surface border-primary/40 text-on-surface cursor-wait'
+                        : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-low cursor-pointer active:scale-[0.99]'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 ${
+                    updateCheckStatus === 'up-to-date'
+                      ? 'bg-secondary/15 text-secondary'
+                      : updateCheckStatus === 'available'
+                        ? 'bg-primary/15 text-primary'
+                        : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
+                          ? 'bg-error/15 text-error'
+                          : 'bg-surface-container text-on-surface'
+                  }`}
+                >
+                  <MorphIcon
+                    icon={
+                      updateCheckStatus === 'up-to-date'
+                        ? Check
+                        : updateCheckStatus === 'offline'
+                          ? WifiOff
+                          : updateCheckStatus === 'error'
+                            ? AlertCircle
+                            : RefreshCwData
+                    }
+                    size={16}
+                    strokeWidth={updateCheckStatus === 'up-to-date' ? 2.4 : 2.1}
+                    className={updateCheckStatus === 'checking' ? 'animate-spin text-primary' : ''}
+                  />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold leading-tight truncate">{txt.checkUpdates}</p>
+                  <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">v{appVersion}</p>
+                </div>
+              </div>
+              <span className="text-[12px] font-semibold shrink-0">
+                {updateCheckStatus === 'checking'
+                  ? txt.checkingUpdate
+                  : updateCheckStatus === 'up-to-date'
+                    ? txt.upToDate
+                    : updateCheckStatus === 'available'
+                      ? lang === 'en'
+                        ? 'Update'
+                        : lang === 'ja'
+                          ? '更新あり'
+                          : 'Có bản mới'
+                      : updateCheckStatus === 'offline'
+                        ? txt.offline
+                        : updateCheckStatus === 'error'
+                          ? txt.updateCheckFailed
+                          : ''}
+              </span>
+            </button>
+          </section>
+        )}
+
         <section aria-label={txt.accountStats} className="grid grid-cols-3 gap-3">
           <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-0.5">
             <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weeks}</span>
@@ -474,95 +563,6 @@ export function ProfileView({
               </button>
             </section>
           </>
-        )}
-
-        {appVersion && (
-          <section>
-            <button
-              type="button"
-              disabled={updateCheckStatus === 'checking' || updateCheckStatus === 'up-to-date'}
-              onClick={() => {
-                if (updateCheckStatus === 'checking' || updateCheckStatus === 'up-to-date') return;
-                clearTimeout(updateResetRef.current);
-                if (!navigator.onLine) {
-                  setUpdateCheckStatus('offline');
-                  updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
-                  return;
-                }
-                setUpdateCheckStatus('checking');
-                const delay = new Promise((resolve) => setTimeout(resolve, 3000));
-                Promise.all([onCheckUpdate(), delay])
-                  .then(([found]) => {
-                    setUpdateCheckStatus(found ? 'available' : 'up-to-date');
-                  })
-                  .catch((err) => {
-                    setUpdateCheckStatus(err?.message === 'offline' ? 'offline' : 'error');
-                    updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
-                  });
-              }}
-              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors ${
-                updateCheckStatus === 'up-to-date'
-                  ? 'bg-secondary-container/30 border-secondary/40 text-secondary cursor-default'
-                  : updateCheckStatus === 'available'
-                    ? 'bg-primary-container/35 border-primary/45 text-primary cursor-pointer active:scale-[0.99]'
-                    : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
-                      ? 'bg-error-container/30 border-error/40 text-error cursor-pointer active:scale-[0.99]'
-                      : updateCheckStatus === 'checking'
-                        ? 'bg-surface border-primary/40 text-on-surface cursor-wait'
-                        : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-low cursor-pointer active:scale-[0.99]'
-              }`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <span
-                  className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 ${
-                    updateCheckStatus === 'up-to-date'
-                      ? 'bg-secondary/15 text-secondary'
-                      : updateCheckStatus === 'available'
-                        ? 'bg-primary/15 text-primary'
-                        : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
-                          ? 'bg-error/15 text-error'
-                          : 'bg-surface-container text-on-surface'
-                  }`}
-                >
-                  <MorphIcon
-                    icon={
-                      updateCheckStatus === 'up-to-date'
-                        ? Check
-                        : updateCheckStatus === 'offline'
-                          ? WifiOff
-                          : updateCheckStatus === 'error'
-                            ? AlertCircle
-                            : RefreshCwData
-                    }
-                    size={16}
-                    strokeWidth={updateCheckStatus === 'up-to-date' ? 2.4 : 2.1}
-                    className={updateCheckStatus === 'checking' ? 'animate-spin text-primary' : ''}
-                  />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[14px] font-semibold leading-tight truncate">{txt.checkUpdates}</p>
-                  <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">v{appVersion}</p>
-                </div>
-              </div>
-              <span className="text-[12px] font-semibold shrink-0">
-                {updateCheckStatus === 'checking'
-                  ? txt.checkingUpdate
-                  : updateCheckStatus === 'up-to-date'
-                    ? txt.upToDate
-                    : updateCheckStatus === 'available'
-                      ? lang === 'en'
-                        ? 'Update'
-                        : lang === 'ja'
-                          ? '更新あり'
-                          : 'Có bản mới'
-                      : updateCheckStatus === 'offline'
-                        ? txt.offline
-                        : updateCheckStatus === 'error'
-                          ? txt.updateCheckFailed
-                          : ''}
-              </span>
-            </button>
-          </section>
         )}
 
         <footer className="py-1 flex items-center justify-center gap-2 text-[12px] text-on-surface-variant">

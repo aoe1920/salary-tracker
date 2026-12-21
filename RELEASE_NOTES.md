@@ -1,7 +1,4 @@
-- Giữ cố định thanh tiêu đề khi chuyển tab, không còn bị giật
-- Thêm hiệu ứng đổi giao diện sáng/tối lan vòng tròn từ nút chủ đề
-- Sửa lỗi chạm cột ở biểu đồ tháng không phản hồi
-- Thêm viền live chuyển động cho ảnh đại diện và đồng bộ avatar theo từng tài khoản
-- Đổi mục Kiểm tra cập nhật thành một thẻ gọn gàng trong Hồ sơ
-- Đồng nhất khoảng cách 12px giữa các thẻ, nút và viền màn hình
-- Nâng cấp hiệu ứng mở app với hào quang, bóng đổ và hạt lấp lánh
+- Đưa thẻ Kiểm tra cập nhật lên ngay dưới thẻ Hồ sơ người dùng
+- Giữ trạng thái Mới nhất sau khi tự động kiểm tra và khóa bấm khi đang kiểm tra
+- Bỏ dấu ba chấm trên nút Đang tải trong hộp thoại cập nhật
+- Làm gọn phần giấy phép trong README
