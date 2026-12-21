@@ -125,26 +125,26 @@ export function ProfileView({
       className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3 will-change-transform"
     >
         <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
-          <div className="flex items-center gap-3.5">
+          <div className="flex flex-col items-center gap-2.5 pt-1">
             <button
               type="button"
               onClick={onOpenAvatarPicker}
               aria-label={txt.chooseAvatar}
-              className="relative w-[62px] h-[62px] rounded-full p-[3.5px] shrink-0 cursor-pointer active:scale-95 transition-transform"
+              className="relative w-[72px] h-[72px] rounded-full p-[3.5px] shrink-0 cursor-pointer active:scale-95 transition-transform"
             >
               <span className="live-avatar-ring absolute inset-0 rounded-full" aria-hidden="true" />
               <span className="relative z-10 w-full h-full rounded-full bg-primary-container text-on-primary-container ring-2 ring-surface flex items-center justify-center overflow-hidden">
                 {avatarDataUrl ? (
                   <img src={avatarDataUrl} alt="" className="w-full h-full rounded-full object-cover" />
                 ) : (
-                  <User size={26} />
+                  <User size={30} />
                 )}
               </span>
               <span className="z-20 absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-surface border border-outline-variant text-on-surface flex items-center justify-center">
                 <Pencil size={12} />
               </span>
             </button>
-            <div className="flex-1 min-w-0">
+            <div className="w-full flex justify-center min-w-0">
               {editingUsername ? (
                 <form
                   onSubmit={(e) => {
@@ -153,7 +153,7 @@ export function ProfileView({
                     if (clean) onSaveUsername(clean);
                     setEditingUsername(false);
                   }}
-                  className="flex items-center gap-1.5"
+                  className="w-full flex items-center gap-1.5"
                 >
                   <input
                     type="text"
@@ -178,7 +178,7 @@ export function ProfileView({
                     setEditingUsername(true);
                   }}
                   aria-label={txt.edit}
-                  className="font-display text-[18px] font-semibold truncate text-left cursor-pointer hover:opacity-80 active:opacity-60 max-w-full block"
+                  className="font-display text-[18px] font-semibold truncate text-center cursor-pointer hover:opacity-80 active:opacity-60 max-w-full block"
                 >
                   @{displayName}
                 </button>
