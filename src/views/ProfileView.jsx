@@ -216,6 +216,7 @@ export function ProfileView({
               disabled={updateCheckStatus === 'checking'}
               onContextMenu={(e) => e.preventDefault()}
               onPointerDown={() => {
+                if (updateCheckStatus === 'checking') return;
                 clearDevHold();
                 devHoldRef.current.triggered = false;
                 devHoldRef.current.timer = setInterval(() => {
@@ -256,7 +257,7 @@ export function ProfileView({
                     updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
                   });
               }}
-              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99] disabled:cursor-wait ${
+              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99] disabled:cursor-wait disabled:pointer-events-none ${
                 updateCheckStatus === 'up-to-date'
                   ? 'bg-secondary-container/30 border-secondary/40 text-secondary'
                   : updateCheckStatus === 'available'
