@@ -13,6 +13,7 @@ import {
 import { t } from '@/lib/i18n';
 
 export function AnalyticsView({
+  direction = 0,
   state,
   onExportJson,
   onImportJson,
@@ -49,10 +50,10 @@ export function AnalyticsView({
 
   return (
     <motion.main
-      initial={{ opacity: 0, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, x: direction * 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: direction * -16 }}
+      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3"
     >
         <GliderTabs

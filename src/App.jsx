@@ -104,6 +104,8 @@ function saveAvatarForUser(userId, dataUrl) {
   }
 }
 
+const TAB_ORDER = { dashboard: 0, slip: 1, analytics: 2, profile: 3 };
+
 function compressAvatarFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -134,6 +136,7 @@ export function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [view, setView] = useState('dashboard');
   const [viewKey, setViewKey] = useState(0);
+  const [navDir, setNavDir] = useState(1);
   const [theme, setTheme] = useState('light');
   const [user, setUser] = useState(null);
   const [syncState, setSyncState] = useState('guest');
@@ -202,7 +205,16 @@ export function App() {
   const navigate = useCallback((nextView) => {
     closeAllOverlays();
     if (nextView !== 'shift-form') setEditingShift(null);
-    setView(nextView);
+    setView((prev) => {
+      const prevIdx = TAB_ORDER[prev];
+      const nextIdx = TAB_ORDER[nextView];
+      if (typeof prevIdx === 'number' && typeof nextIdx === 'number' && prevIdx !== nextIdx) {
+        setNavDir(nextIdx > prevIdx ? 1 : -1);
+      } else {
+        setNavDir(0);
+      }
+      return nextView;
+    });
     setViewKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [closeAllOverlays]);
@@ -722,7 +734,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-[100dvh] bg-bg text-on-surface flex flex-col">
+      <div className="min-h-[100dvh] bg-bg text-on-surface flex flex-col overflow-x-hidden">
         {showBottomBar && (
           <TabHeader
             title={headerMeta.title}
@@ -732,10 +744,11 @@ export function App() {
             syncColor={headerMeta.syncColor}
           />
         )}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" custom={navDir}>
           {view === 'dashboard' && (
             <DashboardView
               key={`dashboard-${viewKey}`}
+              direction={navDir}
               state={state}
               currentWeek={currentWeek}
               onEditWeek={handleOpenEditWeek}
@@ -772,6 +785,7 @@ export function App() {
           {view === 'analytics' && (
             <AnalyticsView
               key={`analytics-${viewKey}`}
+              direction={navDir}
               state={state}
               onExportJson={() => {
                 const name = `SalaryTracker_Backup_${new Date().toISOString().slice(0, 10)}.json`;
@@ -790,6 +804,7 @@ export function App() {
           {view === 'slip' && (
             <PaySlipView
               key={`slip-${viewKey}`}
+              direction={navDir}
               state={state}
               currentWeek={currentWeek}
               onCopy={(opts) => {
@@ -826,6 +841,7 @@ export function App() {
           {view === 'profile' && (
             <ProfileView
               key={`profile-${viewKey}`}
+              direction={navDir}
               state={state}
               user={user}
               syncState={syncState}
