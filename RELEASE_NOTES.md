@@ -1,2 +1,1 @@
-- Hiển thị đầy đủ tên phiên bản (bao gồm hậu tố như xmas) trên hộp thoại cập nhật
-- Tắt thao tác bấm chọn từng dòng trong mục Chi tiết theo tháng ở trang Thống kê
+- Đổi tiêu đề "Xu hướng 7 ngày" thành "Biểu đồ thu nhập ngày" trên Trang chủ (cập nhật cả tiếng Anh và tiếng Nhật)
