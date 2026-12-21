@@ -209,10 +209,7 @@ export function DashboardView({
         </section>
 
         <section aria-label="Shifts list" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-[18px] font-semibold">{txt.shiftsTitle}</h2>
-            <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{totals.shiftCount} {txt.logged}</span>
-          </div>
+          <h2 className="font-display text-[18px] font-semibold">{txt.shiftsTitle}</h2>
 
           {currentWeek.shifts.length === 0 ? (
             <div className="rounded-[16px] bg-surface border border-outline-variant h-24 flex items-center justify-center">

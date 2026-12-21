@@ -1,2 +1,1 @@
-- Sửa triệt để lỗi chớp đen/trắng ở tầng Android native (MainActivity đọc trực tiếp theme đã lưu để đặt màu nền cửa sổ và WebView ngay từ frame 0)
-- Tinh chỉnh VFX hạ cánh của icon Splash mảnh và dịu hơn (viền 1px tinh tế kèm quầng sáng mờ)
+- Bỏ bộ đếm số ca cạnh tiêu đề Danh sách ca trên Trang chủ cho gọn gàng
