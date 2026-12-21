@@ -157,6 +157,13 @@ let activeSheetCount = 0;
 let keyboardVisible = false;
 let lastKeyboardDismissAt = 0;
 let keyboardTrackerBound = false;
+const keyboardListeners = new Set();
+
+function setKeyboardVisible(next) {
+  if (keyboardVisible === next) return;
+  keyboardVisible = next;
+  keyboardListeners.forEach((cb) => cb(next));
+}
 
 const NON_TEXT_INPUT_TYPES = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit']);
 
@@ -183,12 +190,12 @@ export function ensureKeyboardTracker() {
   if (keyboardTrackerBound || typeof window === 'undefined') return;
   keyboardTrackerBound = true;
   document.addEventListener('focusin', (e) => {
-    if (isEditableElement(e.target)) keyboardVisible = true;
+    if (isEditableElement(e.target)) setKeyboardVisible(true);
   });
   document.addEventListener('focusout', (e) => {
     if (isEditableElement(e.target)) {
       lastKeyboardDismissAt = Date.now();
-      keyboardVisible = false;
+      setKeyboardVisible(false);
     }
   });
   document.addEventListener(
@@ -204,20 +211,33 @@ export function ensureKeyboardTracker() {
   );
   if (Capacitor.isNativePlatform()) {
     void Keyboard.addListener('keyboardWillShow', () => {
-      keyboardVisible = true;
+      setKeyboardVisible(true);
     }).catch(() => {});
     void Keyboard.addListener('keyboardDidShow', () => {
-      keyboardVisible = true;
+      setKeyboardVisible(true);
     }).catch(() => {});
     void Keyboard.addListener('keyboardWillHide', () => {
       lastKeyboardDismissAt = Date.now();
-      keyboardVisible = false;
+      setKeyboardVisible(false);
     }).catch(() => {});
     void Keyboard.addListener('keyboardDidHide', () => {
       lastKeyboardDismissAt = Date.now();
-      keyboardVisible = false;
+      setKeyboardVisible(false);
     }).catch(() => {});
   }
+}
+
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(keyboardVisible);
+  useEffect(() => {
+    ensureKeyboardTracker();
+    keyboardListeners.add(setOpen);
+    setOpen(keyboardVisible);
+    return () => {
+      keyboardListeners.delete(setOpen);
+    };
+  }, []);
+  return open;
 }
 
 export function SheetModal({ open, onClose, title, align = 'center', children, maxWidth = 'max-w-[390px]' }) {
@@ -306,6 +326,7 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
 }
 
 export function BottomBar({ view, onNavigate, onAddShift, labels }) {
+  const keyboardOpen = useKeyboardOpen();
   const items = [
     { id: 'dashboard', label: labels.home, icon: Home },
     { id: 'slip', label: labels.paySlip, icon: ReceiptText },
@@ -317,7 +338,11 @@ export function BottomBar({ view, onNavigate, onAddShift, labels }) {
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-outline-variant pb-safe"
+      aria-hidden={keyboardOpen || undefined}
+      className={cn(
+        'fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-outline-variant pb-safe transition-all duration-150',
+        keyboardOpen ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+      )}
     >
       <div className="mx-auto w-full max-w-[430px] h-[56px] grid grid-cols-5 items-center px-1">
         {items.map((item) => {

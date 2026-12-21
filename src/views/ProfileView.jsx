@@ -236,8 +236,8 @@ export function ProfileView({
                 devHoldRef.current.triggered = false;
                 devHoldRef.current.timer = setInterval(() => {
                   devHoldRef.current.elapsed += 1;
-                  const remaining = 12 - devHoldRef.current.elapsed;
-                  if (remaining > 0 && remaining <= 5) {
+                  const remaining = 7 - devHoldRef.current.elapsed;
+                  if (remaining > 0 && remaining <= 3) {
                     onDevTapHint?.(remaining);
                   }
                   if (remaining <= 0) {

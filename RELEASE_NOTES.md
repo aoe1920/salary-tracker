@@ -1,6 +1,3 @@
-- Đồng bộ 100% tên tuần theo ngôn ngữ đang chọn (Tuần N, Week N, 第N週) và bỏ phần đổi tên tuần
-- Làm lớn chấm tròn mật khẩu, giữ cố định vị trí placeholder và thêm hiệu ứng làm mờ mượt khi ẩn/hiện
-- Thêm hiệu ứng rời trang mượt khi quay về Trang chủ từ Thêm/Sửa ca; bàn phím hiển thị gọn không đẩy toàn bộ giao diện
-- Chuyển mở Hồ sơ kỹ thuật sang nhấn giữ 12 giây trên thẻ Kiểm tra cập nhật kèm đếm ngược 5 giây cuối
-- Hiển thị rõ Khách và Lưu cục bộ ở chế độ khách; chuyển chấm trạng thái đồng bộ về thẻ Hồ sơ và tô nền nổi bật cho tuần mới nhất
-- Đồng bộ nhịp animation toàn ứng dụng và chỉnh lại hiệu ứng đáp xuống góc trên của icon khởi động
+- Chỉ làm mờ chữ khi ẩn/hiện mật khẩu thay vì mờ cả ô nhập, đồng bộ cỡ chấm bằng đúng cỡ chữ
+- Tự động ẩn thanh điều hướng dưới cùng khi mở bàn phím để không bị đẩy lên trên
+- Giảm thời gian nhấn giữ mở Hồ sơ kỹ thuật còn 7 giây với đếm ngược 3 giây cuối

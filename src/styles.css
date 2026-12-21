@@ -123,18 +123,18 @@ html[data-splash-active="true"] [data-app-logo="header"] {
   font-size: 14px;
   line-height: 1.4;
   letter-spacing: normal;
-  transition: filter 140ms ease, opacity 140ms ease;
+  transition: color 140ms ease, text-shadow 140ms ease;
 }
 
 .password-input[type="password"]:not(:placeholder-shown) {
-  font-size: 22px;
-  letter-spacing: 0.18em;
-  line-height: 1;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
 }
 
 .password-input.is-revealing:not(:placeholder-shown) {
-  filter: blur(4px);
-  opacity: 0.4;
+  color: transparent;
+  text-shadow: 0 0 6px var(--on-surface);
 }
 
 .password-input::placeholder {
