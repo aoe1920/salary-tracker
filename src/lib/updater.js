@@ -113,6 +113,7 @@ export async function checkForAppUpdate({ force = false } = {}) {
       notes: parseReleaseNotes(data.body),
       releaseUrl: data.html_url || `https://github.com/${REPO}/releases/latest`,
       apkUrl: apkAsset?.browser_download_url || '',
+      sizeBytes: apkAsset?.size || 0,
       sizeLabel: formatBytes(apkAsset?.size || 0)
     };
   } catch (err) {

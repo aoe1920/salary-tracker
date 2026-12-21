@@ -2,12 +2,15 @@ import React from 'react';
 import { motion } from 'motion/react';
 import appLogo from '@/assets/logo.png';
 import { SheetModal } from '@/components/ui/primitives';
+import { formatBytes } from '@/lib/updater';
 
 export function UpdateModal({
   update,
   lang,
   downloading,
   progress,
+  downloadedBytes = 0,
+  totalBytes = 0,
   error,
   onLater,
   onUpdate
@@ -46,7 +49,6 @@ export function UpdateModal({
               </h2>
               <p className="font-mono text-[12px] text-on-surface-variant tabular-nums mt-0.5">
                 Salary Tracker{update.version ? ` v${update.version.replace(/^v/i, '')}` : ''}
-                {update.sizeLabel ? ` · ${update.sizeLabel}` : ''}
               </p>
             </div>
           </div>
@@ -65,7 +67,12 @@ export function UpdateModal({
               <div className="flex items-center justify-between text-[12px] text-on-surface-variant">
                 <span>{isEn ? 'Downloading update' : isJa ? 'アップデートをダウンロード中' : 'Đang tải bản cập nhật'}</span>
                 <span className="font-mono font-semibold text-on-surface tabular-nums">
-                  {progress >= 0 ? `${progress}%` : '...'}
+                  {(() => {
+                    const effectiveTotal = totalBytes > 0 ? totalBytes : update.sizeBytes || 0;
+                    const downloadedLabel = downloadedBytes > 0 ? formatBytes(downloadedBytes) : '0 KB';
+                    if (effectiveTotal > 0) return `${downloadedLabel} / ${formatBytes(effectiveTotal)}`;
+                    return downloadedBytes > 0 ? downloadedLabel : '...';
+                  })()}
                 </span>
               </div>
               <div className="h-2 w-full rounded-full bg-surface-container overflow-hidden">
