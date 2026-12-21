@@ -375,7 +375,7 @@ export function ProfileView({
               </span>
             </div>
           ) : (
-            <div className="h-4" />
+            <p className="text-[13px] text-on-surface-variant text-center py-2">{txt.emptyLabel}</p>
           )}
         </section>
 
@@ -431,7 +431,7 @@ export function ProfileView({
 
           <div className="flex flex-col gap-2">
             {state.settings.workplaces.length === 0 ? (
-              <div className="h-4" />
+              <p className="text-[13px] text-on-surface-variant text-center py-2">{txt.emptyLabel}</p>
             ) : (
               state.settings.workplaces.map((wp) => {
                 const c = getWorkplaceColor(wp, state.settings);

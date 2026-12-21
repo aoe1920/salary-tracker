@@ -190,7 +190,7 @@ export function AnalyticsView({
               <h2 className="text-[15px] font-semibold">{txt.monthlyBreakdown}</h2>
               <div className="rounded-[16px] overflow-hidden bg-surface border border-outline-variant divide-y divide-outline-variant/50">
                 {months.length === 0 ? (
-                  <div className="h-14" />
+                  <p className="p-4 text-[13px] text-on-surface-variant text-center">{txt.emptyLabel}</p>
                 ) : (
                   [...months]
                     .reverse()
@@ -271,7 +271,7 @@ export function AnalyticsView({
             <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
               <h2 className="text-[13px] font-semibold">{txt.wpBreakdown}</h2>
               {wpRows.length === 0 ? (
-                <div className="h-10" />
+                <p className="text-[13px] text-on-surface-variant text-center py-2">{txt.emptyLabel}</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {wpRows.map((r) => {

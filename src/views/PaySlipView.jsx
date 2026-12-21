@@ -89,7 +89,7 @@ export function renderPaySlipTableCanvas(state, week, opts) {
     ctx.fillStyle = muted;
     ctx.font = '500 13px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('', x0 + tableW / 2, y + 33);
+    ctx.fillText(txt.emptyLabel, x0 + tableW / 2, y + 33);
     ctx.textAlign = 'left';
     y += bodyH;
   } else {
@@ -445,7 +445,9 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
                   <tbody className="divide-y divide-outline-variant/40">
                     {currentWeek.shifts.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-5" />
+                        <td colSpan={5} className="py-4 text-center text-[13px] text-on-surface-variant">
+                          {txt.emptyLabel}
+                        </td>
                       </tr>
                     ) : (
                       currentWeek.shifts.map((s, idx) => {

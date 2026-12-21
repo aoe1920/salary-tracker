@@ -1498,7 +1498,7 @@ export function App() {
               <div className="flex items-center justify-center gap-1.5" role="group" aria-label="OTP">
                 {Array.from({ length: 8 }, (_, idx) => (
                   <React.Fragment key={idx}>
-                    {idx === 4 && <span className="w-2 shrink-0 text-center text-on-surface-variant font-mono">–</span>}
+                    {idx === 4 && <span className="w-2.5 shrink-0" aria-hidden="true" />}
                     <input
                       ref={(el) => {
                         otpRefs.current[idx] = el;

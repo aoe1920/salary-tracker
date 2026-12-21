@@ -1,1 +1,2 @@
-- Tăng nhẹ độ dày viền động của avatar ở trang Hồ sơ
+- Hiển thị nhãn đa ngôn ngữ Trống / Empty / 空 tại toàn bộ vùng chưa có dữ liệu
+- Bỏ dấu gạch giữa 2 nhóm 4 ô nhập OTP quên mật khẩu, thay bằng khoảng trống thoáng mắt
