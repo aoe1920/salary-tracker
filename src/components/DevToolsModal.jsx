@@ -1,21 +1,35 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Copy, Play, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { SheetModal } from '@/components/ui/primitives';
+import { getDeviceAbi } from '@/lib/updater';
 
-function getWebGlRenderer() {
+function getWebGlInfo() {
   try {
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-    if (!gl) return 'Unavailable';
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    if (ext) {
-      const name = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
-      if (name) return String(name);
+    if (!gl) {
+      return {
+        version: 'Unavailable',
+        vendor: 'Unavailable',
+        renderer: 'Unavailable'
+      };
     }
-    return String(gl.getParameter(gl.RENDERER) || 'WebGL');
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+    const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    const version = gl.getParameter(gl.VERSION);
+    return {
+      version: version ? String(version) : 'WebGL',
+      vendor: vendor ? String(vendor) : 'Unavailable',
+      renderer: renderer ? String(renderer) : 'WebGL'
+    };
   } catch {
-    return 'Unavailable';
+    return {
+      version: 'Unavailable',
+      vendor: 'Unavailable',
+      renderer: 'Unavailable'
+    };
   }
 }
 
@@ -23,25 +37,30 @@ function formatBuildTime(raw) {
   if (!raw) return '—';
   const d = new Date(raw);
   if (Number.isNaN(d.getTime())) return String(raw);
-  return d.toLocaleString('vi-VN', {
+  return d.toLocaleString('en-US', {
+    month: 'short',
     day: '2-digit',
-    month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
+    hour12: false
   });
 }
 
-export function DevToolsModal({
-  open,
-  onClose,
-  appVersion,
-  syncState,
-  supabaseReady,
-  onReplaySplash,
-  onCopyDebug,
-  onClearTempCache
-}) {
+export function DevToolsModal({ open, onClose, appVersion, onClearTempCache }) {
+  const [abi, setAbi] = useState('—');
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void getDeviceAbi().then((value) => {
+      if (active) setAbi(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, [open]);
+
   const buildId = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : 'local';
   const buildTime = typeof __BUILD_TIME__ !== 'undefined' ? formatBuildTime(__BUILD_TIME__) : '—';
 
@@ -59,43 +78,43 @@ export function DevToolsModal({
     }
   }, [open]);
 
-  const glRenderer = useMemo(() => (open ? getWebGlRenderer() : '—'), [open]);
+  const glInfo = useMemo(
+    () => (open ? getWebGlInfo() : { version: '—', vendor: '—', renderer: '—' }),
+    [open]
+  );
+
   const viewportInfo = typeof window !== 'undefined'
-    ? `${window.innerWidth}×${window.innerHeight} @ ${window.devicePixelRatio || 1}x`
+    ? `${window.innerWidth}x${window.innerHeight} @ ${window.devicePixelRatio || 1}x`
     : '—';
+
   const localeTz = useMemo(() => {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      return `${navigator.language || 'vi'} · ${tz}`;
+      return `${navigator.language || 'en'} · ${tz}`;
     } catch {
       return '—';
     }
   }, []);
 
   const infoRows = [
-    { label: 'Phiên bản', value: `v${appVersion}` },
+    { label: 'Version', value: `v${appVersion}` },
     { label: 'Build ID', value: buildId },
     { label: 'Build time', value: buildTime },
-    { label: 'Nền tảng', value: Capacitor.isNativePlatform() ? 'Android (Capacitor)' : 'Web' },
-    { label: 'GL Renderer', value: glRenderer },
+    { label: 'Platform', value: Capacitor.isNativePlatform() ? 'Android' : 'Web' },
+    { label: 'ABI', value: abi },
+    { label: 'GL Version', value: glInfo.version },
+    { label: 'GL Vendor', value: glInfo.vendor },
+    { label: 'GL Renderer', value: glInfo.renderer },
     { label: 'Viewport', value: viewportInfo },
     { label: 'Locale / TZ', value: localeTz },
-    { label: 'Mạng', value: typeof navigator !== 'undefined' && navigator.onLine ? 'Online' : 'Offline' },
-    { label: 'Supabase', value: `${supabaseReady ? 'Ready' : 'Off'} · ${syncState}` },
-    { label: 'Lưu cục bộ', value: `${storageKb} KB` }
+    { label: 'Network', value: typeof navigator !== 'undefined' && navigator.onLine ? 'Online' : 'Offline' },
+    { label: 'Supabase', value: 'Synced' },
+    { label: 'Local storage', value: `${storageKb} KB` }
   ];
 
-  const debugPayload = infoRows.map((r) => `${r.label}: ${r.value}`).join('\n');
-
   return (
-    <SheetModal
-      open={open}
-      onClose={onClose}
-      align="bottom"
-      title="Hồ sơ kỹ thuật"
-      subtitle="Thông số build, đồ họa và chẩn đoán"
-    >
-      <div className="rounded-[14px] bg-surface-low border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-y-auto max-h-[44dvh] no-scrollbar">
+    <SheetModal open={open} onClose={onClose} align="bottom" title="Technical profile">
+      <div className="rounded-[14px] bg-surface-low border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-y-auto max-h-[52dvh] no-scrollbar">
         {infoRows.map((row) => (
           <div key={row.label} className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]">
             <span className="text-on-surface-variant font-medium shrink-0">{row.label}</span>
@@ -106,38 +125,14 @@ export function DevToolsModal({
         ))}
       </div>
 
-      <div className="flex flex-col gap-2 pt-1">
-        <button
-          type="button"
-          onClick={() => {
-            onClose();
-            onReplaySplash?.();
-          }}
-          className="w-full min-h-[44px] px-4 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-surface-container active:scale-[0.98]"
-        >
-          <Play size={15} />
-          <span>Phát lại animation mở app</span>
-        </button>
-
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => onCopyDebug?.(debugPayload)}
-            className="min-h-[44px] px-3 rounded-full bg-surface border border-outline-variant text-on-surface text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:bg-surface-container active:scale-[0.98]"
-          >
-            <Copy size={14} />
-            <span>Copy debug</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onClearTempCache?.()}
-            className="min-h-[44px] px-3 rounded-full border border-error/40 text-error text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
-          >
-            <Trash2 size={14} />
-            <span>Xóa cache tạm</span>
-          </button>
-        </div>
-      </div>
+      <button
+        type="button"
+        onClick={() => onClearTempCache?.()}
+        className="w-full min-h-[44px] px-4 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+      >
+        <Trash2 size={15} />
+        <span>Clear temp cache</span>
+      </button>
     </SheetModal>
   );
 }

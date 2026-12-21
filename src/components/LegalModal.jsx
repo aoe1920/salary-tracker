@@ -67,7 +67,6 @@ export function LegalModal({ open, onClose }) {
       onClose={onClose}
       align="bottom"
       title="Điều khoản và chính sách"
-      subtitle="Quy định dịch vụ và cam kết bảo vệ dữ liệu cá nhân"
     >
       <GliderTabs
         layoutId="legal-tab-glider"

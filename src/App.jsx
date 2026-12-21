@@ -947,16 +947,21 @@ export function App() {
               updateStatus={updateStatus}
               onCheckUpdate={async () => {
                 setUpdateStatus('checking');
-                const found = await checkForAppUpdate({ force: true });
-                if (found) {
-                  setUpdateError('');
-                  setUpdateProgress(0);
-                  setUpdateInfo(found);
-                  setUpdateStatus('available');
-                  return true;
+                try {
+                  const found = await checkForAppUpdate({ force: true });
+                  if (found) {
+                    setUpdateError('');
+                    setUpdateProgress(0);
+                    setUpdateInfo(found);
+                    setUpdateStatus('available');
+                    return true;
+                  }
+                  setUpdateStatus('up-to-date');
+                  return false;
+                } catch (err) {
+                  setUpdateStatus('idle');
+                  throw err;
                 }
-                setUpdateStatus('up-to-date');
-                return false;
               }}
               onDevTapHint={(remaining) => {
                 const msg =
@@ -1343,7 +1348,6 @@ export function App() {
           }}
           align="bottom"
           title={txt.resetPassword}
-          subtitle={txt.resetDesc}
         >
           <form
             onSubmit={(e) => {
@@ -1411,19 +1415,6 @@ export function App() {
           open={devToolsOpen}
           onClose={() => setDevToolsOpen(false)}
           appVersion={APP_VERSION}
-          syncState={syncState}
-          supabaseReady={isSupabaseReady}
-          onReplaySplash={() => setShowSplash(true)}
-          onCopyDebug={(text) => {
-            if (!navigator.clipboard?.writeText) {
-              showToast('Không thể copy debug', '', null, 'error');
-              return;
-            }
-            void navigator.clipboard
-              .writeText(text)
-              .then(() => showToast('Đã copy thông tin debug', '', null, 'success'))
-              .catch(() => showToast('Không thể copy debug', '', null, 'error'));
-          }}
           onClearTempCache={() => {
             try {
               localStorage.removeItem('st_skipped_update_version');
@@ -1431,7 +1422,7 @@ export function App() {
               return;
             }
             setDevToolsOpen(false);
-            showToast('Đã xóa cache tạm', '', null, 'success');
+            showToast('Cleared temp cache', '', null, 'success');
           }}
         />
 

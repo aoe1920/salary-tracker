@@ -21,6 +21,16 @@ public class UpdaterPlugin extends Plugin {
     private static final int MAX_REDIRECTS = 6;
 
     @PluginMethod
+    public void getAbi(PluginCall call) {
+        JSObject result = new JSObject();
+        String abi = Build.SUPPORTED_ABIS != null && Build.SUPPORTED_ABIS.length > 0
+                ? Build.SUPPORTED_ABIS[0]
+                : "unknown";
+        result.put("abi", abi);
+        call.resolve(result);
+    }
+
+    @PluginMethod
     public void downloadAndInstall(PluginCall call) {
         String apkUrl = call.getString("url");
         if (apkUrl == null || apkUrl.trim().isEmpty()) {

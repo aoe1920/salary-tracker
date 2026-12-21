@@ -1,3 +1,4 @@
-- Thêm hiệu ứng chuyển đổi mượt mà giữa Đăng nhập / Đăng ký và vòng xoay chờ khi xử lý
-- Việt hóa chữ phân cách "hoặc" và đồng nhất cách viết chữ "và" trên toàn giao diện
-- Chuyển tab mượt hơn ở Thống kê và giữ cố định thanh nút dưới cùng
+- Sửa lỗi không kiểm tra lại cập nhật mới khi đang ở trạng thái mới nhất
+- Bổ sung tính toán tiến độ mục tiêu theo thời gian thực (Chậm tiến độ, Đúng tiến độ, Vượt tiến độ, Đạt mục tiêu)
+- Bổ sung GL Version, GL Vendor và ABI thực tế trong Hồ sơ kỹ thuật, đồng bộ giao diện tiếng Anh gọn gàng
+- Nới nhịp nhấn mở Hồ sơ kỹ thuật tự nhiên hơn như Settings trên Redmi và bỏ dòng mô tả dư dưới tiêu đề các bottom sheet

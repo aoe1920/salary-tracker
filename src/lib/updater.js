@@ -87,6 +87,7 @@ export async function checkForAppUpdate({ force = false } = {}) {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
       signal: controller.signal,
+      cache: 'no-store',
       headers: { Accept: 'application/vnd.github+json' }
     });
     if (!res.ok) {
@@ -119,6 +120,18 @@ export async function checkForAppUpdate({ force = false } = {}) {
     return null;
   } finally {
     clearTimeout(timer);
+  }
+}
+
+export async function getDeviceAbi() {
+  if (!Capacitor.isNativePlatform()) {
+    return typeof navigator !== 'undefined' && navigator.platform ? navigator.platform : 'Unknown';
+  }
+  try {
+    const res = await AppUpdater.getAbi();
+    return res?.abi || 'Unknown';
+  } catch {
+    return 'Unknown';
   }
 }
 

@@ -85,6 +85,18 @@ export function ProfileView({
   const goalCurrent = isWeeklyGoal ? currentWeekSalary : currentMonth?.salary || 0;
   const goalPct = goalAmount > 0 ? Math.min(100, Math.round((goalCurrent / goalAmount) * 100)) : 0;
   const goalRemaining = Math.max(0, goalAmount - goalCurrent);
+  const nowDate = new Date();
+  const elapsedPct = isWeeklyGoal
+    ? ((nowDate.getDay() === 0 ? 7 : nowDate.getDay()) / 7) * 100
+    : (nowDate.getDate() / new Date(nowDate.getFullYear(), nowDate.getMonth() + 1, 0).getDate()) * 100;
+  const goalPace =
+    goalPct >= 100
+      ? { label: txt.goalHit, dot: 'bg-secondary', text: 'text-on-secondary-container' }
+      : goalPct >= elapsedPct + 10
+        ? { label: txt.aheadPace, dot: 'bg-primary', text: 'text-primary' }
+        : goalPct >= elapsedPct - 10
+          ? { label: txt.onTrack, dot: 'bg-secondary', text: 'text-on-secondary-container' }
+          : { label: txt.behindPace, dot: 'bg-error', text: 'text-error' };
   const displayName = user?.username || 'guest';
 
   const syncLabel =
@@ -196,7 +208,7 @@ export function ProfileView({
               disabled={updateCheckStatus === 'checking'}
               onClick={() => {
                 const now = Date.now();
-                if (now - devTapRef.current.lastAt < 650) {
+                if (now - devTapRef.current.lastAt < 1200) {
                   devTapRef.current.count += 1;
                 } else {
                   devTapRef.current.count = 1;
@@ -212,7 +224,6 @@ export function ProfileView({
                   return;
                 }
                 if (updateCheckStatus === 'checking') return;
-                if (updateCheckStatus === 'up-to-date') return;
                 clearTimeout(updateResetRef.current);
                 if (!navigator.onLine) {
                   setUpdateCheckStatus('offline');
@@ -348,9 +359,9 @@ export function ProfileView({
                 <span className="text-[12px] text-on-surface-variant tabular-nums">
                   {goalRemaining > 0 ? `${formatMoney(goalRemaining, cur)} ${txt.toGo}` : txt.goalHit}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-on-secondary-container">
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary shrink-0" />
-                  <span>{goalPct >= 100 ? txt.goalHit : txt.onTrack}</span>
+                <span className={`inline-flex items-center gap-1.5 text-[12px] font-semibold ${goalPace.text}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${goalPace.dot}`} />
+                  <span>{goalPace.label}</span>
                 </span>
               </div>
             </div>

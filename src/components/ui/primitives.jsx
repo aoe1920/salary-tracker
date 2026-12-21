@@ -117,7 +117,7 @@ export function PasswordToggleIcon({ visible }) {
 
 let activeSheetCount = 0;
 
-export function SheetModal({ open, onClose, title, subtitle, align = 'center', children, maxWidth = 'max-w-[390px]' }) {
+export function SheetModal({ open, onClose, title, align = 'center', children, maxWidth = 'max-w-[390px]' }) {
   useEffect(() => {
     if (!open) return;
     activeSheetCount += 1;
@@ -175,7 +175,6 @@ export function SheetModal({ open, onClose, title, subtitle, align = 'center', c
               <header className="shrink-0 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="font-display text-[18px] font-semibold leading-tight">{title}</h2>
-                  {subtitle && <p className="text-[12px] text-on-surface-variant mt-0.5 leading-snug">{subtitle}</p>}
                 </div>
                 {align !== 'bottom' && (
                   <button
