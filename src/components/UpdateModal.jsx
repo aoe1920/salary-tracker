@@ -37,6 +37,8 @@ export function UpdateModal({
         ? '更新'
         : 'Cập nhật';
 
+  const versionLabel = String(update?.tag || update?.version || '').trim().replace(/^v/i, '');
+
   return (
     <SheetModal open={Boolean(update)} onClose={downloading ? () => {} : onLater} align="bottom">
       {update && (
@@ -48,7 +50,7 @@ export function UpdateModal({
                 {title}
               </h2>
               <p className="font-mono text-[12px] text-on-surface-variant tabular-nums mt-0.5">
-                Salary Tracker{update.version ? ` v${update.version.replace(/^v/i, '')}` : ''}
+                Salary Tracker{versionLabel ? ` v${versionLabel}` : ''}
               </p>
             </div>
           </div>

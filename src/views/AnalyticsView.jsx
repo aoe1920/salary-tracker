@@ -234,11 +234,9 @@ export function AnalyticsView({
             [...yearActiveMonths]
               .reverse()
               .map((m) => (
-                <button
+                <div
                   key={m.monthKey}
-                  type="button"
-                  onClick={() => setSelectedMonthKey(m.monthKey)}
-                  className={`w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low ${activeMonth?.monthKey === m.monthKey ? 'bg-surface-low' : ''}`}
+                  className="w-full p-3.5 flex items-center justify-between gap-2 text-left"
                 >
                   <div>
                     <p className="text-[13px] font-semibold">{m.label}</p>
@@ -247,7 +245,7 @@ export function AnalyticsView({
                     </p>
                   </div>
                   <span className="text-[15px] font-semibold tabular-nums text-secondary">{formatMoney(m.salary, cur)}</span>
-                </button>
+                </div>
               ))
           )}
         </div>
