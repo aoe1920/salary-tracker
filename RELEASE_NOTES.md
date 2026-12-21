@@ -1,2 +1,2 @@
-- Khắc phục triệt để hiện tượng lóe sáng một nhịp khi mở ứng dụng ở chủ đề tối (áp dụng ngay theme tối từ frame đầu trước khi tải React)
-- Đồng bộ lưu trạng thái chủ đề sang localStorage để khởi động tức thì
+- Tinh chỉnh hiệu ứng VFX khi icon Splash hạ cánh vào góc trên bên trái (glow xanh dịu + 2 vòng bo góc lan mượt và nhịp nảy êm)
+- Khôi phục nút Xóa tài khoản sang nền đỏ nổi bật

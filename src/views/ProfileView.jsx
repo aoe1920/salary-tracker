@@ -601,7 +601,7 @@ export function ProfileView({
               <button
                 type="button"
                 onClick={onDeleteAccount}
-                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.deleteAccount}
               </button>

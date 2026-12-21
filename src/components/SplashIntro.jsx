@@ -52,7 +52,7 @@ export function SplashIntro({ onDone }) {
     const t2 = setTimeout(() => {
       setPhase('done');
       doneRef.current?.();
-    }, 2440);
+    }, 2800);
 
     return () => {
       clearTimeout(t1);
@@ -108,26 +108,23 @@ export function SplashIntro({ onDone }) {
       {phase === 'dock' && (
         <>
           <motion.div
-            initial={{ x: target.dx, y: target.dy, scale: 0.92, opacity: 0 }}
-            animate={{ x: target.dx, y: target.dy, scale: [0.92, 1.5], opacity: [0, 0.72, 0] }}
-            transition={{ duration: 0.5, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ x: target.dx, y: target.dy, scale: 0.65, opacity: 0 }}
+            animate={{ x: target.dx, y: target.dy, scale: [0.65, 1.85], opacity: [0, 0.42, 0] }}
+            transition={{ duration: 0.46, delay: 0.74, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute w-9 h-9 rounded-full bg-primary/40 blur-[6px]"
+          />
+          <motion.div
+            initial={{ x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }}
+            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.62], opacity: [0, 0.85, 0] }}
+            transition={{ duration: 0.44, delay: 0.78, ease: [0.22, 1, 0.36, 1] }}
             className="absolute w-9 h-9 rounded-[10px] border-2 border-primary"
           />
-          {[
-            { dx: -24, dy: -16, color: '#1a73e8' },
-            { dx: 24, dy: -14, color: '#1e8e3e' },
-            { dx: -20, dy: 20, color: '#fbbc04' },
-            { dx: 22, dy: 18, color: '#06b6d4' }
-          ].map((sp, i) => (
-            <motion.span
-              key={i}
-              initial={{ x: target.dx, y: target.dy, scale: 0, opacity: 0 }}
-              animate={{ x: target.dx + sp.dx, y: target.dy + sp.dy, scale: [0, 1.15, 0], opacity: [0, 0.9, 0] }}
-              transition={{ duration: 0.44, delay: 0.76 + i * 0.02, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute w-1.5 h-1.5 rounded-full"
-              style={{ background: sp.color }}
-            />
-          ))}
+          <motion.div
+            initial={{ x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }}
+            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.9], opacity: [0, 0.45, 0] }}
+            transition={{ duration: 0.48, delay: 0.84, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute w-9 h-9 rounded-[12px] border border-primary/70"
+          />
         </>
       )}
 
@@ -148,20 +145,20 @@ export function SplashIntro({ onDone }) {
                 borderRadius: 26
               }
             : {
-                scale: [1, 0.88, target.scale * 1.08, target.scale],
-                scaleX: [1, 1.1, 0.95, 1],
-                scaleY: [1, 0.9, 1.05, 1],
+                scale: [1, 0.88, target.scale * 1.12, target.scale * 0.95, target.scale],
+                scaleX: [1, 1.1, 0.95, 1.04, 1],
+                scaleY: [1, 0.9, 1.05, 0.96, 1],
                 opacity: 1,
-                x: [0, 14, arcMidX, target.dx],
-                y: [0, 16, arcMidY, target.dy],
-                rotate: [0, 10, -16, 0],
-                borderRadius: [26, 26, 26, target.radius]
+                x: [0, 14, arcMidX, target.dx, target.dx],
+                y: [0, 16, arcMidY, target.dy, target.dy],
+                rotate: [0, 10, -16, 0, 0],
+                borderRadius: [26, 26, 26, target.radius, target.radius]
               }
         }
         transition={
           phase === 'play'
             ? { duration: 1.48, times: [0, 0.2, 0.34, 0.48, 0.62, 0.74, 0.88, 1], ease: 'easeInOut' }
-            : { duration: 0.88, times: [0, 0.16, 0.56, 1], ease: [0.22, 1, 0.36, 1] }
+            : { duration: 0.92, times: [0, 0.16, 0.56, 0.84, 1], ease: [0.22, 1, 0.36, 1] }
         }
         className="relative z-10 w-24 h-24 object-cover shadow-lg will-change-transform"
         style={{ boxShadow: phase === 'dock' ? 'none' : undefined }}
