@@ -160,6 +160,8 @@ export function App() {
   const [resetPw1, setResetPw1] = useState('');
   const [resetPw2, setResetPw2] = useState('');
   const [resetBusy, setResetBusy] = useState(false);
+  const [resetCooldown, setResetCooldown] = useState(0);
+  const otpRefs = useRef([]);
 
   const [updateInfo, setUpdateInfo] = useState(null);
   const [updateStatus, setUpdateStatus] = useState('idle');
@@ -173,6 +175,12 @@ export function App() {
   const userRef = useRef(user);
   stateRef.current = state;
   userRef.current = user;
+
+  useEffect(() => {
+    if (resetCooldown <= 0) return;
+    const timer = setTimeout(() => setResetCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [resetCooldown]);
 
   const currentWeek = state.weeks.find((w) => w.id === currentWeekId) || getLatestWeek(state.weeks) || state.weeks[0];
   const txt = t(state.settings.language);
@@ -1424,6 +1432,7 @@ export function App() {
             setResetPw1('');
             setResetPw2('');
             setResetBusy(false);
+            setResetCooldown(0);
           }}
           align="bottom"
         >
@@ -1437,6 +1446,7 @@ export function App() {
                 void sendPasswordReset(email)
                   .then(() => {
                     setResetStep('otp');
+                    setResetCooldown(60);
                     showToast(
                       lang === 'en' ? 'OTP sent to your email' : lang === 'ja' ? 'メールにOTPを送信しました' : 'Đã gửi mã OTP về email',
                       '',
@@ -1485,36 +1495,67 @@ export function App() {
               }}
               className="flex flex-col gap-3"
             >
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                required
-                maxLength={8}
-                value={resetOtp}
-                onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, ''))}
-                placeholder="OTP"
-                className={`${INPUT_CLASS} text-center tracking-[0.28em]`}
-              />
+              <div className="flex items-center justify-center gap-1.5" role="group" aria-label="OTP">
+                {Array.from({ length: 8 }, (_, idx) => (
+                  <React.Fragment key={idx}>
+                    {idx === 4 && <span className="w-2 shrink-0 text-center text-on-surface-variant font-mono">–</span>}
+                    <input
+                      ref={(el) => {
+                        otpRefs.current[idx] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                      maxLength={1}
+                      value={resetOtp[idx] || ''}
+                      onChange={(e) => {
+                        const digit = e.target.value.replace(/\D/g, '').slice(-1);
+                        const chars = Array.from({ length: 8 }, (_, i) => resetOtp[i] || '');
+                        chars[idx] = digit;
+                        setResetOtp(chars.join('').slice(0, 8));
+                        if (digit && idx < 7) otpRefs.current[idx + 1]?.focus();
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Backspace' && !resetOtp[idx] && idx > 0) {
+                          otpRefs.current[idx - 1]?.focus();
+                        }
+                      }}
+                      onPaste={(e) => {
+                        const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 8);
+                        if (!pasted) return;
+                        e.preventDefault();
+                        setResetOtp(pasted);
+                        otpRefs.current[Math.min(7, pasted.length - 1)]?.focus();
+                      }}
+                      className="w-9 h-[44px] rounded-[10px] bg-surface-low border border-outline-variant text-center font-mono text-[15px] font-semibold text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
+                    />
+                  </React.Fragment>
+                ))}
+              </div>
               <div className="flex justify-end">
                 <button
                   type="button"
-                  disabled={resetBusy}
+                  disabled={resetBusy || resetCooldown > 0}
                   onClick={() => {
                     setResetBusy(true);
                     void sendPasswordReset(resetEmail.trim())
-                      .then(() => showToast(
-                        lang === 'en' ? 'OTP resent' : lang === 'ja' ? 'OTPを再送信しました' : 'Đã gửi lại mã OTP',
-                        '',
-                        null,
-                        'success'
-                      ))
+                      .then(() => {
+                        setResetCooldown(60);
+                        showToast(
+                          lang === 'en' ? 'OTP resent' : lang === 'ja' ? 'OTPを再送信しました' : 'Đã gửi lại mã OTP',
+                          '',
+                          null,
+                          'success'
+                        );
+                      })
                       .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
                       .finally(() => setResetBusy(false));
                   }}
-                  className="text-[12px] font-semibold underline underline-offset-2 cursor-pointer disabled:opacity-60"
+                  className="text-[12px] font-semibold underline underline-offset-2 cursor-pointer disabled:opacity-60 tabular-nums"
                 >
-                  {lang === 'en' ? 'Resend OTP' : lang === 'ja' ? 'OTPを再送信' : 'Gửi lại mã OTP'}
+                  {resetCooldown > 0
+                    ? `${lang === 'en' ? 'Resend OTP' : lang === 'ja' ? 'OTPを再送信' : 'Gửi lại mã OTP'} (${resetCooldown}s)`
+                    : (lang === 'en' ? 'Resend OTP' : lang === 'ja' ? 'OTPを再送信' : 'Gửi lại mã OTP')}
                 </button>
               </div>
               <footer className="pt-1">

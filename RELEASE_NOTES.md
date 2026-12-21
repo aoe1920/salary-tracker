@@ -1,9 +1,4 @@
-- Sửa lag animation khi mở bottom sheet Thêm ca / Sửa ca (khởi tạo đồng bộ 1 lần, thêm transform-gpu cho glider)
-- Chuyển luồng Quên mật khẩu sang nhập mã OTP 3 bước (gửi mã, xác nhận mã, đặt mật khẩu mới)
-- Thêm nút Xóa (màu đỏ) trong bottom sheet Mục tiêu thu nhập và bỏ phần đánh giá tiến độ
-- Biểu đồ thu nhập tháng trống hiển thị 6 cột vạch ngang đồng bộ với Xu hướng 7 ngày
-- Đổi toàn bộ trạng thái trống (ca làm, nơi làm, mục tiêu, bảng phiếu lương, thống kê) thành chữ null
-- Đổi dấu chấm ẩn mật khẩu thành ký tự * kèm hiệu ứng làm mờ khi hiện/ẩn
-- Đổi icon nút Mục tiêu thu nhập thành bút chì và bấm trực tiếp vào @username để sửa tên
-- Đổi nút Tiếp tục với Google và nền avatar mặc định sang màu trắng
-- Bỏ in đậm dòng chân trang © 2026 Salary Tracker · aoe1920 và đổi toàn bộ & hiển thị thành "và"
+- Đổi nền avatar mặc định sang màu xám trung tính hài hòa cả chủ đề sáng và tối
+- Để trống hoàn toàn các vùng chưa có dữ liệu (gỡ chữ null hiển thị)
+- Nâng cấp bước nhập OTP quên mật khẩu thành 8 ô số chia nhóm 4 – 4 hỗ trợ tự nhảy ô, xóa lùi và dán nhanh
+- Thêm đếm ngược 60s cooldown trước khi gửi lại mã OTP

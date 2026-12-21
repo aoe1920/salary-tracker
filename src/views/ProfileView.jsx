@@ -133,7 +133,7 @@ export function ProfileView({
               className="relative w-[62px] h-[62px] rounded-full p-[2.5px] shrink-0 cursor-pointer active:scale-95 transition-transform"
             >
               <span className="live-avatar-ring absolute inset-0 rounded-full" aria-hidden="true" />
-              <span className="relative z-10 w-full h-full rounded-full bg-white text-[#5f6368] ring-2 ring-surface flex items-center justify-center overflow-hidden">
+              <span className="relative z-10 w-full h-full rounded-full bg-surface-high text-on-surface-variant ring-2 ring-surface flex items-center justify-center overflow-hidden">
                 {avatarDataUrl ? (
                   <img src={avatarDataUrl} alt="" className="w-full h-full rounded-full object-cover" />
                 ) : (
@@ -375,7 +375,7 @@ export function ProfileView({
               </span>
             </div>
           ) : (
-            <p className="font-mono text-[14px] text-on-surface-variant text-center py-2">null</p>
+            <div className="h-4" />
           )}
         </section>
 
@@ -431,7 +431,7 @@ export function ProfileView({
 
           <div className="flex flex-col gap-2">
             {state.settings.workplaces.length === 0 ? (
-              <p className="font-mono text-[14px] text-on-surface-variant text-center py-2">null</p>
+              <div className="h-4" />
             ) : (
               state.settings.workplaces.map((wp) => {
                 const c = getWorkplaceColor(wp, state.settings);

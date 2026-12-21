@@ -214,9 +214,7 @@ export function DashboardView({
           </div>
 
           {currentWeek.shifts.length === 0 ? (
-            <div className="rounded-[16px] bg-surface border border-outline-variant h-24 flex items-center justify-center">
-              <span className="font-mono text-[14px] text-on-surface-variant">null</span>
-            </div>
+            <div className="rounded-[16px] bg-surface border border-outline-variant h-24" />
           ) : (
             <div className="flex flex-col gap-3">
               {currentWeek.shifts.map((s) => {
