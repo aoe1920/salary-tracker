@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/poster.jpg" alt="Salary Tracker" width="100%" />
+<img src="docs/poster.png" alt="Salary Tracker" width="100%" />
 
 # Salary Tracker
 
