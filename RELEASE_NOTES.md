@@ -1,6 +1,6 @@
-- Sửa lỗi đăng nhập Google trên một số máy Android (bổ sung hộp thoại chọn tài khoản dự phòng)
-- Nâng cấp hiệu ứng mở app sống động, ẩn icon tiêu đề trước khi đáp và bay theo đường cong
-- Bỏ nút đóng ở cửa sổ Điều khoản & Chính sách, căn đều nội dung và tách riêng chữ "Tôi đồng ý"
-- Thêm hiệu ứng chuyển động mượt cho nút đổi giao diện và hiện/ẩn mật khẩu, làm chấm mật khẩu lớn rõ hơn
-- Bỏ phần đầu dư thừa trong thẻ Phiếu lương và đổi biểu tượng Mục tiêu
-- Đồng bộ kích thước chữ trên các thanh chuyển mục
+- Đổi tag Mặc định ở nơi làm sang biểu tượng ngôi sao vàng gọn gàng
+- Thêm biểu tượng cho nút Đồng bộ (xoay khi đang đồng bộ)
+- Khóa cuộn nền và cô lập thao tác khi đang mở bottom sheet
+- Sửa lỗi đăng nhập Google trên một số máy Android
+- Nâng cấp hiệu ứng mở app sống động nối mượt vào logo tiêu đề
+- Hoàn thiện Điều khoản & Chính sách và hiệu ứng morph cho nút giao diện, mật khẩu
