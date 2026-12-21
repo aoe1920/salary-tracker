@@ -137,14 +137,28 @@ export function PasswordToggleIcon({ visible }) {
   );
 }
 
+let activeSheetCount = 0;
+
 export function SheetModal({ open, onClose, title, subtitle, align = 'center', children, maxWidth = 'max-w-[390px]' }) {
   useEffect(() => {
     if (!open) return;
+    activeSheetCount += 1;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      activeSheetCount = Math.max(0, activeSheetCount - 1);
+      if (activeSheetCount === 0) {
+        document.body.style.overflow = prevBodyOverflow;
+        document.documentElement.style.overflow = prevHtmlOverflow;
+      }
+    };
   }, [open, onClose]);
 
   return (
@@ -158,8 +172,11 @@ export function SheetModal({ open, onClose, title, subtitle, align = 'center', c
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
+          onTouchMove={(e) => {
+            if (e.target === e.currentTarget) e.preventDefault();
+          }}
           className={cn(
-            'fixed inset-0 z-[55] flex justify-center bg-[var(--scrim)] backdrop-blur-[2px]',
+            'fixed inset-0 z-[55] flex justify-center bg-[var(--scrim)] backdrop-blur-[2px] overscroll-none',
             align === 'bottom' ? 'items-end sm:items-center' : 'items-center px-4'
           )}
         >
@@ -168,10 +185,11 @@ export function SheetModal({ open, onClose, title, subtitle, align = 'center', c
             animate={align === 'bottom' ? { y: 0, opacity: 1 } : { scale: 1, opacity: 1 }}
             exit={align === 'bottom' ? { y: 28, opacity: 0 } : { scale: 0.96, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 440, damping: 34, mass: 0.75 }}
+            onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             className={cn(
-              'w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3',
+              'w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3 overscroll-contain',
               align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[85dvh]' : `${maxWidth} rounded-[24px]`
             )}
           >
