@@ -1,4 +1,4 @@
-- Đổi tag tăng giảm thu nhập sang mũi tên lên xuống kiểu cổ phiếu ở cả Trang chủ và Thống kê
-- Bổ sung so sánh phần trăm theo năm, tô màu xanh tất cả tháng có thu nhập và hiển thị mức cao nhất trên biểu đồ năm
-- Thêm icon đồng bộ cho thẻ Tổng giờ và Số ca ở trang Thống kê, làm gọn 2 thẻ tương ứng ở Trang chủ
-- Tinh gọn hộp thoại Phiếu lương, chỉ giữ bảng chấm công và 3 nút thao tác
+- Khắc phục lỗi kiểm tra cập nhật khi hết giới hạn lượt gọi từ GitHub
+- Hiển thị trạng thái Đang kiểm tra đủ 3 giây và khóa thao tác trước khi trả về kết quả
+- Bỏ hoàn toàn rung phản hồi khi chạm thao tác trong ứng dụng
+- Chặn bôi đen chọn chữ ngoài ý muốn trên giao diện (vẫn nhập và dán bình thường trong ô nhập liệu)
