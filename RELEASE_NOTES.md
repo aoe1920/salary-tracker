@@ -1,3 +1,1 @@
-- Nâng cấp Mục tiêu thu nhập với ngày bắt đầu tùy chỉnh và 6 mốc chu kỳ (7, 14, 30, 60, 90, 120 ngày)
-- Bỏ nút Hủy trong trang Thêm ca để nút Lưu ca rộng gọn hơn
-- Đồng bộ toàn bộ nút Lưu không có icon tick và đều đặt tên dạng "Lưu + danh từ" (Lưu ca, Lưu tuần, Lưu nơi làm, Lưu mục tiêu, Lưu ảnh, Lưu tên, Lưu mật khẩu)
+- Bỏ nhãn "Qua đêm +1d" trong trang Thêm/Sửa ca để giao diện gọn gàng hơn (ứng dụng vẫn tự tính đúng ca qua đêm)

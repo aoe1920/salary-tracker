@@ -58,7 +58,7 @@ export function ShiftFormView({
   const rate = parseNumericInput(rateText);
   const allowance = parseNumericInput(allowanceText);
   const deduction = parseNumericInput(deductionText);
-  const { hours, overnight } = calculateHoursDiff(parsedStart, parsedEnd, 0);
+  const { hours } = calculateHoursDiff(parsedStart, parsedEnd, 0);
   const previewEarned = getShiftEarnings(
     { hours, rate, otRate, allowance, deduction, workplace },
     state.settings
@@ -162,14 +162,7 @@ export function ShiftFormView({
           </section>
 
           <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.schedule}</h2>
-              {overnight && (
-                <span className="px-2 py-0.5 rounded-full bg-surface-container font-mono text-[12px] text-on-surface">
-                  {txt.overnight} +1d
-                </span>
-              )}
-            </div>
+            <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.schedule}</h2>
 
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold">{txt.day}</span>
