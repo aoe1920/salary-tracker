@@ -192,9 +192,9 @@ export function DashboardView({
                   <div key={d.day} className="flex flex-col items-center gap-1.5 h-full justify-end">
                     <motion.div
                       initial={false}
-                      animate={{ height: hasData ? `${pct}%` : '4px' }}
-                      transition={{ type: 'spring', stiffness: 260, damping: 26, mass: 0.72 }}
-                      className={`w-full transition-colors duration-200 ${
+                      animate={{ height: hasData ? `${pct}%` : '5%' }}
+                      transition={{ type: 'tween', duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
+                      className={`w-full transition-colors duration-300 ${
                         hasData ? 'rounded-[10px] bg-primary' : 'rounded-full bg-surface-high'
                       }`}
                     />

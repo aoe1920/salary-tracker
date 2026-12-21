@@ -289,7 +289,7 @@ function useKeyboardOpen() {
   return open;
 }
 
-export function SheetModal({ open, onClose, title, align = 'center', children, maxWidth = 'max-w-[390px]', className }) {
+export function SheetModal({ open, onClose, title, align = 'center', hideClose = false, children, maxWidth = 'max-w-[390px]', className }) {
   useEffect(() => {
     ensureKeyboardTracker();
   }, []);
@@ -356,14 +356,16 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
                 <div className="min-w-0">
                   <h2 className="font-display text-[18px] font-semibold leading-tight">{title}</h2>
                 </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close"
-                  className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer shrink-0"
-                >
-                  <X size={18} strokeWidth={1.9} />
-                </button>
+                {!hideClose && (
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close"
+                    className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer shrink-0"
+                  >
+                    <X size={18} strokeWidth={1.9} />
+                  </button>
+                )}
               </header>
             )}
             {children}

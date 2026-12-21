@@ -951,20 +951,32 @@ export function App() {
                 void persistState({ ...state, settings: { ...state.settings, defaultWorkplace: wp } });
               }}
               onDeleteWp={(wp) => {
-                const nextWorkplaces = state.settings.workplaces.filter((x) => x !== wp);
-                const nextRates = { ...state.settings.workplaceRates };
-                const nextColors = { ...(state.settings.workplaceColors || {}) };
-                delete nextRates[wp];
-                delete nextColors[wp];
-                const nextDefault = state.settings.defaultWorkplace === wp ? nextWorkplaces[0] || '' : state.settings.defaultWorkplace;
-                void persistState({
-                  ...state,
-                  settings: {
-                    ...state.settings,
-                    workplaces: nextWorkplaces,
-                    workplaceRates: nextRates,
-                    workplaceColors: nextColors,
-                    defaultWorkplace: nextDefault
+                setDialog({
+                  title: txt.delete,
+                  message: txt.confirmDeleteWorkplace,
+                  confirmLabel: txt.delete,
+                  danger: true,
+                  onConfirm: () => {
+                    const curState = stateRef.current;
+                    const nextWorkplaces = curState.settings.workplaces.filter((x) => x !== wp);
+                    const nextRates = { ...curState.settings.workplaceRates };
+                    const nextColors = { ...(curState.settings.workplaceColors || {}) };
+                    delete nextRates[wp];
+                    delete nextColors[wp];
+                    const nextDefault = curState.settings.defaultWorkplace === wp ? nextWorkplaces[0] || '' : curState.settings.defaultWorkplace;
+                    setDialog(null);
+                    void persistState({
+                      ...curState,
+                      settings: {
+                        ...curState.settings,
+                        workplaces: nextWorkplaces,
+                        workplaceRates: nextRates,
+                        workplaceColors: nextColors,
+                        defaultWorkplace: nextDefault
+                      }
+                    });
+                    void hapticNotify('warning');
+                    showToast(txt.deletedToast, '', null, 'success');
                   }
                 });
               }}
@@ -1144,20 +1156,14 @@ export function App() {
           open={Boolean(dialog)}
           onClose={() => setDialog(null)}
           title={dialog?.title}
+          hideClose
         >
           <p className="text-[14px] text-on-surface-variant">{dialog?.message}</p>
-          <footer className="flex items-center justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setDialog(null)}
-              className="min-h-[44px] px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90"
-            >
-              {txt.cancel}
-            </button>
+          <footer className="flex items-center pt-2">
             <button
               type="button"
               onClick={() => dialog?.onConfirm?.()}
-              className={`min-h-[44px] px-5 py-2 rounded-full text-[13px] font-semibold cursor-pointer hover:opacity-90 ${dialog?.danger ? 'bg-error text-surface' : 'bg-primary text-on-primary'}`}
+              className={`w-full min-h-[44px] px-5 py-2 rounded-full text-[13px] font-semibold cursor-pointer hover:opacity-90 ${dialog?.danger ? 'bg-error text-surface' : 'bg-primary text-on-primary'}`}
             >
               {dialog?.confirmLabel || txt.save}
             </button>

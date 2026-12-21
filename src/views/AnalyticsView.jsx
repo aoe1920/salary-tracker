@@ -161,21 +161,21 @@ export function AnalyticsView({
                         onClick={() => !m.isEmpty && setSelectedMonthKey(m.monthKey)}
                         className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer disabled:cursor-default"
                       >
-                        {m.salary > 0 ? (
-                          <>
-                            <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
-                              {formatShortMoney(m.salary, cur)}
-                            </span>
-                            <motion.div
-                              initial={{ height: 0 }}
-                              animate={{ height: `${pct}%` }}
-                              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                              className={`w-full rounded-[10px] transition-colors ${active ? 'bg-primary' : 'bg-surface-high'}`}
-                            />
-                          </>
-                        ) : (
-                          <div className="w-full rounded-full bg-surface-high" style={{ height: 4 }} />
+                        {m.salary > 0 && (
+                          <span className={`font-mono text-[11px] tabular-nums ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
+                            {formatShortMoney(m.salary, cur)}
+                          </span>
                         )}
+                        <motion.div
+                          initial={false}
+                          animate={{ height: m.salary > 0 ? `${pct}%` : '3%' }}
+                          transition={{ type: 'tween', duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
+                          className={`w-full transition-colors duration-300 ${
+                            m.salary > 0
+                              ? `rounded-[10px] ${active ? 'bg-primary' : 'bg-surface-high'}`
+                              : 'rounded-full bg-surface-high'
+                          }`}
+                        />
                         <span className={`font-mono text-[11px] ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
                           {m.label.split(' ')[0]}
                         </span>
