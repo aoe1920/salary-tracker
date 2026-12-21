@@ -1,0 +1,6 @@
+- Sửa lỗi đổi tên tài khoản không đồng bộ lên máy chủ
+- Mở rộng 12 màu nơi làm và tự đổi chỗ khi chọn trùng màu
+- Copy ảnh bảng ca trực tiếp vào clipboard trên Android
+- Thêm hiệu ứng mở app nối mượt vào logo tiêu đề
+- Đồng bộ giao diện tiêu đề các tab và cân bằng nút Hủy / Lưu ca
+- Cải thiện nút kiểm tra cập nhật và hiển thị % trên thanh tiến trình

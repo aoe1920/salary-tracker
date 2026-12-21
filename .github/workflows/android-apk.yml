@@ -105,5 +105,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Salary Tracker ${{ steps.ver.outputs.tag }}
           files: ${{ steps.apk.outputs.name }}
-          generate_release_notes: true
+          body_path: RELEASE_NOTES.md
+          generate_release_notes: false
           make_latest: true
