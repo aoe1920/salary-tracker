@@ -1,3 +1,5 @@
-- Áp dụng hộp thoại xác nhận cho toàn bộ thao tác xóa (bao gồm xóa mục tiêu, gỡ ảnh đại diện và xóa cache)
-- Nâng cấp Xóa cache tạm thực sự giải phóng cache WebView, sessionStorage và tệp tạm trong Android Cache
-- Làm mới poster README bo góc tròn và viết lại README gọn gàng theo ứng dụng hiện tại
+- Bỏ tab Tổng quan trùng lặp ở Thống kê, mở thẳng thống kê theo tháng với nhãn 6 tháng và đủ 12 tháng khi xem theo năm
+- Bỏ mục Thực nhận tuần trên Phiếu lương, hiển thị Tuần và khoảng ngày ngay trên bảng, thêm dấu chấm giữa thứ và buổi
+- Xuất ảnh bảng Phiếu lương tự động mở rộng chiều ngang để tránh bị cắt chữ
+- Bổ sung Hoàn tác cho xóa nơi làm việc, gỡ ảnh đại diện và xóa mục tiêu thu nhập
+- Bỏ nút Không nhắc lại trong hộp thoại Cập nhật
