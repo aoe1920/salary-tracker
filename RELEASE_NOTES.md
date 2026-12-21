@@ -1,3 +1,3 @@
-- Sửa hiệu ứng tụt cột biểu đồ tuần và tháng là đảo ngược chính xác của hiệu ứng tăng
-- Bỏ nút Hủy và nút X trên các hộp thoại xác nhận (chạm ngoài hoặc nhấn Back để đóng)
-- Thêm hộp thoại xác nhận khi xóa nơi làm việc
+- Áp dụng hộp thoại xác nhận cho toàn bộ thao tác xóa (bao gồm xóa mục tiêu, gỡ ảnh đại diện và xóa cache)
+- Nâng cấp Xóa cache tạm thực sự giải phóng cache WebView, sessionStorage và tệp tạm trong Android Cache
+- Làm mới poster README bo góc tròn và viết lại README gọn gàng theo ứng dụng hiện tại
