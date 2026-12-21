@@ -1,2 +1,1 @@
-- Chặn hoàn toàn thao tác bấm nhầm bên ngoài ô nhập liệu khi bàn phím đang mở (chạm ngoài chỉ tắt bàn phím)
-- Đồng bộ toàn bộ nút dạng pill chỉ hiển thị chữ gọn gàng, không kèm icon
+- Căn đều chiều rộng và bo tròn đồng nhất cho thanh chọn Tiền tệ và Ngôn ngữ giống các glider khác

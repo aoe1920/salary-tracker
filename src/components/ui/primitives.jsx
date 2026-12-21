@@ -70,8 +70,9 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
             {active && (
               <motion.span
                 layoutId={layoutId}
+                style={{ borderRadius: 9999 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
-                className="absolute inset-0 rounded-full -z-10 bg-primary glider-thumb-primary"
+                className="absolute inset-0 -z-10 bg-primary glider-thumb-primary"
               />
             )}
             {opt.label}

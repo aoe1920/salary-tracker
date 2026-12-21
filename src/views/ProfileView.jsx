@@ -400,6 +400,7 @@ export function ProfileView({
             <GliderTabs
               layoutId="profile-lang-glider"
               size="sm"
+              className="w-[132px]"
               value={lang}
               onChange={onSetLang}
               options={[
@@ -413,8 +414,8 @@ export function ProfileView({
             <h2 className="text-[15px] font-semibold">{txt.currency}</h2>
             <GliderTabs
               layoutId="profile-cur-glider"
-              variant="primary"
               size="sm"
+              className="w-[132px]"
               value={cur}
               onChange={onSetCurrency}
               options={[
