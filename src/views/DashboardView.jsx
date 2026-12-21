@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, Pencil, Plus, Store, Timer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Pencil, Store, Timer } from 'lucide-react';
 import {
   formatHoursLong,
   formatMoney,
@@ -75,17 +75,15 @@ export function DashboardView({
                 type="button"
                 onClick={onOpenAllWeeks}
                 aria-label={txt.allWeeksTitle}
-                className="inline-flex items-center gap-1 h-9 px-2.5 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+                className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
               >
-                <CalendarDays size={14} />
                 <span>{txt.all}</span>
               </button>
               <button
                 type="button"
                 onClick={onNewWeek}
-                className="inline-flex items-center gap-1 h-9 px-2.5 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+                className="inline-flex items-center justify-center h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
               >
-                <Plus size={14} />
                 <span>{txt.newShort}</span>
               </button>
             </div>
@@ -230,9 +228,8 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={onAddShift}
-                className="mt-1 h-10 px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95"
+                className="mt-1 h-10 px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer active:scale-95"
               >
-                <Plus size={16} />
                 <span>{txt.addShift}</span>
               </button>
             </div>

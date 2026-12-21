@@ -1,1 +1,2 @@
-- Bỏ nhãn "Qua đêm +1d" trong trang Thêm/Sửa ca để giao diện gọn gàng hơn (ứng dụng vẫn tự tính đúng ca qua đêm)
+- Chặn hoàn toàn thao tác bấm nhầm bên ngoài ô nhập liệu khi bàn phím đang mở (chạm ngoài chỉ tắt bàn phím)
+- Đồng bộ toàn bộ nút dạng pill chỉ hiển thị chữ gọn gàng, không kèm icon

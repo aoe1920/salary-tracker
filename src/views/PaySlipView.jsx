@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Copy, Download } from 'lucide-react';
-import { Eye, EyeOff } from 'lucide';
-import { MorphIcon } from 'morphicons/react';
 import {
   formatHoursColon,
   formatHoursLong,
@@ -495,9 +492,8 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
                   type="button"
                   onClick={() => setShowPay((v) => !v)}
                   aria-pressed={showPay}
-                  className="h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95 shrink-0"
+                  className="h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface inline-flex items-center justify-center text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95 shrink-0"
                 >
-                  <MorphIcon icon={showPay ? Eye : EyeOff} size={14} strokeWidth={2} />
                   <span>{txt.showPayCol}</span>
                 </button>
               </div>
@@ -513,17 +509,15 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
           <button
             type="button"
             onClick={() => onCopy({ mode: 'detailed', showPay })}
-            className="min-h-[44px] px-4 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center justify-center gap-2 text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+            className="min-h-[44px] px-4 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center justify-center text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
           >
-            <Copy size={17} />
             <span>{txt.copyPng}</span>
           </button>
           <button
             type="button"
             onClick={() => onShare({ mode: 'detailed', showPay })}
-            className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center gap-2 text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
+            className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
           >
-            <Download size={17} />
             <span>{txt.sharePng}</span>
           </button>
         </section>

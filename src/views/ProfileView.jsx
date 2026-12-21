@@ -3,10 +3,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
   Pencil,
-  Plus,
   ShieldCheck,
   Star,
-  Target,
   Trash2,
   User
 } from 'lucide-react';
@@ -357,9 +355,8 @@ export function ProfileView({
             <button
               type="button"
               onClick={onOpenGoalModal}
-              className="inline-flex items-center gap-1 min-h-9 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer active:scale-95"
+              className="inline-flex items-center justify-center min-h-9 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer active:scale-95"
             >
-              <Target size={14} />
               <span>{txt.setGoal}</span>
             </button>
           </header>
@@ -438,9 +435,8 @@ export function ProfileView({
             <button
               type="button"
               onClick={() => onOpenWpModal(null)}
-              className="inline-flex items-center gap-1 min-h-9 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer active:scale-95"
+              className="inline-flex items-center justify-center min-h-9 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer active:scale-95"
             >
-              <Plus size={15} />
               <span>{txt.add}</span>
             </button>
           </header>

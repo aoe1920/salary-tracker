@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Trash2 } from 'lucide-react';
 import { SheetModal } from '@/components/ui/primitives';
 import { getDeviceAbi } from '@/lib/updater';
 
@@ -121,9 +120,8 @@ export function DevToolsModal({ open, onClose, appVersion, lang = 'vi', onClearT
       <button
         type="button"
         onClick={() => onClearTempCache?.()}
-        className="w-full min-h-[44px] px-4 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+        className="w-full min-h-[44px] px-4 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer active:scale-[0.98]"
       >
-        <Trash2 size={15} />
         <span>{clearLabel}</span>
       </button>
     </SheetModal>

@@ -156,6 +156,7 @@ export function PasswordField({ className, ...props }) {
 let activeSheetCount = 0;
 let keyboardVisible = false;
 let lastKeyboardDismissAt = 0;
+let swallowNextClickUntil = 0;
 let keyboardTrackerBound = false;
 const keyboardListeners = new Set();
 
@@ -201,11 +202,29 @@ export function ensureKeyboardTracker() {
   document.addEventListener(
     'pointerdown',
     (e) => {
-      if (!isEditableElement(document.activeElement) && !keyboardVisible) return;
+      const active = document.activeElement;
+      if (!isEditableElement(active) && !keyboardVisible) return;
       const target = e.target;
-      if (isEditableElement(target)) return;
-      if (target instanceof Element && target.closest('label')) return;
+      if (target === active || isEditableElement(target)) return;
+      if (target instanceof Element) {
+        const label = target.closest('label');
+        if (label && label.control === active) return;
+      }
+      swallowNextClickUntil = Date.now() + 450;
+      e.preventDefault();
+      e.stopPropagation();
       dismissKeyboardIfOpen();
+    },
+    true
+  );
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (Date.now() >= swallowNextClickUntil) return;
+      swallowNextClickUntil = 0;
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
     },
     true
   );

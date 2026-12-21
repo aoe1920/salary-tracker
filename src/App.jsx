@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { Camera, Check, ImagePlus, Trash2 } from 'lucide-react';
+import { Check, Trash2 } from 'lucide-react';
 import { AvatarCropModal } from '@/components/AvatarCropModal';
 import { DevToolsModal } from '@/components/DevToolsModal';
 import { LegalModal } from '@/components/LegalModal';
@@ -1173,8 +1173,7 @@ export function App() {
           title={txt.chooseAvatar}
         >
           <div className="flex flex-col gap-2.5">
-            <label className="min-h-[46px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:opacity-90 active:scale-[0.98]">
-              <Camera size={18} />
+            <label className="min-h-[46px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]">
               <span>{txt.takePhoto}</span>
               <input
                 type="file"
@@ -1194,8 +1193,7 @@ export function App() {
                 }}
               />
             </label>
-            <label className="min-h-[46px] px-4 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-surface-container active:scale-[0.98]">
-              <ImagePlus size={18} />
+            <label className="min-h-[46px] px-4 rounded-full bg-surface-low border border-outline-variant text-on-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:bg-surface-container active:scale-[0.98]">
               <span>{txt.uploadPhoto}</span>
               <input
                 type="file"
@@ -1226,9 +1224,8 @@ export function App() {
                   });
                   setAvatarModalOpen(false);
                 }}
-                className="min-h-[44px] px-4 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                className="min-h-[44px] px-4 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer active:scale-[0.98]"
               >
-                <Trash2 size={16} />
                 <span>{txt.removePhoto}</span>
               </button>
             )}
