@@ -1,4 +1,1 @@
-- Biểu đồ co giãn mượt mà hơn, thống kê hiển thị đúng tổng thu nhập, giờ làm và số ca theo khoảng thời gian đã chọn
-- Hiện phần trăm tăng giảm ngay từ tuần đầu tiên với màu sắc đồng bộ giữa Trang chủ và Thống kê
-- Sắp xếp lại thẻ Hồ sơ gọn gàng hơn, đưa trạng thái đồng bộ xuống cùng hàng với email
-- Kiểm tra cập nhật phản hồi tức thì và làm gọn giao diện thông báo bản cập nhật mới
+- Căn giữa ảnh đại diện và tên người dùng trên thẻ Hồ sơ cho cân đối và dễ nhìn hơn
