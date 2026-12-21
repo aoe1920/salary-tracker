@@ -18,9 +18,12 @@ function getWebGlInfo() {
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
     const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-    const version = gl.getParameter(gl.VERSION);
+    const rawVersion = gl.getParameter(gl.VERSION);
+    const shortVersion = rawVersion
+      ? String(rawVersion).match(/WebGL\s*[\d.]+/i)?.[0] || String(rawVersion).split('(')[0].trim()
+      : 'WebGL';
     return {
-      version: version ? String(version) : 'WebGL',
+      version: shortVersion,
       vendor: vendor ? String(vendor) : 'Unavailable',
       renderer: renderer ? String(renderer) : 'WebGL'
     };
@@ -47,7 +50,7 @@ function formatBuildTime(raw) {
   });
 }
 
-export function DevToolsModal({ open, onClose, appVersion, onClearTempCache }) {
+export function DevToolsModal({ open, onClose, appVersion, lang = 'vi', onClearTempCache }) {
   const [abi, setAbi] = useState('—');
 
   useEffect(() => {
@@ -83,19 +86,6 @@ export function DevToolsModal({ open, onClose, appVersion, onClearTempCache }) {
     [open]
   );
 
-  const viewportInfo = typeof window !== 'undefined'
-    ? `${window.innerWidth}x${window.innerHeight} @ ${window.devicePixelRatio || 1}x`
-    : '—';
-
-  const localeTz = useMemo(() => {
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-      return `${navigator.language || 'en'} · ${tz}`;
-    } catch {
-      return '—';
-    }
-  }, []);
-
   const infoRows = [
     { label: 'Version', value: `v${appVersion}` },
     { label: 'Build ID', value: buildId },
@@ -105,15 +95,18 @@ export function DevToolsModal({ open, onClose, appVersion, onClearTempCache }) {
     { label: 'GL Version', value: glInfo.version },
     { label: 'GL Vendor', value: glInfo.vendor },
     { label: 'GL Renderer', value: glInfo.renderer },
-    { label: 'Viewport', value: viewportInfo },
-    { label: 'Locale / TZ', value: localeTz },
     { label: 'Network', value: typeof navigator !== 'undefined' && navigator.onLine ? 'Online' : 'Offline' },
     { label: 'Supabase', value: 'Synced' },
     { label: 'Local storage', value: `${storageKb} KB` }
   ];
 
+  const modalTitle =
+    lang === 'en' ? 'Technical profile' : lang === 'ja' ? '技術情報' : 'Hồ sơ kỹ thuật';
+  const clearLabel =
+    lang === 'en' ? 'Clear temp cache' : lang === 'ja' ? '一時キャッシュを削除' : 'Xóa cache tạm';
+
   return (
-    <SheetModal open={open} onClose={onClose} align="bottom" title="Technical profile">
+    <SheetModal open={open} onClose={onClose} align="bottom" title={modalTitle}>
       <div className="rounded-[14px] bg-surface-low border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-y-auto max-h-[52dvh] no-scrollbar">
         {infoRows.map((row) => (
           <div key={row.label} className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]">
@@ -131,7 +124,7 @@ export function DevToolsModal({ open, onClose, appVersion, onClearTempCache }) {
         className="w-full min-h-[44px] px-4 rounded-full border border-error/40 text-error text-[13px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
       >
         <Trash2 size={15} />
-        <span>Clear temp cache</span>
+        <span>{clearLabel}</span>
       </button>
     </SheetModal>
   );

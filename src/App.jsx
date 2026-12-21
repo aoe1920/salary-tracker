@@ -1399,6 +1399,7 @@ export function App() {
           open={devToolsOpen}
           onClose={() => setDevToolsOpen(false)}
           appVersion={APP_VERSION}
+          lang={state.settings.language}
           onClearTempCache={() => {
             try {
               localStorage.removeItem('st_skipped_update_version');
@@ -1406,7 +1407,13 @@ export function App() {
               return;
             }
             setDevToolsOpen(false);
-            showToast('Cleared temp cache', '', null, 'success');
+            const msg =
+              state.settings.language === 'en'
+                ? 'Temp cache cleared'
+                : state.settings.language === 'ja'
+                  ? '一時キャッシュを削除しました'
+                  : 'Đã xóa cache tạm';
+            showToast(msg, '', null, 'success');
           }}
         />
 

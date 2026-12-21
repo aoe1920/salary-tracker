@@ -1,3 +1,3 @@
-- Chỉ làm mờ chữ khi ẩn/hiện mật khẩu thay vì mờ cả ô nhập, đồng bộ cỡ chấm bằng đúng cỡ chữ
-- Tự động ẩn thanh điều hướng dưới cùng khi mở bàn phím để không bị đẩy lên trên
-- Giảm thời gian nhấn giữ mở Hồ sơ kỹ thuật còn 7 giây với đếm ngược 3 giây cuối
+- Đồng bộ cỡ chữ Ngôn ngữ và Tiền tệ bằng các tiêu đề mục khác trong Hồ sơ
+- Đồng bộ tiêu đề, nút xóa cache tạm và thông báo của Hồ sơ kỹ thuật theo ngôn ngữ đang chọn (giữ nguyên bảng thông số tiếng Anh)
+- Rút gọn hiển thị GL Version và bỏ hai dòng Viewport, Locale / TZ trong Hồ sơ kỹ thuật

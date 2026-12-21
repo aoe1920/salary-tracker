@@ -404,7 +404,7 @@ export function ProfileView({
 
         <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-[13px] font-semibold">{txt.language}</h2>
+            <h2 className="text-[15px] font-semibold">{txt.language}</h2>
             <GliderTabs
               layoutId="profile-lang-glider"
               size="sm"
@@ -418,7 +418,7 @@ export function ProfileView({
             />
           </div>
           <div className="pt-3 border-t border-outline-variant/50 flex items-center justify-between gap-3">
-            <span className="text-[13px] font-semibold">{txt.currency}</span>
+            <h2 className="text-[15px] font-semibold">{txt.currency}</h2>
             <GliderTabs
               layoutId="profile-cur-glider"
               variant="primary"
