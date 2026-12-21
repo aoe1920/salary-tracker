@@ -131,7 +131,7 @@ export function DashboardView({
                       : 'bg-error-container text-on-error-container'
                   }`}
                 >
-                  {deltaPct >= 0 ? '+' : ''}{deltaPct}% {lang === 'en' ? 'vs last week' : lang === 'ja' ? '先週比' : 'so với tuần trước'}
+                  {deltaPct >= 0 ? '+' : ''}{deltaPct}%
                 </span>
               )}
             </header>

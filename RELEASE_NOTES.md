@@ -1,3 +1,1 @@
-- Bỏ dòng chữ Thực nhận ước tính trên thẻ Thu nhập tuần
-- Đổi badge % chênh lệch sang kiểu chứng khoán (tăng xanh, giảm đỏ) và đổi nhãn thành "so với tuần trước" / "vs last week" / "先週比"
-- Đổi nhãn số ca đã ghi từ "đã ghi" / "logged" / "件記録" sang "ca" / "shifts" / "件"
+- Thu gọn badge phần trăm trên thẻ Thu nhập tuần (chỉ hiển thị +X% / -X% kiểu chứng khoán, bỏ chữ "so với tuần trước")
