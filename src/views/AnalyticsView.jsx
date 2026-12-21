@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { GliderTabs } from '@/components/ui/primitives';
 import {
   formatHoursLong,
@@ -67,12 +67,14 @@ export function AnalyticsView({
           ]}
         />
 
+        <AnimatePresence mode="wait" initial={false}>
         {tab === 'monthly' && (
           <motion.section
             key="monthly"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.14 }}
+            initial={{ opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col gap-3"
           >
             <div className="flex items-center justify-between gap-2">
@@ -200,9 +202,10 @@ export function AnalyticsView({
         {tab === 'overview' && (
           <motion.section
             key="overview"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.14 }}
+            initial={{ opacity: 0, x: -14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 12 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="flex flex-col gap-3"
           >
             <div>
@@ -288,8 +291,9 @@ export function AnalyticsView({
             </article>
           </motion.section>
         )}
+        </AnimatePresence>
 
-        <footer className="pt-3 border-t border-outline-variant/60 grid grid-cols-3 gap-3">
+        <footer className="mt-auto pt-3 border-t border-outline-variant/60 grid grid-cols-3 gap-3">
           <button
             type="button"
             onClick={onExportJson}
