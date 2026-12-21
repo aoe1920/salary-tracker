@@ -1,4 +1,2 @@
-- Khắc phục lỗi kiểm tra cập nhật khi hết giới hạn lượt gọi từ GitHub
-- Hiển thị trạng thái Đang kiểm tra đủ 3 giây và khóa thao tác trước khi trả về kết quả
-- Bỏ hoàn toàn rung phản hồi khi chạm thao tác trong ứng dụng
-- Chặn bôi đen chọn chữ ngoài ý muốn trên giao diện (vẫn nhập và dán bình thường trong ô nhập liệu)
+- Hiển thị đầy đủ tên phiên bản (bao gồm hậu tố như xmas) trên hộp thoại cập nhật
+- Tắt thao tác bấm chọn từng dòng trong mục Chi tiết theo tháng ở trang Thống kê
