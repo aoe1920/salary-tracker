@@ -435,21 +435,11 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
   const withPayLabel = lang === 'en' ? 'With pay column' : lang === 'ja' ? '給与列あり' : 'Kèm cột lương';
   const withoutPayLabel = lang === 'en' ? 'Without pay column' : lang === 'ja' ? '給与列なし' : 'Không kèm cột lương';
   const totals = getWeekTotals(currentWeek, state.settings);
-  const genDate = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
-  });
 
   return (
     <>
       <SheetModal open={open} onClose={onClose} align="bottom">
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold text-on-surface-variant truncate">
-              {formatWeekName(currentWeek, lang, state.weeks)} · {getWeekDateRange(currentWeek)}
-            </span>
-          </div>
           <div className="rounded-[12px] border border-outline-variant overflow-hidden">
             <table className="w-full table-fixed border-collapse text-left">
               <colgroup>
@@ -511,10 +501,7 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
               </tfoot>
             </table>
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">{txt.generated} {genDate}</span>
-          </div>
-          <footer className="pt-2 border-t border-outline-variant/60 grid grid-cols-3 gap-3">
+          <footer className="grid grid-cols-3 gap-3">
             <button
               type="button"
               onClick={() => setExportAction('copy')}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
+import { Store, Timer, TrendingDown, TrendingUp } from 'lucide-react';
 import { GliderTabs } from '@/components/ui/primitives';
 import {
   DAY_CODES,
@@ -55,12 +56,22 @@ export function AnalyticsView({
   const totalYearSalary = chartMonths.reduce((s, m) => s + (m.salary || 0), 0);
   const totalYearHours = Math.round(chartMonths.reduce((s, m) => s + (m.hours || 0), 0) * 100) / 100;
   const totalYearShifts = chartMonths.reduce((s, m) => s + (m.shifts || 0), 0);
+  const prevYearSalary = rawMonths
+    .filter((m) => m.monthKey.startsWith(`${activeYear - 1}-`))
+    .reduce((s, m) => s + (m.salary || 0), 0);
+  const yearDeltaPct =
+    prevYearSalary > 0
+      ? Math.round(((totalYearSalary - prevYearSalary) / prevYearSalary) * 1000) / 10
+      : totalYearSalary > 0
+        ? 100
+        : 0;
 
   const activeMonth =
     yearActiveMonths.find((m) => m.monthKey === selectedMonthKey) ||
     yearActiveMonths[yearActiveMonths.length - 1];
 
-  const maxMonthSalary = Math.max(1, ...chartMonths.map((m) => m.salary));
+  const peakMonthSalary = Math.max(0, ...chartMonths.map((m) => m.salary));
+  const maxMonthSalary = Math.max(1, peakMonthSalary);
   const avgMonthSalary = yearActiveMonths.length
     ? yearActiveMonths.reduce((s, m) => s + m.salary, 0) / yearActiveMonths.length
     : 0;
@@ -98,17 +109,35 @@ export function AnalyticsView({
       </div>
 
       <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1.5">
-        <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.yearIncome}</span>
+        <header className="flex items-center justify-between gap-2">
+          <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.yearIncome}</span>
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[12px] font-semibold tabular-nums ${
+              yearDeltaPct >= 0
+                ? 'bg-secondary-container text-on-secondary-container'
+                : 'bg-error-container text-on-error-container'
+            }`}
+          >
+            {yearDeltaPct >= 0 ? <TrendingUp size={13} strokeWidth={2.2} /> : <TrendingDown size={13} strokeWidth={2.2} />}
+            <span>{Math.abs(yearDeltaPct)}%</span>
+          </span>
+        </header>
         <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totalYearSalary, cur)}</p>
       </article>
 
       <div className="grid grid-cols-2 gap-3 items-stretch">
         <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
-          <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.totalHours}</span>
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.totalHours}</span>
+            <Timer size={16} className="text-on-surface-variant" />
+          </div>
           <p className="font-display text-[22px] font-semibold tabular-nums">{formatHoursLong(totalYearHours)}</p>
         </article>
         <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
-          <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.shiftsCount}</span>
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.shiftsCount}</span>
+            <Store size={16} className="text-on-surface-variant" />
+          </div>
           <p className="font-display text-[22px] font-semibold tabular-nums">{totalYearShifts} {txt.shifts.toLowerCase()}</p>
         </article>
       </div>
@@ -116,7 +145,7 @@ export function AnalyticsView({
       <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
         <header className="flex items-center justify-between gap-2">
           <span className="text-[13px] font-semibold truncate">{txt.monthlyChart}</span>
-          <span className="font-mono text-[12px] text-on-surface-variant tabular-nums shrink-0">{txt.tapBar}</span>
+          <span className="font-mono text-[12px] text-on-surface-variant tabular-nums shrink-0">{txt.peak}: {formatMoney(peakMonthSalary, cur)}</span>
         </header>
         <div className="relative pt-4 pb-1">
           {avgLinePct > 0 && (
@@ -143,7 +172,7 @@ export function AnalyticsView({
                     animate={{ height: m.salary > 0 ? `${pct}%` : '4px' }}
                     transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
                     className={`w-full rounded-[4px] transition-colors duration-200 ${
-                      m.salary > 0 && active ? 'bg-primary' : 'bg-surface-high'
+                      m.salary > 0 ? 'bg-primary' : 'bg-surface-high'
                     }`}
                   />
                   <span className={`font-mono text-[10px] ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>

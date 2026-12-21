@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer, TrendingDown, TrendingUp } from 'lucide-react';
 import {
   formatHoursLong,
   formatMoney,
@@ -49,7 +49,6 @@ export function DashboardView({
       : totals.salary > 0
         ? 100
         : 0;
-  const uniqueWorkplaces = new Set(currentWeek.shifts.map((s) => s.workplace)).size;
   const weeklyGoalPct =
     state.settings.goalPeriod === 'weekly' && state.settings.goalAmount > 0
       ? Math.min(100, Math.round((totals.salary / state.settings.goalAmount) * 100))
@@ -135,13 +134,14 @@ export function DashboardView({
             <header className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.weekIncome}</span>
               <span
-                className={`px-2.5 py-0.5 rounded-full font-mono text-[12px] font-semibold tabular-nums ${
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-mono text-[12px] font-semibold tabular-nums ${
                   deltaPct >= 0
                     ? 'bg-secondary-container text-on-secondary-container'
                     : 'bg-error-container text-on-error-container'
                 }`}
               >
-                {deltaPct >= 0 ? '+' : ''}{deltaPct}%
+                {deltaPct >= 0 ? <TrendingUp size={13} strokeWidth={2.2} /> : <TrendingDown size={13} strokeWidth={2.2} />}
+                <span>{Math.abs(deltaPct)}%</span>
               </span>
             </header>
             <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totals.salary, cur)}</p>
@@ -171,7 +171,6 @@ export function DashboardView({
               </div>
               <div>
                 <p className="font-display text-[22px] font-semibold leading-tight tabular-nums">{formatHoursLong(totals.hours)}</p>
-                <p className="text-[12px] text-on-surface-variant tabular-nums">{totals.avgHours.toFixed(1)}h {txt.avgShift}</p>
               </div>
             </article>
 
@@ -182,7 +181,6 @@ export function DashboardView({
               </div>
               <div>
                 <p className="font-display text-[22px] font-semibold leading-tight tabular-nums">{totals.shiftCount} {txt.shifts.toLowerCase()}</p>
-                <p className="text-[12px] text-on-surface-variant tabular-nums">{uniqueWorkplaces} {txt.workplaces}</p>
               </div>
             </article>
           </div>
