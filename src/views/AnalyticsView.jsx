@@ -20,7 +20,7 @@ export function AnalyticsView({
   onImportJson,
   onExportCsv
 }) {
-  const [tab, setTab] = useState('monthly');
+  const [tab, setTab] = useState('overview');
   const [filter, setFilter] = useState('4w');
   const [monthlyRange, setMonthlyRange] = useState(6);
   const [selectedMonthKey, setSelectedMonthKey] = useState('');
@@ -33,6 +33,9 @@ export function AnalyticsView({
   const weeksSlice = filter === '4w' ? state.weeks.slice(-4) : state.weeks;
   const wpRows = getWorkplaceBreakdown(weeksSlice, state.settings);
   const totalOverviewSalary = wpRows.reduce((s, r) => s + r.salary, 0);
+  const totalOverviewHours = Math.round(wpRows.reduce((s, r) => s + r.hours, 0) * 100) / 100;
+  const totalOverviewShifts = wpRows.reduce((s, r) => s + r.shifts, 0);
+  const avgOverviewRate = totalOverviewHours > 0 ? totalOverviewSalary / totalOverviewHours : 0;
 
   const months = getMonthlySeries(state).slice(-monthlyRange);
   const activeMonth = months.find((m) => m.key === selectedMonthKey) || months[months.length - 1];
@@ -225,24 +228,67 @@ export function AnalyticsView({
               />
             </div>
 
+            <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1.5">
+              <header className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">
+                  {filter === '4w' ? txt.filter4w : txt.filterAll}
+                </span>
+                <span className="font-mono text-[12px] text-on-surface-variant tabular-nums shrink-0">
+                  {avgOverviewRate > 0 ? formatRate(avgOverviewRate, cur) : '0/h'}
+                </span>
+              </header>
+              <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">
+                {formatMoney(totalOverviewSalary, cur)}
+              </p>
+              <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">
+                {weeksSlice.length} {txt.weeks.toLowerCase()} · {totalOverviewShifts} {txt.shifts.toLowerCase()} · {formatHoursLong(totalOverviewHours)}
+              </p>
+            </article>
+
+            <div className="grid grid-cols-2 gap-2.5 items-stretch">
+              <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
+                <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.totalHours}</span>
+                <p className="font-display text-[22px] font-semibold tabular-nums">{formatHoursLong(totalOverviewHours)}</p>
+              </article>
+              <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
+                <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.shiftsCount}</span>
+                <p className="font-display text-[22px] font-semibold tabular-nums">{totalOverviewShifts} {txt.shifts.toLowerCase()}</p>
+              </article>
+            </div>
+
             <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
               <h2 className="text-[13px] font-semibold">{txt.wpBreakdown}</h2>
               {wpRows.length === 0 ? (
                 <p className="text-[13px] text-on-surface-variant">{txt.noData}</p>
               ) : (
-                <div className="flex flex-col gap-2.5">
+                <div className="flex flex-col gap-3">
                   {wpRows.map((r) => {
-                    const c = getWorkplaceColor(r.name, state.settings);
+                    const c = getWorkplaceColor(r.workplace, state.settings);
                     const pct = totalOverviewSalary > 0 ? Math.round((r.salary / totalOverviewSalary) * 100) : 0;
                     return (
-                      <div key={r.name} className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-2 text-[14px] min-w-0">
-                          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: c.hex }} />
-                          <span className="truncate">{r.name}</span>
-                        </span>
-                        <span className="font-mono text-[13px] font-semibold tabular-nums shrink-0 text-secondary">
-                          {formatMoney(r.salary, cur)} ({pct}%)
-                        </span>
+                      <div key={r.workplace} className="flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-2 text-[14px] font-medium min-w-0">
+                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: c.hex }} />
+                            <span className="truncate">{r.workplace}</span>
+                          </span>
+                          <span className="font-mono text-[13px] font-semibold tabular-nums shrink-0 text-secondary">
+                            {formatMoney(r.salary, cur)}
+                          </span>
+                        </div>
+                        <div className="h-2 w-full rounded-full bg-surface-container overflow-hidden">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${Math.max(4, pct)}%` }}
+                            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                            className="h-full rounded-full"
+                            style={{ background: c.hex }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-on-surface-variant tabular-nums">
+                          <span>{r.shifts} {txt.shifts.toLowerCase()} · {formatHoursLong(r.hours)}</span>
+                          <span>{pct}%</span>
+                        </div>
                       </div>
                     );
                   })}

@@ -5,6 +5,7 @@ import {
   Flag,
   Pencil,
   Plus,
+  RefreshCw,
   ShieldCheck,
   Trash2,
   User
@@ -45,6 +46,7 @@ export function ProfileView({
   const [editingUsername, setEditingUsername] = useState(false);
   const [usernameDraft, setUsernameDraft] = useState(user?.username || 'guest');
   const [pwOpen, setPwOpen] = useState(false);
+  const [pwCur, setPwCur] = useState('');
   const [pw1, setPw1] = useState('');
   const [pw2, setPw2] = useState('');
 
@@ -365,6 +367,7 @@ export function ProfileView({
                 type="button"
                 onClick={() => {
                   setPwOpen((v) => !v);
+                  setPwCur('');
                   setPw1('');
                   setPw2('');
                 }}
@@ -372,8 +375,12 @@ export function ProfileView({
                 className="w-full p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low"
               >
                 <div>
-                  <h2 className="text-[15px] font-semibold">{txt.changePassword}</h2>
-                  <p className="text-[12px] text-on-surface-variant">{txt.pwSub}</p>
+                  <h2 className="text-[15px] font-semibold">
+                    {user.hasPassword ? txt.changePassword : 'Thêm mật khẩu'}
+                  </h2>
+                  <p className="text-[12px] text-on-surface-variant">
+                    {user.hasPassword ? txt.pwSub : 'Đặt mật khẩu cho tài khoản Google'}
+                  </p>
                 </div>
                 <ChevronDown size={20} className={`text-on-surface-variant transition-transform duration-200 ${pwOpen ? 'rotate-180' : ''}`} />
               </button>
@@ -389,14 +396,26 @@ export function ProfileView({
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
-                        onChangePassword(pw1, pw2, () => {
+                        onChangePassword(user.hasPassword ? pwCur : '', pw1, pw2, () => {
                           setPwOpen(false);
+                          setPwCur('');
                           setPw1('');
                           setPw2('');
                         });
                       }}
                       className="px-4 pb-4 pt-3 border-t border-outline-variant/50 flex flex-col gap-2.5"
                     >
+                      {user.hasPassword && (
+                        <input
+                          type="password"
+                          required
+                          value={pwCur}
+                          onChange={(e) => setPwCur(e.target.value)}
+                          placeholder="Mật khẩu hiện tại"
+                          autoComplete="current-password"
+                          className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
+                        />
+                      )}
                       <input
                         type="password"
                         minLength={6}
@@ -404,6 +423,7 @@ export function ProfileView({
                         value={pw1}
                         onChange={(e) => setPw1(e.target.value)}
                         placeholder={txt.newPw}
+                        autoComplete="new-password"
                         className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
                       />
                       <input
@@ -413,6 +433,7 @@ export function ProfileView({
                         value={pw2}
                         onChange={(e) => setPw2(e.target.value)}
                         placeholder={txt.confirmPw}
+                        autoComplete="new-password"
                         className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
                       />
                       <button
@@ -446,14 +467,17 @@ export function ProfileView({
           </>
         )}
 
-        <footer className="pt-2 pb-1 flex flex-col items-center gap-1 text-[12px] text-on-surface-variant">
+        <footer className="pt-2 pb-1 flex flex-col items-center gap-2.5 text-[12px] text-on-surface-variant">
           {appVersion && (
             <button
               type="button"
               onClick={onCheckUpdate}
-              className="font-mono text-[11px] hover:text-primary cursor-pointer"
+              className="h-9 px-4 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
             >
-              v{appVersion} · {lang === 'en' ? 'Check for updates' : lang === 'ja' ? '更新を確認' : 'Kiểm tra cập nhật'}
+              <RefreshCw size={13} strokeWidth={2.2} />
+              <span className="font-mono">v{appVersion}</span>
+              <span>·</span>
+              <span>{lang === 'en' ? 'Check for updates' : lang === 'ja' ? '更新を確認' : 'Kiểm tra cập nhật'}</span>
             </button>
           )}
           <div className="flex items-center justify-center gap-2">

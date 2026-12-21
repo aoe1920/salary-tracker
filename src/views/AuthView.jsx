@@ -51,7 +51,7 @@ export function AuthView({
         <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
       </header>
 
-      <main className="flex-1 px-4 pt-4 pb-6 flex flex-col justify-center gap-5">
+      <main className="flex-1 px-4 pt-6 pb-6 flex flex-col justify-start gap-5">
         <div className="flex flex-col items-center text-center gap-2">
           <img src={appLogo} alt={txt.appName} className="w-14 h-14 rounded-[16px] object-cover" />
           <div>
@@ -94,15 +94,18 @@ export function AuthView({
             )}
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-semibold text-on-surface-variant">Email</span>
+              <span className="text-[12px] font-semibold text-on-surface-variant">
+                {tab === 'login' ? 'Tên đăng nhập hoặc email' : 'Email'}
+              </span>
               <input
-                type="email"
-                inputMode="email"
+                type={tab === 'login' ? 'text' : 'email'}
+                inputMode={tab === 'login' ? 'text' : 'email'}
+                autoCapitalize="none"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email"
-                autoComplete="email"
+                placeholder={tab === 'login' ? 'Tên đăng nhập hoặc email' : 'Email'}
+                autoComplete={tab === 'login' ? 'username' : 'email'}
                 className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </label>

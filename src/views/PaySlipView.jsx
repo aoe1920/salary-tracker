@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Copy, Download, Eye, EyeOff } from 'lucide-react';
 import appLogo from '@/assets/logo.png';
-import { GliderTabs, ThemeToggleButton } from '@/components/ui/primitives';
+import { ThemeToggleButton } from '@/components/ui/primitives';
 import {
   formatHoursLong,
   formatMoney,
@@ -380,7 +380,6 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, onCopy, onShare }) {
-  const [mode, setMode] = useState('detailed');
   const [showPay, setShowPay] = useState(true);
 
   const lang = state.settings.language;
@@ -412,17 +411,7 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
       </header>
 
       <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
-        <section className="flex items-center justify-between gap-2" aria-label="Pay slip options">
-          <GliderTabs
-            layoutId="slip-mode-glider"
-            size="sm"
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: 'detailed', label: txt.detailed },
-              { value: 'compact', label: txt.compact }
-            ]}
-          />
+        <section className="flex items-center justify-end gap-2" aria-label="Pay slip options">
           <button
             type="button"
             onClick={() => setShowPay((v) => !v)}
@@ -462,8 +451,7 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
             </p>
           </section>
 
-          {mode === 'detailed' && (
-            <section className="flex flex-col gap-2 pt-3 border-t border-outline-variant/60">
+          <section className="flex flex-col gap-2 pt-3 border-t border-outline-variant/60">
               <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.shiftBreakdown}</span>
               <div className="rounded-[12px] border border-outline-variant overflow-hidden">
                 <table className="w-full table-fixed border-collapse text-left">
@@ -528,7 +516,6 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
                 </table>
               </div>
             </section>
-          )}
 
           <footer className="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant/40">
             <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{txt.generated} {genDate}</span>
@@ -539,7 +526,7 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
         <section className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => onCopy({ mode, showPay })}
+            onClick={() => onCopy({ mode: 'detailed', showPay })}
             className="min-h-[44px] px-4 py-2.5 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center justify-center gap-2 text-[13px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
           >
             <Copy size={17} />
@@ -547,7 +534,7 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
           </button>
           <button
             type="button"
-            onClick={() => onShare({ mode, showPay })}
+            onClick={() => onShare({ mode: 'detailed', showPay })}
             className="min-h-[44px] px-4 py-2.5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center gap-2 text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95"
           >
             <Download size={17} />

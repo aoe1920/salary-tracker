@@ -683,19 +683,19 @@ export function App() {
                 });
                 const fname = `ShiftTable_${slugify(currentWeek.name)}.png`;
                 if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
-                  void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
                   showToast(fname, '', null, 'success');
+                  void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
                   return;
                 }
-                canvas.toBlob(async (blob) => {
-                  if (!blob) return;
-                  try {
-                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-                    showToast(txt.copyPng, '', null, 'success');
-                  } catch {
+                showToast(txt.copyPng, '', null, 'success');
+                canvas.toBlob((blob) => {
+                  if (!blob) {
                     void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
-                    showToast(fname, '', null, 'success');
+                    return;
                   }
+                  navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(() => {
+                    void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
+                  });
                 }, 'image/png');
               }}
               onShare={(opts) => {
@@ -762,13 +762,22 @@ export function App() {
                   }
                 });
               }}
-              onChangePassword={async (p1, p2, onDone) => {
+              onChangePassword={async (currentPw, p1, p2, onDone) => {
+                if (user?.hasPassword && !currentPw) {
+                  showToast('Vui lòng nhập mật khẩu hiện tại', '', null, 'error');
+                  return;
+                }
                 if (p1.length < 6 || p1 !== p2) {
                   showToast('Mật khẩu không khớp', '', null, 'error');
                   return;
                 }
                 try {
-                  await changeUserPassword(p1);
+                  const updated = await changeUserPassword(
+                    p1,
+                    currentPw,
+                    user?.hasPassword ? user.email : ''
+                  );
+                  if (updated) setUser(updated);
                   void hapticNotify('success');
                   onDone();
                   showToast(txt.savedToast, '', null, 'success');
@@ -981,6 +990,7 @@ export function App() {
         <SheetModal
           open={avatarModalOpen}
           onClose={() => setAvatarModalOpen(false)}
+          align="bottom"
           title={txt.chooseAvatar}
         >
           <div className="flex flex-col gap-2.5">
@@ -1061,6 +1071,7 @@ export function App() {
         <SheetModal
           open={Boolean(wpModal)}
           onClose={() => setWpModal(null)}
+          align="bottom"
           title={wpModal?.origName ? txt.editWp : txt.addWp}
         >
           <form onSubmit={handleSaveWp} className="flex flex-col gap-3">
@@ -1122,6 +1133,7 @@ export function App() {
         <SheetModal
           open={goalModalOpen}
           onClose={() => setGoalModalOpen(false)}
+          align="bottom"
           title={txt.setGoal}
         >
           <form onSubmit={handleSaveGoal} className="flex flex-col gap-3">
@@ -1167,6 +1179,7 @@ export function App() {
             setResetModalOpen(false);
             setResetEmail('');
           }}
+          align="bottom"
           title={txt.resetPassword}
           subtitle={txt.resetDesc}
         >

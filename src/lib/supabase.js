@@ -27,11 +27,12 @@ export function mapAuthUser(user) {
   const metaName = user.user_metadata?.username || user.user_metadata?.full_name || email.split('@')[0] || 'user';
   const username = String(metaName).trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24) || 'user';
   const isGoogleLinked = user.app_metadata?.provider === 'google' || Boolean(user.identities?.some((i) => i.provider === 'google'));
-  return { id: user.id, email, username, isGoogleLinked };
+  const hasPassword = Boolean(user.identities?.some((i) => i.provider === 'email')) || user.app_metadata?.provider === 'email';
+  return { id: user.id, email, username, isGoogleLinked, hasPassword };
 }
 
 export function toLoginEmail(identifier) {
-  const clean = String(identifier || '').trim().toLowerCase();
+  const clean = String(identifier || '').trim().toLowerCase().replace(/^@+/, '');
   if (clean.includes('@')) return clean;
   return `${clean.replace(/[^a-z0-9_.-]/g, '')}@salarytracker.local`;
 }
@@ -170,10 +171,24 @@ export async function sendPasswordReset(email) {
   if (error) throw new Error(error.message);
 }
 
-export async function changeUserPassword(newPassword) {
+export async function changeUserPassword(newPassword, currentPassword = '', email = '') {
   if (!supabase) throw new Error('Supabase chưa được cấu hình');
-  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (email) {
+    const { error: verifyErr } = await supabase.auth.signInWithPassword({
+      email: String(email).trim(),
+      password: currentPassword
+    });
+    if (verifyErr) throw new Error('Mật khẩu hiện tại không đúng');
+  }
+  const { data, error } = await supabase.auth.updateUser({ password: newPassword });
   if (error) throw new Error(error.message);
+  const mapped = mapAuthUser(data?.user || null);
+  if (mapped) {
+    const nextUser = { ...mapped, hasPassword: true };
+    await saveSessionUser(nextUser);
+    return nextUser;
+  }
+  return null;
 }
 
 export async function signOutAccount() {
