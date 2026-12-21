@@ -201,7 +201,7 @@ export function ProfileView({
                   devTapRef.current.count = 1;
                 }
                 devTapRef.current.lastAt = now;
-                if (devTapRef.current.count >= 7) {
+                if (devTapRef.current.count >= 12) {
                   devTapRef.current = { count: 0, lastAt: 0 };
                   onOpenDevTools?.();
                   return;
