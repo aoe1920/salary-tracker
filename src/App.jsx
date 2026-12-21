@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Briefcase, Coffee, Shuffle, Smile, Star, Trash2, User, Zap } from 'lucide-react';
 import { LegalModal } from '@/components/LegalModal';
+import { UpdateModal } from '@/components/UpdateModal';
 import { BottomBar, SheetModal, ToastBar } from '@/components/ui/primitives';
 import {
   WORKPLACE_PALETTES,
@@ -59,6 +60,12 @@ import {
   signOutAccount,
   supabase
 } from '@/lib/supabase';
+import {
+  APP_VERSION,
+  checkForAppUpdate,
+  installAppUpdate,
+  skipUpdateVersion
+} from '@/lib/updater';
 import { AnalyticsView } from '@/views/AnalyticsView';
 import { AuthView } from '@/views/AuthView';
 import { DashboardView } from '@/views/DashboardView';
@@ -104,6 +111,11 @@ export function App() {
   const [goalPeriod, setGoalPeriod] = useState('monthly');
   const [goalAmount, setGoalAmount] = useState('');
   const [resetEmail, setResetEmail] = useState('');
+
+  const [updateInfo, setUpdateInfo] = useState(null);
+  const [updateDownloading, setUpdateDownloading] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState(0);
+  const [updateError, setUpdateError] = useState('');
 
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
@@ -199,6 +211,11 @@ export function App() {
       const pick = sessionUser ? getLatestWeek(loaded.weeks) : matched || getLatestWeek(loaded.weeks) || loaded.weeks[0];
       setCurrentWeekId(pick.id);
       setReady(true);
+
+      const available = await checkForAppUpdate({ force: false });
+      if (mounted && available) {
+        setUpdateInfo(available);
+      }
     })();
 
     const sub = supabase
@@ -771,6 +788,25 @@ export function App() {
                   }
                 });
               }}
+              appVersion={APP_VERSION}
+              onCheckUpdate={() => {
+                void (async () => {
+                  const found = await checkForAppUpdate({ force: true });
+                  if (found) {
+                    setUpdateError('');
+                    setUpdateProgress(0);
+                    setUpdateInfo(found);
+                  } else {
+                    const msg =
+                      state.settings.language === 'en'
+                        ? `Up to date (v${APP_VERSION})`
+                        : state.settings.language === 'ja'
+                          ? `最新バージョンです (v${APP_VERSION})`
+                          : `Đang dùng bản mới nhất (v${APP_VERSION})`;
+                    showToast(msg, '', null, 'success');
+                  }
+                })();
+              }}
             />
           )}
 
@@ -1125,6 +1161,51 @@ export function App() {
         </SheetModal>
 
         <LegalModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
+
+        <UpdateModal
+          update={updateInfo}
+          lang={state.settings.language}
+          downloading={updateDownloading}
+          progress={updateProgress}
+          error={updateError}
+          onSkip={() => {
+            if (updateInfo?.version) void skipUpdateVersion(updateInfo.version);
+            setUpdateInfo(null);
+            setUpdateError('');
+            setUpdateProgress(0);
+          }}
+          onLater={() => {
+            setUpdateInfo(null);
+            setUpdateError('');
+            setUpdateProgress(0);
+          }}
+          onUpdate={() => {
+            if (!updateInfo) return;
+            setUpdateDownloading(true);
+            setUpdateError('');
+            setUpdateProgress(0);
+            void (async () => {
+              try {
+                const res = await installAppUpdate(updateInfo, (p) => {
+                  if (typeof p?.percent === 'number') setUpdateProgress(p.percent);
+                });
+                if (res?.needsPermission) {
+                  setUpdateError(
+                    state.settings.language === 'en'
+                      ? 'Allow installing unknown apps, then tap Update again.'
+                      : 'Hãy cấp quyền cài đặt ứng dụng, sau đó bấm Cập nhật lại.'
+                  );
+                } else if (res?.openedBrowser) {
+                  setUpdateInfo(null);
+                }
+              } catch (err) {
+                setUpdateError(err?.message || 'Download failed');
+              } finally {
+                setUpdateDownloading(false);
+              }
+            })();
+          }}
+        />
 
         <ToastBar
           toast={toast}

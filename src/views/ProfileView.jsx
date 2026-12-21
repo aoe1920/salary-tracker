@@ -52,7 +52,9 @@ export function ProfileView({
   onDeleteWp,
   onChangePassword,
   onSignOut,
-  onDeleteAccount
+  onDeleteAccount,
+  appVersion,
+  onCheckUpdate
 }) {
   const [editingUsername, setEditingUsername] = useState(false);
   const [usernameDraft, setUsernameDraft] = useState(user?.username || 'guest');
@@ -455,12 +457,23 @@ export function ProfileView({
           </>
         )}
 
-        <footer className="pt-2 pb-1 flex items-center justify-center gap-2 text-[12px] text-on-surface-variant">
-          <span>© 2026 Salary Tracker</span>
-          <span>·</span>
-          <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:text-on-surface">
-            aoe1920
-          </a>
+        <footer className="pt-2 pb-1 flex flex-col items-center gap-1 text-[12px] text-on-surface-variant">
+          {appVersion && (
+            <button
+              type="button"
+              onClick={onCheckUpdate}
+              className="font-mono text-[11px] hover:text-primary cursor-pointer"
+            >
+              v{appVersion} · {lang === 'en' ? 'Check for updates' : lang === 'ja' ? '更新を確認' : 'Kiểm tra cập nhật'}
+            </button>
+          )}
+          <div className="flex items-center justify-center gap-2">
+            <span>© 2026 Salary Tracker</span>
+            <span>·</span>
+            <a href="https://github.com/aoe1920" target="_blank" rel="noopener noreferrer" className="hover:text-on-surface">
+              aoe1920
+            </a>
+          </div>
         </footer>
       </main>
     </motion.div>
