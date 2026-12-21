@@ -99,14 +99,12 @@ export function DevToolsModal({ open, onClose, appVersion, lang = 'vi', onClearT
     { label: 'Local storage', value: `${storageKb} KB` }
   ];
 
-  const modalTitle =
-    lang === 'en' ? 'Technical profile' : lang === 'ja' ? '技術情報' : 'Hồ sơ kỹ thuật';
   const clearLabel =
     lang === 'en' ? 'Clear temp cache' : lang === 'ja' ? '一時キャッシュを削除' : 'Xóa cache tạm';
 
   return (
-    <SheetModal open={open} onClose={onClose} align="bottom" title={modalTitle}>
-      <div className="rounded-[14px] bg-surface-low border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-y-auto max-h-[52dvh] no-scrollbar">
+    <SheetModal open={open} onClose={onClose} align="bottom">
+      <div className="min-h-0 flex-1 rounded-[14px] bg-surface-low border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-y-auto touch-pan-y overscroll-contain max-h-[52dvh] no-scrollbar">
         {infoRows.map((row) => (
           <div key={row.label} className="px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12px]">
             <span className="text-on-surface-variant font-medium shrink-0">{row.label}</span>

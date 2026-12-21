@@ -792,7 +792,6 @@ export function App() {
           theme={theme}
           onToggleTheme={handleToggleTheme}
           logoHidden={showSplash}
-          logoSharedHidden={authOpen}
         />
         <AnimatePresence mode="wait" custom={navDir}>
           {view === 'dashboard' && (
@@ -1120,9 +1119,8 @@ export function App() {
           open={allWeeksOpen}
           onClose={() => setAllWeeksOpen(false)}
           align="bottom"
-          title={txt.allWeeksTitle}
         >
-          <div className="overflow-y-auto flex flex-col gap-2 max-h-[60dvh] no-scrollbar">
+          <div className="min-h-0 flex-1 overflow-y-auto touch-pan-y overscroll-contain flex flex-col gap-2 max-h-[60dvh] no-scrollbar">
             {[...state.weeks].reverse().map((w) => {
               const wt = getWeekTotals(w, state.settings);
               const active = w.id === currentWeek.id;
@@ -1150,7 +1148,6 @@ export function App() {
           open={editWeekOpen}
           onClose={() => setEditWeekOpen(false)}
           align="bottom"
-          title={txt.editWeek}
         >
           <form onSubmit={handleSaveEditWeek} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1">
@@ -1187,7 +1184,6 @@ export function App() {
           open={avatarModalOpen}
           onClose={() => setAvatarModalOpen(false)}
           align="bottom"
-          title={txt.chooseAvatar}
         >
           <div className="flex flex-col gap-2.5">
             <label className="min-h-[46px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]">
@@ -1253,7 +1249,6 @@ export function App() {
           open={Boolean(wpModal)}
           onClose={() => setWpModal(null)}
           align="bottom"
-          title={wpModal?.origName ? txt.editWp : txt.addWp}
         >
           <form onSubmit={handleSaveWp} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1">
@@ -1330,7 +1325,6 @@ export function App() {
           open={goalModalOpen}
           onClose={() => setGoalModalOpen(false)}
           align="bottom"
-          title={txt.setGoal}
         >
           <form onSubmit={handleSaveGoal} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1">
@@ -1385,7 +1379,6 @@ export function App() {
             setResetEmail('');
           }}
           align="bottom"
-          title={txt.resetPassword}
         >
           <form
             onSubmit={(e) => {

@@ -1,3 +1,5 @@
-- Ẩn hoàn toàn icon trên Header ngay từ frame đầu lúc mở ứng dụng cho tới khi icon Splash bay về đúng vị trí
-- Chuyển màn hình Đăng nhập / Đăng ký sang dạng bottom sheet, giữ Header phía sau để icon bay mượt từ Header xuống sheet và quay lại khi đóng
-- Chuyển màn hình Thêm ca / Sửa ca sang dạng bottom sheet đồng bộ, không mất dữ liệu đang nhập khi có đồng bộ ngầm
+- Xóa logo và tiêu đề trong bottom sheet Đăng nhập / Đăng ký
+- Bỏ toàn bộ tiêu đề trên tất cả hộp thoại bottom sheet cho gọn gàng đồng bộ
+- Khắc phục triệt để icon header hiện sẵn lúc khởi động (chỉ mount icon sau khi Splash bay về đích)
+- Sửa lỗi không cuộn được trong bottom sheet Thêm ca / Sửa ca và các sheet có danh sách dài
+- Tối ưu chuyển động mở/đóng bottom sheet và chuyển tab mượt mà hơn trên Android

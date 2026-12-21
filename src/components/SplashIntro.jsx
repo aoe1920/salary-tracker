@@ -52,7 +52,7 @@ export function SplashIntro({ onDone }) {
     const t2 = setTimeout(() => {
       setPhase('done');
       doneRef.current?.();
-    }, 2680);
+    }, 2440);
 
     return () => {
       clearTimeout(t1);

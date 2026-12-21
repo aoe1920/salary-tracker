@@ -66,7 +66,6 @@ export function LegalModal({ open, onClose }) {
       open={open}
       onClose={onClose}
       align="bottom"
-      title="Điều khoản và chính sách"
     >
       <GliderTabs
         layoutId="legal-tab-glider"
@@ -78,7 +77,7 @@ export function LegalModal({ open, onClose }) {
           { value: 'privacy', label: 'Chính sách bảo mật' }
         ]}
       />
-      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-3 max-h-[58dvh] pr-0.5 no-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto touch-pan-y overscroll-contain flex flex-col gap-3 max-h-[58dvh] pr-0.5 no-scrollbar">
         {cards.map((card) => (
           <article
             key={card.num}

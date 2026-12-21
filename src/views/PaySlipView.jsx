@@ -395,7 +395,6 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
   const txt = t(lang);
   const withPayLabel = lang === 'en' ? 'With pay column' : lang === 'ja' ? '給与列あり' : 'Kèm cột lương';
   const withoutPayLabel = lang === 'en' ? 'Without pay column' : lang === 'ja' ? '給与列なし' : 'Không kèm cột lương';
-  const exportTitle = exportAction === 'copy' ? txt.copyPng : txt.sharePng;
   const totals = getWeekTotals(currentWeek, state.settings);
   const genDate = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
     day: '2-digit',
@@ -405,11 +404,10 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
 
   return (
     <motion.main
-      initial={{ opacity: 0, x: direction * 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: direction * -16 }}
-      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3"
+      initial={{ opacity: 0, x: direction * 12 }}
+      animate={{ opacity: 1, x: 0, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
+      exit={{ opacity: 0, x: direction * -10, transition: { duration: 0.11, ease: [0.4, 0, 1, 1] } }}
+      className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3 will-change-transform"
     >
 
         <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
@@ -516,7 +514,6 @@ export function PaySlipView({ direction = 0, state, currentWeek, onCopy, onShare
           open={Boolean(exportAction)}
           onClose={() => setExportAction(null)}
           align="bottom"
-          title={exportTitle}
         >
           <div className="flex flex-col gap-2.5">
             <button

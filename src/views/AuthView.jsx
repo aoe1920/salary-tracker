@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2 } from 'lucide-react';
-import appLogo from '@/assets/logo.png';
 import { GliderTabs, PasswordField, SheetModal } from '@/components/ui/primitives';
 import { t } from '@/lib/i18n';
 
@@ -34,18 +33,7 @@ export function AuthView({
 
   return (
     <SheetModal open={open} onClose={onClose} align="bottom" className="max-h-[90dvh] p-4 gap-3">
-      <div className="overflow-y-auto no-scrollbar overscroll-contain flex flex-col gap-4 pb-1">
-        <div className="flex flex-col items-center text-center gap-2 pt-1">
-          <motion.img
-            layoutId="app-brand-logo"
-            src={appLogo}
-            alt={txt.appName}
-            transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
-            className="w-14 h-14 rounded-[16px] object-cover shadow-sm"
-          />
-          <h2 className="font-display text-[20px] font-semibold leading-tight">{txt.appName}</h2>
-        </div>
-
+      <div className="min-h-0 flex-1 overflow-y-auto no-scrollbar overscroll-contain touch-pan-y flex flex-col gap-4 pb-2">
         <GliderTabs
           layoutId="auth-tab-glider"
           value={tab}

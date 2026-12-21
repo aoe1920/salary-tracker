@@ -105,10 +105,9 @@ export function ShiftFormView({
       open={open}
       onClose={onClose}
       align="bottom"
-      title={isEdit ? txt.editShift : txt.addShift}
       className="max-h-[90dvh] p-4 gap-3"
     >
-      <form onSubmit={handleSubmit} className="overflow-y-auto no-scrollbar overscroll-contain flex flex-col gap-3 pb-1">
+      <form onSubmit={handleSubmit} className="min-h-0 flex-1 overflow-y-auto no-scrollbar overscroll-contain touch-pan-y flex flex-col gap-3 pb-2">
         <section className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
           <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
 

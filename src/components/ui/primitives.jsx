@@ -83,20 +83,17 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
   );
 }
 
-export function TabHeader({ title, subtitle, theme, onToggleTheme, logoHidden = false, logoSharedHidden = false }) {
+export function TabHeader({ title, subtitle, theme, onToggleTheme, logoHidden = false }) {
   return (
     <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/90 backdrop-blur-md border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
-        {logoSharedHidden ? (
-          <span className="w-9 h-9 rounded-[10px] shrink-0" aria-hidden="true" />
+        {logoHidden ? (
+          <div data-app-logo="header" className="w-9 h-9 rounded-[10px] shrink-0" aria-hidden="true" />
         ) : (
-          <motion.img
-            layoutId="app-brand-logo"
+          <img
             src={appLogo}
             alt=""
             data-app-logo="header"
-            style={logoHidden ? { visibility: 'hidden' } : undefined}
-            transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
             className="w-9 h-9 rounded-[10px] shrink-0 object-cover"
           />
         )}
@@ -303,9 +300,8 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
       {open && (
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.14 }}
+          animate={{ opacity: 1, transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
           onClick={(e) => {
             if (e.target !== e.currentTarget) return;
             if (dismissKeyboardIfOpen() || Date.now() - lastKeyboardDismissAt < 350) return;
@@ -315,39 +311,44 @@ export function SheetModal({ open, onClose, title, align = 'center', children, m
             if (e.target === e.currentTarget) e.preventDefault();
           }}
           className={cn(
-            'fixed inset-0 z-[55] flex justify-center bg-[var(--scrim)] backdrop-blur-[2px] overscroll-none',
+            'fixed inset-0 z-[55] flex justify-center bg-[var(--scrim)] overscroll-none',
             align === 'bottom' ? 'items-end sm:items-center' : 'items-center px-4'
           )}
         >
           <motion.div
-            initial={align === 'bottom' ? { y: 36, opacity: 0.85 } : { scale: 0.95, opacity: 0 }}
-            animate={align === 'bottom' ? { y: 0, opacity: 1 } : { scale: 1, opacity: 1 }}
-            exit={align === 'bottom' ? { y: 28, opacity: 0 } : { scale: 0.96, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
+            initial={align === 'bottom' ? { y: '100%' } : { scale: 0.94, opacity: 0 }}
+            animate={
+              align === 'bottom'
+                ? { y: 0, transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }
+                : { scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 420, damping: 32, mass: 0.72 } }
+            }
+            exit={
+              align === 'bottom'
+                ? { y: '100%', transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }
+                : { scale: 0.95, opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }
+            }
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             className={cn(
-              'w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3 overscroll-contain',
-              align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[85dvh]' : `${maxWidth} rounded-[24px]`,
+              'w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3 overscroll-contain will-change-transform',
+              align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[88dvh] overflow-hidden' : `${maxWidth} rounded-[24px]`,
               className
             )}
           >
-            {title && (
+            {title && align !== 'bottom' && (
               <header className="shrink-0 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <h2 className="font-display text-[18px] font-semibold leading-tight">{title}</h2>
                 </div>
-                {align !== 'bottom' && (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Close"
-                    className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer shrink-0"
-                  >
-                    <X size={18} strokeWidth={1.9} />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close"
+                  className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer shrink-0"
+                >
+                  <X size={18} strokeWidth={1.9} />
+                </button>
               </header>
             )}
             {children}

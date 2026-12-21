@@ -59,7 +59,7 @@ export function AvatarCropModal({ src, onClose, onSave, saveLabel, title }) {
   };
 
   return (
-    <SheetModal open={Boolean(src)} onClose={onClose} align="bottom" title={title}>
+    <SheetModal open={Boolean(src)} onClose={onClose} align="bottom">
       <div className="flex flex-col items-center gap-4">
         <div
           className="relative w-56 h-56 rounded-full overflow-hidden bg-surface-container border-2 border-primary/40 touch-none select-none cursor-grab active:cursor-grabbing"
