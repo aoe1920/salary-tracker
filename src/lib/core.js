@@ -176,6 +176,11 @@ export function formatHoursLong(hours) {
   return `${Math.floor(totalMins / 60)}h ${String(totalMins % 60).padStart(2, '0')}m`;
 }
 
+export function formatHoursColon(hours) {
+  const totalMins = Math.max(0, Math.round((Number(hours) || 0) * 60));
+  return `${String(Math.floor(totalMins / 60)).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')}`;
+}
+
 export function parseSmartTime(raw) {
   const str = String(raw || '').trim().toLowerCase();
   if (!str) return null;

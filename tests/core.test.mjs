@@ -4,6 +4,7 @@ import {
   buildCsvContent,
   calculateHoursDiff,
   createEmptyState,
+  formatHoursColon,
   getFirstUnusedPaletteId,
   getMonthlySeries,
   getShiftEarnings,
@@ -101,4 +102,10 @@ test('workplace colors resolve by id or hex and avoid collisions', () => {
   assert.equal(getWorkplaceColor('Shop', settings).id, 'teal');
   const nextFree = getFirstUnusedPaletteId(['Cafe', 'Shop'], settings.workplaceColors);
   assert.equal(nextFree, 'sky');
+});
+
+test('formatHoursColon formats decimal hours as HH:MM', () => {
+  assert.equal(formatHoursColon(0), '00:00');
+  assert.equal(formatHoursColon(3.5), '03:30');
+  assert.equal(formatHoursColon(16.42), '16:25');
 });

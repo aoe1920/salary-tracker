@@ -4,6 +4,7 @@ import { Copy, Download } from 'lucide-react';
 import { Eye, EyeOff } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import {
+  formatHoursColon,
   formatHoursLong,
   formatMoney,
   getShiftEarnings,
@@ -47,13 +48,14 @@ export function renderPaySlipTableCanvas(state, week, opts) {
   const headFg = dark ? '#e3e3e3' : '#f8f9fa';
   const footBg = dark ? '#28292c' : '#f1f3f4';
 
-  const shiftW = tableW * (showPay ? 0.40 : 0.52);
-  const inW = tableW * (showPay ? 0.17 : 0.24);
-  const outW = tableW * (showPay ? 0.17 : 0.24);
+  const shiftW = tableW * (showPay ? 0.30 : 0.40);
+  const inW = tableW * (showPay ? 0.15 : 0.20);
+  const outW = tableW * (showPay ? 0.15 : 0.20);
+  const hoursW = tableW * (showPay ? 0.15 : 0.20);
   const x0 = outerPad;
   const colInCenterX = x0 + shiftW + inW / 2;
   const colOutCenterX = x0 + shiftW + inW + outW / 2;
-  const colTimeCenterX = x0 + shiftW + (inW + outW) / 2;
+  const colHoursCenterX = x0 + shiftW + inW + outW + hoursW / 2;
   const colRightX = x0 + tableW - 18;
 
   ctx.fillStyle = bg;
@@ -76,6 +78,7 @@ export function renderPaySlipTableCanvas(state, week, opts) {
   ctx.textAlign = 'center';
   ctx.fillText(txt.colIn, colInCenterX, y + 26);
   ctx.fillText(txt.colOut, colOutCenterX, y + 26);
+  ctx.fillText(txt.colHours, colHoursCenterX, y + 26);
   if (showPay) {
     ctx.textAlign = 'right';
     ctx.fillText(txt.colPay, colRightX, y + 26);
@@ -119,6 +122,8 @@ export function renderPaySlipTableCanvas(state, week, opts) {
       ctx.font = '500 13px monospace';
       ctx.fillText(s.start, colInCenterX, y + 28);
       ctx.fillText(s.end, colOutCenterX, y + 28);
+      ctx.fillStyle = fg;
+      ctx.fillText(formatHoursColon(s.hours), colHoursCenterX, y + 28);
       if (showPay) {
         ctx.fillStyle = moneyFg;
         ctx.textAlign = 'right';
@@ -141,10 +146,10 @@ export function renderPaySlipTableCanvas(state, week, opts) {
   ctx.fillStyle = fg;
   ctx.font = '700 13px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`${txt.totalLabel} · ${totals.shiftCount} ${txt.shifts.toLowerCase()}`, x0 + 18, y + 27);
+  ctx.fillText(txt.totalLabel, x0 + 18, y + 27);
   ctx.font = '600 13px monospace';
   ctx.textAlign = 'center';
-  ctx.fillText(formatHoursLong(totals.hours), colTimeCenterX, y + 27);
+  ctx.fillText(formatHoursColon(totals.hours), colHoursCenterX, y + 27);
   if (showPay) {
     ctx.fillStyle = moneyFg;
     ctx.textAlign = 'right';
@@ -282,12 +287,13 @@ export function renderPaySlipCanvas(state, week, opts) {
   if (rows.length > 0) {
     const tx = pad + 26;
     const tw = cw - 52;
-    const shiftW = tw * (showPay ? 0.40 : 0.52);
-    const inW = tw * (showPay ? 0.17 : 0.24);
-    const outW = tw * (showPay ? 0.17 : 0.24);
+    const shiftW = tw * (showPay ? 0.30 : 0.40);
+    const inW = tw * (showPay ? 0.15 : 0.20);
+    const outW = tw * (showPay ? 0.15 : 0.20);
+    const hoursW = tw * (showPay ? 0.15 : 0.20);
     const colInX = tx + shiftW + inW / 2;
     const colOutX = tx + shiftW + inW + outW / 2;
-    const colTimeCenterX = tx + shiftW + (inW + outW) / 2;
+    const colHoursX = tx + shiftW + inW + outW + hoursW / 2;
     const colRightX = tx + tw - 16;
 
     ctx.fillStyle = dark ? '#333538' : '#202124';
@@ -299,6 +305,7 @@ export function renderPaySlipCanvas(state, week, opts) {
     ctx.textAlign = 'center';
     ctx.fillText(txt.colIn, colInX, y + 21);
     ctx.fillText(txt.colOut, colOutX, y + 21);
+    ctx.fillText(txt.colHours, colHoursX, y + 21);
     if (showPay) {
       ctx.textAlign = 'right';
       ctx.fillText(txt.colPay, colRightX, y + 21);
@@ -325,6 +332,8 @@ export function renderPaySlipCanvas(state, week, opts) {
       ctx.font = '500 12px monospace';
       ctx.fillText(s.start, colInX, y + 27);
       ctx.fillText(s.end, colOutX, y + 27);
+      ctx.fillStyle = fg;
+      ctx.fillText(formatHoursColon(s.hours), colHoursX, y + 27);
       if (showPay) {
         ctx.fillStyle = moneyFg;
         ctx.textAlign = 'right';
@@ -339,10 +348,10 @@ export function renderPaySlipCanvas(state, week, opts) {
     ctx.fill();
     ctx.fillStyle = fg;
     ctx.font = '700 12px sans-serif';
-    ctx.fillText(`${txt.totalLabel} · ${totals.shiftCount} ${txt.shifts.toLowerCase()}`, tx + 16, y + 24);
+    ctx.fillText(txt.totalLabel, tx + 16, y + 24);
     ctx.textAlign = 'center';
     ctx.font = '600 12px monospace';
-    ctx.fillText(formatHoursLong(totals.hours), colTimeCenterX, y + 24);
+    ctx.fillText(formatHoursColon(totals.hours), colHoursX, y + 24);
     if (showPay) {
       ctx.fillStyle = moneyFg;
       ctx.textAlign = 'right';
@@ -418,23 +427,25 @@ export function PaySlipView({ state, currentWeek, onCopy, onShare }) {
               <div className="rounded-[12px] border border-outline-variant overflow-hidden">
                 <table className="w-full table-fixed border-collapse text-left">
                   <colgroup>
-                    <col style={{ width: showPay ? '40%' : '52%' }} />
-                    <col style={{ width: showPay ? '17%' : '24%' }} />
-                    <col style={{ width: showPay ? '17%' : '24%' }} />
-                    {showPay && <col style={{ width: '26%' }} />}
+                    <col style={{ width: showPay ? '30%' : '40%' }} />
+                    <col style={{ width: showPay ? '15%' : '20%' }} />
+                    <col style={{ width: showPay ? '15%' : '20%' }} />
+                    <col style={{ width: showPay ? '15%' : '20%' }} />
+                    {showPay && <col style={{ width: '25%' }} />}
                   </colgroup>
                   <thead>
                     <tr className="bg-on-surface text-surface dark:bg-surface-high dark:text-on-surface">
                       <th className="py-2 px-2.5 text-[12px] font-semibold">{txt.shifts}</th>
                       <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colIn}</th>
                       <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colOut}</th>
+                      <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colHours}</th>
                       {showPay && <th className="py-2 px-2.5 text-[12px] font-semibold text-right">{txt.colPay}</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-outline-variant/40">
                     {currentWeek.shifts.length === 0 ? (
                       <tr>
-                        <td colSpan={showPay ? 4 : 3} className="py-4 text-center text-[12px] text-on-surface-variant">
+                        <td colSpan={showPay ? 5 : 4} className="py-4 text-center text-[12px] text-on-surface-variant">
                           {txt.emptyShiftsTitle}
                         </td>
                       </tr>
@@ -454,6 +465,7 @@ export function PaySlipView({ state, currentWeek, onCopy, onShare }) {
                             </td>
                             <td className="py-2 px-1 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.start}</td>
                             <td className="py-2 px-1 font-mono text-[12px] text-on-surface-variant text-center tabular-nums">{s.end}</td>
+                            <td className="py-2 px-1 font-mono text-[12px] text-on-surface text-center tabular-nums">{formatHoursColon(s.hours)}</td>
                             {showPay && (
                               <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(earned, cur)}</td>
                             )}
@@ -464,11 +476,11 @@ export function PaySlipView({ state, currentWeek, onCopy, onShare }) {
                   </tbody>
                   <tfoot>
                     <tr className="bg-surface-low border-t border-outline-variant">
-                      <td className="py-2 px-2.5 text-[12px] font-semibold truncate">
-                        {txt.totalLabel} · {totals.shiftCount} {txt.shifts.toLowerCase()}
+                      <td colSpan={3} className="py-2 px-2.5 text-[12px] font-semibold truncate">
+                        {txt.totalLabel}
                       </td>
-                      <td colSpan={2} className="py-2 px-1 font-mono text-[12px] text-center tabular-nums">
-                        {formatHoursLong(totals.hours)}
+                      <td className="py-2 px-1 font-mono text-[12px] font-semibold text-center tabular-nums">
+                        {formatHoursColon(totals.hours)}
                       </td>
                       {showPay && (
                         <td className="py-2 px-2.5 font-mono text-[12px] font-semibold text-right tabular-nums whitespace-nowrap text-secondary">{formatMoney(totals.salary, cur)}</td>
