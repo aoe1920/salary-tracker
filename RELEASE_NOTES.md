@@ -1,1 +1,3 @@
-- Sửa lỗi lóe tối rồi mới sáng khi mở app ở chủ đề sáng trên máy đang bật Dark Mode hệ thống (script khởi động chỉ bật .dark khi người dùng đã chọn dark)
+- Đổi nút Xóa tuần thành dạng chữ nền đỏ đồng bộ và bằng kích thước nút Lưu tuần (bố cục 2 cột giống Xóa ca)
+- Cải thiện animation biểu đồ Xu hướng 7 ngày khi chuyển tuần (các cột nâng hạ nhịp nhàng bằng spring)
+- Bottom sheet cập nhật hiển thị rõ tên phiên bản mới ngay trên tiêu đề và bỏ dòng "Có gì mới?"

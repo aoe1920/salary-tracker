@@ -17,7 +17,6 @@ export function UpdateModal({
   const isJa = lang === 'ja';
 
   const title = isEn ? 'Update available' : isJa ? 'アップデートがあります' : 'Có bản cập nhật mới';
-  const whatsNewTitle = isEn ? "What's new?" : isJa ? '新機能' : 'Có gì mới?';
   const fallbackNote = isEn
     ? 'Performance improvements and bug fixes.'
     : isJa
@@ -44,25 +43,24 @@ export function UpdateModal({
           <div className="flex items-center gap-3">
             <img src={appLogo} alt="Salary Tracker" className="w-11 h-11 rounded-[12px] shrink-0 object-cover" />
             <div className="min-w-0">
-              <h2 className="font-display text-[19px] font-bold leading-tight">{title}</h2>
+              <h2 className="font-display text-[19px] font-bold leading-tight">
+                {title} {update.version ? `v${update.version.replace(/^v/i, '')}` : ''}
+              </h2>
               <p className="font-mono text-[12px] text-on-surface-variant tabular-nums mt-0.5">
-                Salary Tracker {update.version}
+                Salary Tracker{update.version ? ` v${update.version.replace(/^v/i, '')}` : ''}
                 {update.sizeLabel ? ` · ${update.sizeLabel}` : ''}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <p className="text-[13px] font-semibold">{whatsNewTitle}</p>
-            <ul className="max-h-[34dvh] overflow-y-auto no-scrollbar flex flex-col gap-1.5 pr-1">
-              {(update.notes.length > 0 ? update.notes : [fallbackNote]).map((item, idx) => (
-                <li key={`${idx}-${item}`} className="flex items-start gap-2 text-[13px] text-on-surface-variant leading-relaxed">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 mt-2" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="max-h-[34dvh] overflow-y-auto no-scrollbar flex flex-col gap-1.5 pr-1">
+            {(update.notes.length > 0 ? update.notes : [fallbackNote]).map((item, idx) => (
+              <li key={`${idx}-${item}`} className="flex items-start gap-2 text-[13px] text-on-surface-variant leading-relaxed">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 mt-2" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
 
           {downloading && (
             <div className="flex flex-col gap-1.5">

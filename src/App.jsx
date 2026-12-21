@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { Check, Trash2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { AvatarCropModal } from '@/components/AvatarCropModal';
 import { DevToolsModal } from '@/components/DevToolsModal';
 import { LegalModal } from '@/components/LegalModal';
@@ -1215,18 +1215,17 @@ export function App() {
                 className={INPUT_CLASS}
               />
             </label>
-            <footer className="flex items-center gap-2 pt-1">
+            <footer className="grid grid-cols-2 gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => handleDeleteWeek(currentWeek.id)}
-                aria-label={txt.delete}
-                className="w-11 h-11 rounded-full bg-error text-surface inline-flex items-center justify-center shrink-0 cursor-pointer hover:opacity-90 active:scale-95"
+                className="min-h-[44px] px-4 py-2.5 rounded-full bg-error text-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
-                <Trash2 size={17} />
+                {txt.delete}
               </button>
               <button
                 type="submit"
-                className="flex-1 min-h-[44px] rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.saveWeek}
               </button>

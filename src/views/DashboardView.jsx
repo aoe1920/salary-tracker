@@ -190,16 +190,14 @@ export function DashboardView({
                 const isPeak = hasData && d.salary === peakSalary;
                 return (
                   <div key={d.day} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                    {hasData ? (
-                      <motion.div
-                        initial={{ height: 0 }}
-                        animate={{ height: `${pct}%` }}
-                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                        className="w-full rounded-[10px] bg-primary"
-                      />
-                    ) : (
-                      <div className="w-full rounded-full bg-surface-high" style={{ height: 4 }} />
-                    )}
+                    <motion.div
+                      initial={false}
+                      animate={{ height: hasData ? `${pct}%` : '4px' }}
+                      transition={{ type: 'spring', stiffness: 260, damping: 26, mass: 0.72 }}
+                      className={`w-full transition-colors duration-200 ${
+                        hasData ? 'rounded-[10px] bg-primary' : 'rounded-full bg-surface-high'
+                      }`}
+                    />
                     <span className={`font-mono text-[12px] ${isPeak ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
                       {DAY_LABELS[lang][d.day]}
                     </span>
