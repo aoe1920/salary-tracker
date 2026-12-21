@@ -1,4 +1,4 @@
-- Đưa thẻ Kiểm tra cập nhật lên ngay dưới thẻ Hồ sơ người dùng
-- Giữ trạng thái Mới nhất sau khi tự động kiểm tra và khóa bấm khi đang kiểm tra
-- Bỏ dấu ba chấm trên nút Đang tải trong hộp thoại cập nhật
-- Làm gọn phần giấy phép trong README
+- Thêm cột Giờ định dạng HH:MM và bỏ số ca trong bảng phiếu lương
+- Bỏ nút Đồng bộ thủ công vì ứng dụng đã tự đồng bộ sau mọi thao tác
+- Gỡ khóa thẻ Kiểm tra cập nhật khi đang ở bản mới nhất
+- Thêm easter egg Hồ sơ kỹ thuật & Developer Diagnostics khi chạm liên tiếp 7 lần vào thẻ Kiểm tra cập nhật

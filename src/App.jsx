@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Camera, Check, ImagePlus, Trash2 } from 'lucide-react';
+import { DevToolsModal } from '@/components/DevToolsModal';
 import { LegalModal } from '@/components/LegalModal';
 import { SplashIntro } from '@/components/SplashIntro';
 import { UpdateModal } from '@/components/UpdateModal';
@@ -149,6 +150,7 @@ export function App() {
   const [goalModalOpen, setGoalModalOpen] = useState(false);
   const [resetModalOpen, setResetModalOpen] = useState(false);
   const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [devToolsOpen, setDevToolsOpen] = useState(false);
 
   const [ewName, setEwName] = useState('');
   const [ewStart, setEwStart] = useState('');
@@ -193,6 +195,7 @@ export function App() {
     setGoalModalOpen(false);
     setResetModalOpen(false);
     setLegalModalOpen(false);
+    setDevToolsOpen(false);
     setResetEmail('');
   }, []);
 
@@ -952,6 +955,10 @@ export function App() {
                 setUpdateStatus('up-to-date');
                 return false;
               }}
+              onOpenDevTools={() => {
+                void hapticNotify('success');
+                setDevToolsOpen(true);
+              }}
             />
           )}
 
@@ -1383,6 +1390,36 @@ export function App() {
         </SheetModal>
 
         <LegalModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
+
+        <DevToolsModal
+          open={devToolsOpen}
+          onClose={() => setDevToolsOpen(false)}
+          appVersion={APP_VERSION}
+          state={state}
+          user={user}
+          syncState={syncState}
+          supabaseReady={isSupabaseReady}
+          onReplaySplash={() => setShowSplash(true)}
+          onCopyDebug={(text) => {
+            if (!navigator.clipboard?.writeText) {
+              showToast('Không thể copy debug', '', null, 'error');
+              return;
+            }
+            void navigator.clipboard
+              .writeText(text)
+              .then(() => showToast('Đã copy thông tin debug', '', null, 'success'))
+              .catch(() => showToast('Không thể copy debug', '', null, 'error'));
+          }}
+          onClearTempCache={() => {
+            try {
+              localStorage.removeItem('st_skipped_update_version');
+            } catch {
+              return;
+            }
+            setDevToolsOpen(false);
+            showToast('Đã xóa cache tạm', '', null, 'success');
+          }}
+        />
 
         <UpdateModal
           update={updateInfo}
