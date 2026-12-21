@@ -44,7 +44,9 @@ export function DashboardView({
   const deltaPct =
     prevTotals && prevTotals.salary > 0
       ? Math.round(((totals.salary - prevTotals.salary) / prevTotals.salary) * 1000) / 10
-      : null;
+      : totals.salary > 0
+        ? 100
+        : 0;
   const uniqueWorkplaces = new Set(currentWeek.shifts.map((s) => s.workplace)).size;
   const weeklyGoalPct =
     state.settings.goalPeriod === 'weekly' && state.settings.goalAmount > 0
@@ -123,17 +125,15 @@ export function DashboardView({
           <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1.5">
             <header className="flex items-center justify-between gap-2">
               <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.weekIncome}</span>
-              {deltaPct !== null && (
-                <span
-                  className={`px-2.5 py-0.5 rounded-full font-mono text-[12px] font-semibold tabular-nums ${
-                    deltaPct >= 0
-                      ? 'bg-secondary-container text-on-secondary-container'
-                      : 'bg-error-container text-on-error-container'
-                  }`}
-                >
-                  {deltaPct >= 0 ? '+' : ''}{deltaPct}%
-                </span>
-              )}
+              <span
+                className={`px-2.5 py-0.5 rounded-full font-mono text-[12px] font-semibold tabular-nums ${
+                  deltaPct >= 0
+                    ? 'bg-secondary-container text-on-secondary-container'
+                    : 'bg-error-container text-on-error-container'
+                }`}
+              >
+                {deltaPct >= 0 ? '+' : ''}{deltaPct}%
+              </span>
             </header>
             <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totals.salary, cur)}</p>
             {state.settings.goalPeriod === 'weekly' && state.settings.goalAmount > 0 && (
@@ -192,10 +192,10 @@ export function DashboardView({
                   <div key={d.day} className="flex flex-col items-center gap-1.5 h-full justify-end">
                     <motion.div
                       initial={false}
-                      animate={{ height: hasData ? `${pct}%` : '5%' }}
-                      transition={{ type: 'tween', duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
-                      className={`w-full transition-colors duration-300 ${
-                        hasData ? 'rounded-[10px] bg-primary' : 'rounded-full bg-surface-high'
+                      animate={{ height: hasData ? `${pct}%` : '4px' }}
+                      transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                      className={`w-full rounded-[8px] transition-colors duration-200 ${
+                        hasData ? 'bg-primary' : 'bg-surface-high'
                       }`}
                     />
                     <span className={`font-mono text-[12px] ${isPeak ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>

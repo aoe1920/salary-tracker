@@ -4,7 +4,6 @@ import { GliderTabs } from '@/components/ui/primitives';
 import {
   formatHoursLong,
   formatMoney,
-  formatRate,
   formatShortMoney,
   getMonthlySeries
 } from '@/lib/core';
@@ -57,13 +56,21 @@ export function AnalyticsView({
               isEmpty: true
             };
           });
+  const rangeMonths = monthlyRange === 12 ? chartMonths : months;
+  const totalRangeSalary = rangeMonths.reduce((s, m) => s + (m.salary || 0), 0);
+  const totalRangeHours = Math.round(rangeMonths.reduce((s, m) => s + (m.hours || 0), 0) * 100) / 100;
+  const totalRangeShifts = rangeMonths.reduce((s, m) => s + (m.shifts || 0), 0);
+  const rangeLabel = monthlyRange === 12 ? String(year) : txt.range6m;
   const activeMonth = months.find((m) => m.monthKey === selectedMonthKey) || months[months.length - 1];
   const activeIdx = months.findIndex((m) => m.monthKey === activeMonth?.monthKey);
   const prevMonth = activeIdx > 0 ? months[activeIdx - 1] : null;
-  const monthDelta =
-    prevMonth && prevMonth.salary > 0
+  const monthDelta = activeMonth
+    ? prevMonth && prevMonth.salary > 0
       ? Math.round(((activeMonth.salary - prevMonth.salary) / prevMonth.salary) * 1000) / 10
-      : null;
+      : activeMonth.salary > 0
+        ? 100
+        : 0
+    : null;
   const maxMonthSalary = Math.max(1, ...chartMonths.map((m) => m.salary));
   const avgMonthSalary = months.length ? months.reduce((s, m) => s + m.salary, 0) / months.length : 0;
   const avgLinePct = avgMonthSalary > 0 ? Math.min(90, Math.max(10, Math.round((avgMonthSalary / maxMonthSalary) * 100))) : 0;
@@ -89,37 +96,34 @@ export function AnalyticsView({
         />
       </div>
 
-      {activeMonth && (
-        <>
-          <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1.5">
-            <header className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{activeMonth.label}</span>
-              {monthDelta !== null && (
-                <span className="px-2.5 py-0.5 rounded-full bg-primary-container font-mono text-[12px] text-on-primary-container tabular-nums">
-                  {monthDelta >= 0 ? '+' : ''}{monthDelta}%
-                </span>
-              )}
-            </header>
-            <div className="flex items-center justify-between gap-2">
-              <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(activeMonth.salary, cur)}</p>
-              <span className="font-mono text-[12px] text-on-surface-variant tabular-nums shrink-0">
-                {activeMonth.hours > 0 ? formatRate(activeMonth.salary / activeMonth.hours, cur) : '0/h'}
-              </span>
-            </div>
-          </article>
+      <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1.5">
+        <header className="flex items-center justify-between gap-2">
+          <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{rangeLabel}</span>
+          {monthDelta !== null && (
+            <span
+              className={`px-2.5 py-0.5 rounded-full font-mono text-[12px] font-semibold tabular-nums ${
+                monthDelta >= 0
+                  ? 'bg-secondary-container text-on-secondary-container'
+                  : 'bg-error-container text-on-error-container'
+              }`}
+            >
+              {monthDelta >= 0 ? '+' : ''}{monthDelta}%
+            </span>
+          )}
+        </header>
+        <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totalRangeSalary, cur)}</p>
+      </article>
 
-          <div className="grid grid-cols-2 gap-3 items-stretch">
-            <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
-              <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.totalHours}</span>
-              <p className="font-display text-[22px] font-semibold tabular-nums">{formatHoursLong(activeMonth.hours)}</p>
-            </article>
-            <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
-              <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.shiftsCount}</span>
-              <p className="font-display text-[22px] font-semibold tabular-nums">{activeMonth.shifts} {txt.shifts.toLowerCase()}</p>
-            </article>
-          </div>
-        </>
-      )}
+      <div className="grid grid-cols-2 gap-3 items-stretch">
+        <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
+          <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.totalHours}</span>
+          <p className="font-display text-[22px] font-semibold tabular-nums">{formatHoursLong(totalRangeHours)}</p>
+        </article>
+        <article className="p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col justify-between gap-1">
+          <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.shiftsCount}</span>
+          <p className="font-display text-[22px] font-semibold tabular-nums">{totalRangeShifts} {txt.shifts.toLowerCase()}</p>
+        </article>
+      </div>
 
       <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
         <header className="flex items-center justify-between gap-2">
@@ -153,13 +157,11 @@ export function AnalyticsView({
                   )}
                   <motion.div
                     initial={false}
-                    animate={{ height: m.salary > 0 ? `${pct}%` : '3%' }}
-                    transition={{ type: 'tween', duration: 0.32, ease: [0.4, 0, 0.2, 1] }}
-                    className={`w-full transition-colors duration-300 ${
-                      m.salary > 0
-                        ? `${monthlyRange === 12 ? 'rounded-[6px]' : 'rounded-[10px]'} ${active ? 'bg-primary' : 'bg-surface-high'}`
-                        : 'rounded-full bg-surface-high'
-                    }`}
+                    animate={{ height: m.salary > 0 ? `${pct}%` : '4px' }}
+                    transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                    className={`w-full transition-colors duration-200 ${
+                      monthlyRange === 12 ? 'rounded-[4px]' : 'rounded-[8px]'
+                    } ${m.salary > 0 && active ? 'bg-primary' : 'bg-surface-high'}`}
                   />
                   <span className={`font-mono ${monthlyRange === 12 ? 'text-[10px]' : 'text-[11px]'} ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
                     {shortLabel}
