@@ -186,9 +186,10 @@ export function ProfileView({
               <button
                 type="button"
                 onClick={onSyncNow}
-                className="h-9 px-3.5 rounded-full bg-surface-container text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer"
+                className="h-9 px-3.5 rounded-full bg-surface-container text-on-surface text-[12px] font-semibold shrink-0 inline-flex items-center gap-1.5 cursor-pointer hover:bg-surface-high active:scale-95"
               >
-                {txt.syncNow}
+                <RefreshCw size={14} strokeWidth={2.1} className={syncState === 'syncing' ? 'animate-spin' : ''} />
+                <span>{txt.syncNow}</span>
               </button>
             )}
           </div>
@@ -323,28 +324,26 @@ export function ProfileView({
                       <div className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: c.hex }} />
                         <span className="text-[13px] font-semibold truncate">{wp}</span>
-                        {isDef && (
-                          <span className="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container text-[11px] font-semibold shrink-0">
-                            {txt.defaultTag}
-                          </span>
-                        )}
                       </div>
                       <p className="font-mono text-[12px] text-on-surface-variant tabular-nums mt-0.5 pl-4">
                         {formatRate(rate, cur)}
                       </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
-                      {!isDef && (
-                        <button
-                          type="button"
-                          onClick={() => onSetDefaultWp(wp)}
-                          aria-label={txt.setDefault}
-                          title={txt.setDefault}
-                          className="w-9 h-9 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary cursor-pointer"
-                        >
-                          <Star size={16} />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!isDef) onSetDefaultWp(wp);
+                        }}
+                        aria-label={isDef ? txt.defaultTag : txt.setDefault}
+                        title={isDef ? txt.defaultTag : txt.setDefault}
+                        aria-pressed={isDef}
+                        className={`w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-surface-container cursor-pointer ${
+                          isDef ? 'text-[#fbbc04]' : 'text-on-surface-variant hover:text-[#fbbc04]'
+                        }`}
+                      >
+                        <Star size={16} fill={isDef ? 'currentColor' : 'none'} />
+                      </button>
                       <button
                         type="button"
                         onClick={() => onOpenWpModal(wp)}
