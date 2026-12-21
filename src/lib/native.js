@@ -1,34 +1,10 @@
 import { App as CapApp } from '@capacitor/app';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
-import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { Share } from '@capacitor/share';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
 const ClipboardImage = registerPlugin('ClipboardImage');
-
-export async function hapticTap(style = 'light') {
-  if (!Capacitor.isNativePlatform()) return;
-  try {
-    await Haptics.impact({ style: style === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light });
-  } catch {
-    return;
-  }
-}
-
-export async function hapticNotify(type = 'success') {
-  if (!Capacitor.isNativePlatform()) return;
-  try {
-    const map = {
-      success: NotificationType.Success,
-      warning: NotificationType.Warning,
-      error: NotificationType.Error
-    };
-    await Haptics.notification({ type: map[type] || NotificationType.Success });
-  } catch {
-    return;
-  }
-}
 
 export async function syncStatusBar(theme) {
   if (!Capacitor.isNativePlatform()) return;

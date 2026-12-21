@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Check } from 'lucide-react';
 import { AvatarCropModal } from '@/components/AvatarCropModal';
@@ -40,8 +40,6 @@ import {
   clearTempCache,
   copyPngDataUrl,
   downloadPngDataUrl,
-  hapticNotify,
-  hapticTap,
   sharePngDataUrl,
   shareTextFile,
   syncStatusBar
@@ -458,7 +456,6 @@ export function App() {
   ]);
 
   const handleToggleTheme = useCallback((event) => {
-    void hapticTap('light');
     const next = theme === 'dark' ? 'light' : 'dark';
     const apply = () => {
       document.documentElement.classList.toggle('dark', next === 'dark');
@@ -511,13 +508,11 @@ export function App() {
     const idx = state.weeks.findIndex((w) => w.id === currentWeek.id);
     const next = state.weeks[idx + delta];
     if (!next) return;
-    void hapticTap('light');
     setCurrentWeekId(next.id);
     void saveCurrentWeekId(next.id);
   };
 
   const handleSelectWeek = (wid) => {
-    void hapticTap('light');
     setCurrentWeekId(wid);
     setAllWeeksOpen(false);
     void saveCurrentWeekId(wid);
@@ -525,7 +520,6 @@ export function App() {
   };
 
   const handleNewWeek = () => {
-    void hapticTap('medium');
     const last = state.weeks[state.weeks.length - 1];
     const startDate = last?.startDate ? addDaysIso(last.startDate, 7) : getMondayIso();
     const w = { id: createId('week'), name: `Week ${state.weeks.length + 1}`, startDate, shifts: [] };
@@ -578,7 +572,6 @@ export function App() {
         setDialog(null);
         void saveCurrentWeekId(nextId);
         void persistState(next);
-        void hapticNotify('warning');
         showToast(txt.deletedToast, txt.undo, () => {
           const restored = { ...stateRef.current, weeks: snapshot };
           setCurrentWeekId(found.id);
@@ -608,7 +601,6 @@ export function App() {
       return { ...w, shifts: sortShifts(list) };
     });
     void persistState({ ...state, settings, weeks: nextWeeks });
-    void hapticNotify('success');
     showToast(txt.savedToast, '', null, 'success');
     setShiftSheetOpen(false);
     setEditingShift(null);
@@ -629,7 +621,6 @@ export function App() {
         );
         setDialog(null);
         void persistState({ ...stateRef.current, weeks: nextWeeks });
-        void hapticNotify('warning');
         setShiftSheetOpen(false);
         setEditingShift(null);
         showToast(txt.deletedToast, txt.undo, () => {
@@ -704,7 +695,6 @@ export function App() {
     if (!settings.defaultWorkplace) settings.defaultWorkplace = clean;
     setWpModal(null);
     void persistState({ ...state, settings, weeks: nextWeeks });
-    void hapticNotify('success');
     showToast(txt.savedToast, '', null, 'success');
   };
 
@@ -736,7 +726,6 @@ export function App() {
     };
     setGoalModalOpen(false);
     void persistState(next);
-    void hapticNotify('success');
     showToast(txt.savedToast, '', null, 'success');
   };
 
@@ -840,16 +829,13 @@ export function App() {
               onOpenAllWeeks={() => setAllWeeksOpen(true)}
               onStepWeek={handleStepWeek}
               onOpenPaySlip={() => {
-                void hapticTap('light');
                 setPaySlipOpen(true);
               }}
               onAddShift={() => {
-                void hapticTap('medium');
                 setEditingShift(null);
                 setShiftSheetOpen(true);
               }}
               onEditShift={(s) => {
-                void hapticTap('light');
                 setEditingShift(s);
                 setShiftSheetOpen(true);
               }}
@@ -892,7 +878,6 @@ export function App() {
                     const updated = await updateUsername(val, stateRef.current, user);
                     if (updated) setUser(updated);
                     setSyncState(navigator.onLine ? 'synced' : 'offline');
-                    void hapticNotify('success');
                     showToast(txt.savedToast, '', null, 'success');
                   } catch (err) {
                     setSyncState(navigator.onLine ? 'pending' : 'offline');
@@ -944,7 +929,6 @@ export function App() {
                         defaultWorkplace: nextDefault
                       }
                     });
-                    void hapticNotify('warning');
                     showToast(txt.deletedToast, txt.undo, () => {
                       void persistState({
                         ...stateRef.current,
@@ -973,7 +957,6 @@ export function App() {
                     user?.hasPassword ? user.email : ''
                   );
                   if (updated) setUser(updated);
-                  void hapticNotify('success');
                   onDone();
                   showToast(txt.savedToast, '', null, 'success');
                 } catch (err) {
@@ -1023,6 +1006,7 @@ export function App() {
               updateStatus={updateStatus}
               onCheckUpdate={async () => {
                 setUpdateStatus('checking');
+                await new Promise((resolve) => setTimeout(resolve, 3000));
                 try {
                   const found = await checkForAppUpdate({ force: true });
                   if (found) {
@@ -1051,7 +1035,6 @@ export function App() {
                 showToast(msg, '', null, 'default');
               }}
               onOpenDevTools={() => {
-                void hapticNotify('success');
                 setDevToolsOpen(true);
               }}
             />
@@ -1061,7 +1044,6 @@ export function App() {
         <BottomBar
           view={view}
           onNavigate={(next) => {
-            void hapticTap('light');
             navigate(next);
           }}
           labels={{
@@ -1086,10 +1068,8 @@ export function App() {
             void (async () => {
               const ok = await copyPngDataUrl(fname, dataUrl);
               if (ok) {
-                void hapticNotify('success');
                 showToast(txt.copiedImage, '', null, 'success');
               } else {
-                void hapticNotify('warning');
                 showToast(txt.copyFailed, '', null, 'error');
               }
             })();
@@ -1104,10 +1084,8 @@ export function App() {
             void (async () => {
               const ok = await downloadPngDataUrl(fname, dataUrl);
               if (ok) {
-                void hapticNotify('success');
                 showToast(txt.downloadedImage, '', null, 'success');
               } else {
-                void hapticNotify('warning');
                 showToast(txt.downloadFailed, '', null, 'error');
               }
             })();
@@ -1329,7 +1307,6 @@ export function App() {
                         ...stateRef.current,
                         settings: { ...stateRef.current.settings, avatarDataUrl: '' }
                       });
-                      void hapticNotify('warning');
                       showToast(txt.deletedToast, txt.undo, () => {
                         setAvatarDataUrl(prevAvatar);
                         saveAvatarForUser(uid, prevAvatar);
@@ -1493,7 +1470,6 @@ export function App() {
                         };
                         setDialog(null);
                         void persistState(next);
-                        void hapticNotify('warning');
                         showToast(txt.deletedToast, txt.undo, () => {
                           void persistState({
                             ...stateRef.current,
@@ -1688,7 +1664,6 @@ export function App() {
                     setResetOtp('');
                     setResetPw1('');
                     setResetPw2('');
-                    void hapticNotify('success');
                     showToast(txt.savedToast, '', null, 'success');
                   })
                   .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
@@ -1760,7 +1735,6 @@ export function App() {
                 setDialog(null);
                 void (async () => {
                   await clearTempCache();
-                  void hapticNotify('warning');
                   const msg =
                     stateRef.current.settings.language === 'en'
                       ? 'Temp cache cleared'
