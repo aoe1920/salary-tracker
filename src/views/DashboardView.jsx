@@ -1,8 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, Pencil, Plus, Store, Timer } from 'lucide-react';
-import appLogo from '@/assets/logo.png';
-import { ThemeToggleButton } from '@/components/ui/primitives';
+import { TabHeader } from '@/components/ui/primitives';
 import {
   formatHoursLong,
   formatMoney,
@@ -80,19 +79,13 @@ export function DashboardView({
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-[80px]"
     >
-      <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <img src={appLogo} alt={txt.appName} className="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
-          <div className="min-w-0">
-            <h1 className="font-display text-[15px] font-semibold leading-tight truncate">{txt.appName}</h1>
-            <div className="flex items-center gap-1.5">
-              <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{todayStr}</p>
-              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncColor}`} title={syncState} />
-            </div>
-          </div>
-        </div>
-        <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
-      </header>
+      <TabHeader
+        title={txt.appName}
+        subtitle={todayStr}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        syncColor={syncColor}
+      />
 
       <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
         <section aria-label="Week selector" className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
-import { Camera, ImagePlus, Trash2 } from 'lucide-react';
+import { Camera, Check, ImagePlus, Trash2 } from 'lucide-react';
 import { LegalModal } from '@/components/LegalModal';
+import { SplashIntro } from '@/components/SplashIntro';
 import { UpdateModal } from '@/components/UpdateModal';
 import { BottomBar, SelectField, SheetModal, ToastBar } from '@/components/ui/primitives';
 import {
@@ -13,12 +14,15 @@ import {
   formatIsoToDisplay,
   formatMoney,
   formatNumberInput,
+  getFirstUnusedPaletteId,
   getLatestWeek,
   getMondayIso,
   getWeekTotals,
+  getWorkplaceColor,
   normalizeState,
   parseNumericInput,
   parseSmartDate,
+  resolvePaletteId,
   slugify,
   sortShifts,
   validateBackupJson
@@ -27,6 +31,7 @@ import { t } from '@/lib/i18n';
 import {
   bindAppUrlOpen,
   bindBackButton,
+  copyPngDataUrl,
   hapticNotify,
   hapticTap,
   sharePngDataUrl,
@@ -58,7 +63,8 @@ import {
   signInCredentials,
   signInGoogle,
   signOutAccount,
-  supabase
+  supabase,
+  updateUsername
 } from '@/lib/supabase';
 import {
   APP_VERSION,
@@ -102,6 +108,7 @@ function compressAvatarFile(file) {
 
 export function App() {
   const [ready, setReady] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
   const [view, setView] = useState('dashboard');
   const [viewKey, setViewKey] = useState(0);
   const [theme, setTheme] = useState('light');
@@ -220,7 +227,9 @@ export function App() {
 
       if (sessionUser?.id) {
         setSyncState(navigator.onLine ? 'syncing' : 'offline');
-        const cloud = await pullCloudState(sessionUser, savedLang);
+        const cloud = await pullCloudState(sessionUser, savedLang, (syncedUser) => {
+          if (mounted) setUser(syncedUser);
+        });
         if (cloud) {
           loaded = cloud;
           setSyncState('synced');
@@ -256,7 +265,9 @@ export function App() {
           setUser(signed);
           setSyncState(navigator.onLine ? 'syncing' : 'offline');
           const lang = stateRef.current.settings.language;
-          const cloud = await pullCloudState(signed, lang);
+          const cloud = await pullCloudState(signed, lang, (syncedUser) => {
+            setUser(syncedUser);
+          });
           const next = cloud || (await loadAppState(signed.id, lang));
           setState(next);
           setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
@@ -479,12 +490,13 @@ export function App() {
       setWpModal({ origName });
       setWpName(origName);
       setWpRate(formatNumberInput(state.settings.workplaceRates[origName] || 0));
-      setWpColor(state.settings.workplaceColors?.[origName] || WORKPLACE_PALETTES[0].id);
+      const existing = resolvePaletteId(state.settings.workplaceColors?.[origName]);
+      setWpColor(existing || getWorkplaceColor(origName, state.settings).id);
     } else {
       setWpModal({ origName: '' });
       setWpName('');
       setWpRate('');
-      setWpColor(WORKPLACE_PALETTES[0].id);
+      setWpColor(getFirstUnusedPaletteId(state.settings.workplaces, state.settings.workplaceColors));
     }
   };
 
@@ -500,11 +512,16 @@ export function App() {
       workplaceRates: { ...state.settings.workplaceRates },
       workplaceColors: { ...(state.settings.workplaceColors || {}) }
     };
+    const normalizedColors = {};
+    for (const wp of settings.workplaces) {
+      normalizedColors[wp] = resolvePaletteId(settings.workplaceColors[wp]) || getWorkplaceColor(wp, state.settings).id;
+    }
+    const previousColor = orig ? normalizedColors[orig] || getWorkplaceColor(orig, state.settings).id : '';
     let nextWeeks = state.weeks;
     if (orig && orig !== clean) {
       settings.workplaces = settings.workplaces.map((x) => (x === orig ? clean : x));
       delete settings.workplaceRates[orig];
-      delete settings.workplaceColors[orig];
+      delete normalizedColors[orig];
       if (settings.defaultWorkplace === orig) settings.defaultWorkplace = clean;
       nextWeeks = state.weeks.map((w) => ({
         ...w,
@@ -513,8 +530,20 @@ export function App() {
     } else if (!settings.workplaces.includes(clean)) {
       settings.workplaces.push(clean);
     }
+    const conflictWp = settings.workplaces.find((wp) => wp !== clean && normalizedColors[wp] === wpColor);
+    if (conflictWp) {
+      const replacement = previousColor && previousColor !== wpColor
+        ? previousColor
+        : getFirstUnusedPaletteId(
+            settings.workplaces.filter((wp) => wp !== clean),
+            { ...normalizedColors, [clean]: wpColor },
+            conflictWp
+          );
+      normalizedColors[conflictWp] = replacement;
+    }
+    normalizedColors[clean] = wpColor;
+    settings.workplaceColors = normalizedColors;
     settings.workplaceRates[clean] = rate;
-    settings.workplaceColors[clean] = wpColor;
     if (!settings.defaultWorkplace) settings.defaultWorkplace = clean;
     setWpModal(null);
     void persistState({ ...state, settings, weeks: nextWeeks });
@@ -587,7 +616,9 @@ export function App() {
       const signed = await signInCredentials(email, password);
       if (signed) {
         setUser(signed);
-        const cloud = await pullCloudState(signed, state.settings.language);
+        const cloud = await pullCloudState(signed, state.settings.language, (syncedUser) => {
+          setUser(syncedUser);
+        });
         const loaded = cloud || (await loadAppState(signed.id, state.settings.language));
         setState(loaded);
         setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
@@ -682,21 +713,17 @@ export function App() {
                   theme
                 });
                 const fname = `ShiftTable_${slugify(currentWeek.name)}.png`;
-                if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
-                  showToast(fname, '', null, 'success');
-                  void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
-                  return;
-                }
-                showToast(txt.copyPng, '', null, 'success');
-                canvas.toBlob((blob) => {
-                  if (!blob) {
-                    void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
-                    return;
+                const dataUrl = canvas.toDataURL('image/png');
+                void (async () => {
+                  const ok = await copyPngDataUrl(fname, dataUrl);
+                  if (ok) {
+                    void hapticNotify('success');
+                    showToast(txt.copiedImage, '', null, 'success');
+                  } else {
+                    void hapticNotify('warning');
+                    showToast(txt.copyFailed, '', null, 'error');
                   }
-                  navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(() => {
-                    void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
-                  });
-                }, 'image/png');
+                })();
               }}
               onShare={(opts) => {
                 const canvas = renderPaySlipCanvas(state, currentWeek, {
@@ -728,8 +755,20 @@ export function App() {
                 })();
               }}
               onSaveUsername={(val) => {
-                if (user) setUser({ ...user, username: val });
-                showToast(txt.savedToast, '', null, 'success');
+                if (!user) return;
+                void (async () => {
+                  try {
+                    setSyncState(navigator.onLine ? 'syncing' : 'offline');
+                    const updated = await updateUsername(val, stateRef.current, user);
+                    if (updated) setUser(updated);
+                    setSyncState(navigator.onLine ? 'synced' : 'offline');
+                    void hapticNotify('success');
+                    showToast(txt.savedToast, '', null, 'success');
+                  } catch (err) {
+                    setSyncState(navigator.onLine ? 'pending' : 'offline');
+                    showToast(err.message || 'Error', '', null, 'error');
+                  }
+                })();
               }}
               onOpenAvatarPicker={() => setAvatarModalOpen(true)}
               onOpenGoalModal={handleOpenGoalModal}
@@ -764,11 +803,11 @@ export function App() {
               }}
               onChangePassword={async (currentPw, p1, p2, onDone) => {
                 if (user?.hasPassword && !currentPw) {
-                  showToast('Vui lòng nhập mật khẩu hiện tại', '', null, 'error');
+                  showToast(txt.enterCurrentPw, '', null, 'error');
                   return;
                 }
                 if (p1.length < 6 || p1 !== p2) {
-                  showToast('Mật khẩu không khớp', '', null, 'error');
+                  showToast(txt.pwMismatch, '', null, 'error');
                   return;
                 }
                 try {
@@ -822,23 +861,15 @@ export function App() {
                 });
               }}
               appVersion={APP_VERSION}
-              onCheckUpdate={() => {
-                void (async () => {
-                  const found = await checkForAppUpdate({ force: true });
-                  if (found) {
-                    setUpdateError('');
-                    setUpdateProgress(0);
-                    setUpdateInfo(found);
-                  } else {
-                    const msg =
-                      state.settings.language === 'en'
-                        ? `Up to date (v${APP_VERSION})`
-                        : state.settings.language === 'ja'
-                          ? `最新バージョンです (v${APP_VERSION})`
-                          : `Đang dùng bản mới nhất (v${APP_VERSION})`;
-                    showToast(msg, '', null, 'success');
-                  }
-                })();
+              onCheckUpdate={async () => {
+                const found = await checkForAppUpdate({ force: true });
+                if (found) {
+                  setUpdateError('');
+                  setUpdateProgress(0);
+                  setUpdateInfo(found);
+                  return true;
+                }
+                return false;
               }}
             />
           )}
@@ -859,7 +890,9 @@ export function App() {
                     setUser(signed);
                     setSyncState(navigator.onLine ? 'syncing' : 'offline');
                     const lang = stateRef.current.settings.language;
-                    const cloud = await pullCloudState(signed, lang);
+                    const cloud = await pullCloudState(signed, lang, (syncedUser) => {
+                      setUser(syncedUser);
+                    });
                     const next = cloud || (await loadAppState(signed.id, lang));
                     setState(next);
                     setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
@@ -1115,20 +1148,42 @@ export function App() {
                 className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant font-mono text-[13px] tabular-nums"
               />
             </label>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <span className="text-[12px] font-semibold text-on-surface-variant">{txt.colorTag}</span>
-              <div className="flex items-center gap-2.5">
-                {WORKPLACE_PALETTES.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setWpColor(p.id)}
-                    aria-label={p.id}
-                    className={`w-8 h-8 rounded-full cursor-pointer ${wpColor === p.id ? 'ring-2 ring-offset-2 ring-primary' : ''}`}
-                    style={{ background: p.hex }}
-                  />
-                ))}
+              <div className="grid grid-cols-6 gap-2.5">
+                {WORKPLACE_PALETTES.map((p) => {
+                  const ownerWp = state.settings.workplaces.find(
+                    (wp) => wp !== wpModal?.origName && (resolvePaletteId(state.settings.workplaceColors?.[wp]) || getWorkplaceColor(wp, state.settings).id) === p.id
+                  );
+                  const selected = wpColor === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setWpColor(p.id)}
+                      aria-label={ownerWp ? `${p.id} (${ownerWp})` : p.id}
+                      title={ownerWp ? txt.swapColorHint.replace('{wp}', ownerWp) : p.id}
+                      className={`relative w-10 h-10 rounded-full mx-auto cursor-pointer flex items-center justify-center transition-transform active:scale-90 ${selected ? 'ring-2 ring-offset-2 ring-primary' : ''}`}
+                      style={{ background: p.hex }}
+                    >
+                      {selected && <Check size={16} strokeWidth={2.6} className="text-white" />}
+                      {!selected && ownerWp && (
+                        <span className="w-2.5 h-2.5 rounded-full bg-white/90 ring-1 ring-black/15" />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
+              {(() => {
+                const ownerWp = state.settings.workplaces.find(
+                  (wp) => wp !== wpModal?.origName && (resolvePaletteId(state.settings.workplaceColors?.[wp]) || getWorkplaceColor(wp, state.settings).id) === wpColor
+                );
+                return ownerWp ? (
+                  <p className="text-[12px] text-on-surface-variant">
+                    {txt.swapColorHint.replace('{wp}', ownerWp)}
+                  </p>
+                ) : null;
+              })()}
             </div>
             <footer className="flex items-center justify-end gap-2 pt-2">
               <button
@@ -1295,6 +1350,8 @@ export function App() {
           onDismiss={() => setToast(null)}
           onAction={toast?.onAction}
         />
+
+        {showSplash && <SplashIntro onDone={() => setShowSplash(false)} />}
       </div>
     </MotionConfig>
   );

@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertCircle, BarChart3, Check, ChevronDown, Home, Moon, Plus, ReceiptText, Sun, User, X } from 'lucide-react';
+import appLogo from '@/assets/logo.png';
 import { cn } from '@/lib/utils';
 
 export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' }) {
@@ -74,6 +75,24 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
         );
       })}
     </div>
+  );
+}
+
+export function TabHeader({ title, subtitle, theme, onToggleTheme, syncColor }) {
+  return (
+    <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <img src={appLogo} alt="" className="w-9 h-9 rounded-[10px] shrink-0 object-cover" />
+        <div className="min-w-0">
+          <h1 className="font-display text-[16px] font-semibold leading-tight truncate">{title}</h1>
+          <div className="flex items-center gap-1.5">
+            <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{subtitle}</p>
+            {syncColor && <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncColor}`} />}
+          </div>
+        </div>
+      </div>
+      <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
+    </header>
   );
 }
 

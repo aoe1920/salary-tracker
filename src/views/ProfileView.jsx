@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Check,
   ChevronDown,
   Flag,
   Pencil,
   Plus,
   RefreshCw,
   ShieldCheck,
+  Star,
   Trash2,
   User
 } from 'lucide-react';
-import { FlagIcon, GliderTabs, ThemeToggleButton } from '@/components/ui/primitives';
+import { FlagIcon, GliderTabs, TabHeader } from '@/components/ui/primitives';
 import {
   formatMoney,
   formatRate,
@@ -49,6 +51,7 @@ export function ProfileView({
   const [pwCur, setPwCur] = useState('');
   const [pw1, setPw1] = useState('');
   const [pw2, setPw2] = useState('');
+  const [updateCheckStatus, setUpdateCheckStatus] = useState('idle');
 
   const lang = state.settings.language;
   const cur = state.settings.currency;
@@ -90,13 +93,12 @@ export function ProfileView({
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-[80px]"
     >
-      <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h1 className="font-display text-[17px] font-semibold leading-tight truncate">{txt.profile}</h1>
-          <p className="text-[12px] text-on-surface-variant truncate">{txt.profileSub}</p>
-        </div>
-        <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
-      </header>
+      <TabHeader
+        title={txt.profile}
+        subtitle={txt.profileSub}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+      />
 
       <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
         <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
@@ -132,7 +134,7 @@ export function ProfileView({
                     required
                     value={usernameDraft}
                     onChange={(e) => setUsernameDraft(e.target.value)}
-                    placeholder="Tên người dùng"
+                    placeholder={txt.usernamePh}
                     className="w-full min-h-9 px-2.5 py-1 rounded-[10px] bg-surface-low border border-outline-variant font-mono text-[13px] text-on-surface"
                   />
                   <button
@@ -181,7 +183,7 @@ export function ProfileView({
                 onClick={onSyncNow}
                 className="h-9 px-3.5 rounded-full bg-surface-container text-on-surface text-[12px] font-semibold shrink-0 cursor-pointer"
               >
-                Sync
+                {txt.syncNow}
               </button>
             )}
           </div>
@@ -331,9 +333,11 @@ export function ProfileView({
                         <button
                           type="button"
                           onClick={() => onSetDefaultWp(wp)}
-                          className="h-9 px-3 rounded-full bg-surface border border-outline-variant text-[11px] font-semibold cursor-pointer"
+                          aria-label={txt.setDefault}
+                          title={txt.setDefault}
+                          className="w-9 h-9 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-primary cursor-pointer"
                         >
-                          {txt.setDefault}
+                          <Star size={16} />
                         </button>
                       )}
                       <button
@@ -376,10 +380,10 @@ export function ProfileView({
               >
                 <div>
                   <h2 className="text-[15px] font-semibold">
-                    {user.hasPassword ? txt.changePassword : 'Thêm mật khẩu'}
+                    {user.hasPassword ? txt.changePassword : txt.addPassword}
                   </h2>
                   <p className="text-[12px] text-on-surface-variant">
-                    {user.hasPassword ? txt.pwSub : 'Đặt mật khẩu cho tài khoản Google'}
+                    {user.hasPassword ? txt.pwSub : txt.addPwSub}
                   </p>
                 </div>
                 <ChevronDown size={20} className={`text-on-surface-variant transition-transform duration-200 ${pwOpen ? 'rotate-180' : ''}`} />
@@ -411,7 +415,7 @@ export function ProfileView({
                           required
                           value={pwCur}
                           onChange={(e) => setPwCur(e.target.value)}
-                          placeholder="Mật khẩu hiện tại"
+                          placeholder={txt.currentPw}
                           autoComplete="current-password"
                           className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px]"
                         />
@@ -471,13 +475,45 @@ export function ProfileView({
           {appVersion && (
             <button
               type="button"
-              onClick={onCheckUpdate}
-              className="h-9 px-4 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95"
+              disabled={updateCheckStatus === 'checking'}
+              onClick={() => {
+                if (updateCheckStatus === 'checking') return;
+                setUpdateCheckStatus('checking');
+                const delay = new Promise((resolve) => setTimeout(resolve, 3000));
+                Promise.all([onCheckUpdate(), delay])
+                  .then(([found]) => {
+                    if (found) {
+                      setUpdateCheckStatus('idle');
+                    } else {
+                      setUpdateCheckStatus('up-to-date');
+                      setTimeout(() => setUpdateCheckStatus('idle'), 3500);
+                    }
+                  })
+                  .catch(() => {
+                    setUpdateCheckStatus('error');
+                    setTimeout(() => setUpdateCheckStatus('idle'), 3000);
+                  });
+              }}
+              className="h-9 px-4 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95 disabled:cursor-wait transition-colors"
             >
-              <RefreshCw size={13} strokeWidth={2.2} />
+              {updateCheckStatus === 'checking' ? (
+                <RefreshCw size={13} strokeWidth={2.2} className="animate-spin text-primary" />
+              ) : updateCheckStatus === 'up-to-date' ? (
+                <Check size={14} strokeWidth={2.4} className="text-secondary" />
+              ) : (
+                <RefreshCw size={13} strokeWidth={2.2} />
+              )}
               <span className="font-mono">v{appVersion}</span>
               <span>·</span>
-              <span>{lang === 'en' ? 'Check for updates' : lang === 'ja' ? '更新を確認' : 'Kiểm tra cập nhật'}</span>
+              <span>
+                {updateCheckStatus === 'checking'
+                  ? txt.checkingUpdate
+                  : updateCheckStatus === 'up-to-date'
+                    ? txt.upToDate
+                    : updateCheckStatus === 'error'
+                      ? txt.updateCheckFailed
+                      : txt.checkUpdates}
+              </span>
             </button>
           )}
           <div className="flex items-center justify-center gap-2">

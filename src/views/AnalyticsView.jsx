@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { GliderTabs, ThemeToggleButton } from '@/components/ui/primitives';
+import { GliderTabs, TabHeader } from '@/components/ui/primitives';
 import {
   formatHoursLong,
   formatMoney,
@@ -56,13 +56,12 @@ export function AnalyticsView({
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-[80px]"
     >
-      <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h1 className="font-display text-[17px] font-semibold leading-tight truncate">{txt.analytics}</h1>
-          <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{year} {txt.analyticsSub}</p>
-        </div>
-        <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
-      </header>
+      <TabHeader
+        title={txt.analytics}
+        subtitle={`${year} · ${txt.analyticsSub}`}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+      />
 
       <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
         <GliderTabs

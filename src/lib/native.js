@@ -1,9 +1,11 @@
 import { App as CapApp } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { Share } from '@capacitor/share';
 import { StatusBar, Style } from '@capacitor/status-bar';
+
+const ClipboardImage = registerPlugin('ClipboardImage');
 
 export async function hapticTap(style = 'light') {
   if (!Capacitor.isNativePlatform()) return;
@@ -71,6 +73,27 @@ export async function shareTextFile(fileName, content, mimeType) {
   a.download = fileName;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+export async function copyPngDataUrl(fileName, dataUrl) {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const base64 = dataUrl.replace(/^data:image\/png;base64,/, '');
+      await ClipboardImage.copyImage({ fileName, base64 });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  if (!navigator.clipboard || typeof ClipboardItem === 'undefined') return false;
+  try {
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function sharePngDataUrl(fileName, dataUrl) {

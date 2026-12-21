@@ -7,7 +7,15 @@ export const WORKPLACE_PALETTES = [
   { id: 'sky', hex: '#1a73e8', bgLight: '#d2e3fc', fgLight: '#174ea6', bgDark: 'rgba(23, 78, 166, 0.45)', fgDark: '#d2e3fc' },
   { id: 'emerald', hex: '#1e8e3e', bgLight: '#ceead6', fgLight: '#0d652d', bgDark: 'rgba(13, 101, 45, 0.45)', fgDark: '#ceead6' },
   { id: 'amber', hex: '#e37400', bgLight: '#fef7e0', fgLight: '#ab5e00', bgDark: 'rgba(92, 52, 0, 0.55)', fgDark: '#fdd663' },
-  { id: 'red', hex: '#d93025', bgLight: '#fad2cf', fgLight: '#a50e0e', bgDark: 'rgba(140, 29, 24, 0.45)', fgDark: '#f9dedc' }
+  { id: 'red', hex: '#d93025', bgLight: '#fad2cf', fgLight: '#a50e0e', bgDark: 'rgba(140, 29, 24, 0.45)', fgDark: '#f9dedc' },
+  { id: 'violet', hex: '#7c3aed', bgLight: '#ede9fe', fgLight: '#5b21b6', bgDark: 'rgba(91, 33, 182, 0.45)', fgDark: '#ddd6fe' },
+  { id: 'teal', hex: '#0d9488', bgLight: '#ccfbf1', fgLight: '#115e59', bgDark: 'rgba(17, 94, 89, 0.45)', fgDark: '#99f6e4' },
+  { id: 'rose', hex: '#e11d48', bgLight: '#ffe4e6', fgLight: '#9f1239', bgDark: 'rgba(159, 18, 57, 0.45)', fgDark: '#fecdd3' },
+  { id: 'indigo', hex: '#4f46e5', bgLight: '#e0e7ff', fgLight: '#3730a3', bgDark: 'rgba(55, 48, 163, 0.45)', fgDark: '#c7d2fe' },
+  { id: 'cyan', hex: '#0891b2', bgLight: '#cffafe', fgLight: '#155e75', bgDark: 'rgba(21, 94, 117, 0.45)', fgDark: '#a5f3fc' },
+  { id: 'orange', hex: '#ea580c', bgLight: '#ffedd5', fgLight: '#9a3412', bgDark: 'rgba(154, 52, 18, 0.45)', fgDark: '#fed7aa' },
+  { id: 'lime', hex: '#65a30d', bgLight: '#ecfccb', fgLight: '#3f6212', bgDark: 'rgba(63, 98, 18, 0.45)', fgDark: '#d9f99d' },
+  { id: 'pink', hex: '#db2777', bgLight: '#fce7f3', fgLight: '#9d174d', bgDark: 'rgba(157, 23, 77, 0.45)', fgDark: '#fbcfe8' }
 ];
 
 const VI_FMT = new Intl.NumberFormat('vi-VN');
@@ -257,10 +265,28 @@ export function sortShifts(shifts) {
   });
 }
 
+export function resolvePaletteId(value) {
+  if (!value) return '';
+  const needle = String(value).trim().toLowerCase();
+  const found = WORKPLACE_PALETTES.find((p) => p.id === needle || p.hex.toLowerCase() === needle);
+  return found ? found.id : '';
+}
+
+export function getFirstUnusedPaletteId(workplaces = [], workplaceColors = {}, excludeName = '') {
+  const used = new Set();
+  for (const wp of workplaces) {
+    if (excludeName && wp === excludeName) continue;
+    const id = resolvePaletteId(workplaceColors[wp]);
+    if (id) used.add(id);
+  }
+  const free = WORKPLACE_PALETTES.find((p) => !used.has(p.id));
+  return free ? free.id : WORKPLACE_PALETTES[0].id;
+}
+
 export function getWorkplaceColor(name, settings) {
-  const custom = settings?.workplaceColors?.[name];
-  if (custom) {
-    const found = WORKPLACE_PALETTES.find((p) => p.hex.toLowerCase() === String(custom).toLowerCase());
+  const customId = resolvePaletteId(settings?.workplaceColors?.[name]);
+  if (customId) {
+    const found = WORKPLACE_PALETTES.find((p) => p.id === customId);
     if (found) return found;
   }
   let hash = 0;

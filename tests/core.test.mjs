@@ -4,12 +4,15 @@ import {
   buildCsvContent,
   calculateHoursDiff,
   createEmptyState,
+  getFirstUnusedPaletteId,
   getMonthlySeries,
   getShiftEarnings,
   getWeekTotals,
+  getWorkplaceColor,
   normalizeState,
   parseSmartDate,
   parseSmartTime,
+  resolvePaletteId,
   sanitizeCsvCell,
   validateBackupJson
 } from '../src/lib/core.js';
@@ -84,4 +87,18 @@ test('date parser, CSV sanitization, and JSON backup validation', () => {
   assert.equal(validateBackupJson('not json'), null);
   const valid = validateBackupJson(JSON.stringify({ weeks: [{ id: 'w1', name: 'W1', shifts: [] }] }));
   assert.equal(valid?.weeks.length, 1);
+});
+
+test('workplace colors resolve by id or hex and avoid collisions', () => {
+  assert.equal(resolvePaletteId('emerald'), 'emerald');
+  assert.equal(resolvePaletteId('#1E8E3E'), 'emerald');
+  assert.equal(resolvePaletteId('unknown'), '');
+  const settings = {
+    workplaces: ['Cafe', 'Shop'],
+    workplaceColors: { Cafe: 'violet', Shop: '#0d9488' }
+  };
+  assert.equal(getWorkplaceColor('Cafe', settings).id, 'violet');
+  assert.equal(getWorkplaceColor('Shop', settings).id, 'teal');
+  const nextFree = getFirstUnusedPaletteId(['Cafe', 'Shop'], settings.workplaceColors);
+  assert.equal(nextFree, 'sky');
 });

@@ -81,13 +81,13 @@ export function AuthView({
           >
             {tab === 'register' && (
               <label className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-semibold text-on-surface-variant">Tên người dùng</span>
+                <span className="text-[12px] font-semibold text-on-surface-variant">{txt.usernamePh}</span>
                 <input
                   type="text"
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Tên người dùng"
+                  placeholder={txt.usernamePh}
                   className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </label>
@@ -95,7 +95,7 @@ export function AuthView({
 
             <label className="flex flex-col gap-1.5">
               <span className="text-[12px] font-semibold text-on-surface-variant">
-                {tab === 'login' ? 'Tên đăng nhập hoặc email' : 'Email'}
+                {tab === 'login' ? txt.loginIdLabel : 'Email'}
               </span>
               <input
                 type={tab === 'login' ? 'text' : 'email'}
@@ -104,14 +104,14 @@ export function AuthView({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={tab === 'login' ? 'Tên đăng nhập hoặc email' : 'Email'}
+                placeholder={tab === 'login' ? txt.loginIdLabel : 'Email'}
                 autoComplete={tab === 'login' ? 'username' : 'email'}
                 className="min-h-[44px] px-3.5 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-semibold text-on-surface-variant">Mật khẩu</span>
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.passwordLabel}</span>
               <div className="relative flex items-center">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -119,7 +119,7 @@ export function AuthView({
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mật khẩu"
+                  placeholder={txt.passwordLabel}
                   autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
                   className="w-full min-h-[44px] pl-3.5 pr-11 py-2 rounded-[12px] bg-surface-low border border-outline-variant text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
                 />

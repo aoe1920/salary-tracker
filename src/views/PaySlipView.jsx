@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Copy, Download, Eye, EyeOff } from 'lucide-react';
 import appLogo from '@/assets/logo.png';
-import { ThemeToggleButton } from '@/components/ui/primitives';
+import { TabHeader } from '@/components/ui/primitives';
 import {
   formatHoursLong,
   formatMoney,
@@ -400,28 +400,14 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto w-full max-w-[430px] min-h-[100dvh] bg-bg border-x border-outline-variant/40 flex flex-col pb-[80px]"
     >
-      <header className="sticky top-0 z-20 bg-bg/90 backdrop-blur-md border-b border-outline-variant/60 px-4 pt-safe pb-3 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h1 className="font-display text-[17px] font-semibold leading-tight truncate">{txt.paySlip}</h1>
-          <p className="text-[12px] text-on-surface-variant tabular-nums truncate">
-            {currentWeek.name} · {getWeekDateRange(currentWeek)}
-          </p>
-        </div>
-        <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
-      </header>
+      <TabHeader
+        title={txt.paySlip}
+        subtitle={`${currentWeek.name} · ${getWeekDateRange(currentWeek)}`}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+      />
 
       <main className="flex-1 px-4 pt-4 pb-4 flex flex-col gap-4">
-        <section className="flex items-center justify-end gap-2" aria-label="Pay slip options">
-          <button
-            type="button"
-            onClick={() => setShowPay((v) => !v)}
-            aria-pressed={showPay}
-            className="h-10 px-3.5 rounded-full bg-surface border border-outline-variant text-on-surface inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95 shrink-0"
-          >
-            {showPay ? <Eye size={15} /> : <EyeOff size={15} />}
-            <span>{txt.showPayCol}</span>
-          </button>
-        </section>
 
         <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
           <header className="flex items-start justify-between gap-3 pb-3 border-b border-dashed border-outline-variant">
@@ -514,6 +500,17 @@ export function PaySlipView({ state, currentWeek, theme, user, onToggleTheme, on
                     </tr>
                   </tfoot>
                 </table>
+              </div>
+              <div className="flex items-center justify-end pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowPay((v) => !v)}
+                  aria-pressed={showPay}
+                  className="h-9 px-3 rounded-full bg-surface-low border border-outline-variant text-on-surface inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer hover:bg-surface-container active:scale-95 shrink-0"
+                >
+                  {showPay ? <Eye size={14} /> : <EyeOff size={14} />}
+                  <span>{txt.showPayCol}</span>
+                </button>
               </div>
             </section>
 

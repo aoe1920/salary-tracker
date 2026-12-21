@@ -23,11 +23,20 @@ export const supabase = isSupabaseReady
     })
   : null;
 
+export function normalizeUsername(raw) {
+  return String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^@+/, '')
+    .replace(/[^a-z0-9_.-]/g, '')
+    .slice(0, 24);
+}
+
 export function mapAuthUser(user) {
   if (!user) return null;
   const email = user.email || '';
   const metaName = user.user_metadata?.username || user.user_metadata?.full_name || email.split('@')[0] || 'user';
-  const username = String(metaName).trim().toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24) || 'user';
+  const username = normalizeUsername(metaName) || 'user';
   const isGoogleLinked = user.app_metadata?.provider === 'google' || Boolean(user.identities?.some((i) => i.provider === 'google'));
   const hasPassword = Boolean(user.identities?.some((i) => i.provider === 'email')) || user.app_metadata?.provider === 'email';
   return { id: user.id, email, username, isGoogleLinked, hasPassword };
@@ -67,7 +76,7 @@ export async function pushCloudState(state, user) {
   return !error;
 }
 
-export async function pullCloudState(user, fallbackLang = 'vi') {
+export async function pullCloudState(user, fallbackLang = 'vi', onUsernameSynced = null) {
   if (!supabase || !user?.id || !navigator.onLine) return null;
   const { data, error } = await supabase
     .from('user_salary_data')
@@ -95,16 +104,48 @@ export async function pullCloudState(user, fallbackLang = 'vi') {
   );
   await saveAppState(merged, user.id);
   await setPendingSync(user.id, false);
-  if (data.username && data.username !== user.username) {
-    await saveSessionUser({ ...user, username: data.username });
+  const cloudUsername = normalizeUsername(data.username);
+  if (cloudUsername && cloudUsername !== user.username) {
+    const nextUser = { ...user, username: cloudUsername };
+    await saveSessionUser(nextUser);
+    if (onUsernameSynced) onUsernameSynced(nextUser);
   }
   return merged;
 }
 
+export async function updateUsername(rawUsername, state, user) {
+  const clean = normalizeUsername(rawUsername);
+  if (!clean) throw new Error('Tên người dùng không hợp lệ');
+  if (!supabase || !user?.id) {
+    return user ? { ...user, username: clean } : null;
+  }
+  const { data, error } = await supabase.auth.updateUser({
+    data: { username: clean }
+  });
+  if (error) throw new Error(error.message);
+  const mapped = mapAuthUser(data?.user || null);
+  const nextUser = { ...(mapped || user), username: clean };
+  await saveSessionUser(nextUser);
+  if (state) {
+    await pushCloudState(state, nextUser);
+  }
+  return nextUser;
+}
+
 export async function signInCredentials(identifier, password) {
   if (!supabase) throw new Error('Supabase chưa được cấu hình');
+  const clean = String(identifier || '').trim().toLowerCase().replace(/^@+/, '');
+  let loginEmail = toLoginEmail(clean);
+  if (clean && !clean.includes('@')) {
+    const { data: resolved, error: rpcErr } = await supabase.rpc('get_email_by_username', {
+      p_username: normalizeUsername(clean)
+    });
+    if (!rpcErr && typeof resolved === 'string' && resolved.includes('@')) {
+      loginEmail = resolved.trim().toLowerCase();
+    }
+  }
   const { data, error } = await supabase.auth.signInWithPassword({
-    email: toLoginEmail(identifier),
+    email: loginEmail,
     password
   });
   if (error) throw new Error(error.message);

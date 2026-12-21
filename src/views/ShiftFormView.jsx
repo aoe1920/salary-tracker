@@ -314,7 +314,7 @@ export function ShiftFormView({
             <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(previewEarned, cur)}</p>
           </article>
 
-          <div className="grid grid-cols-3 gap-2.5 pt-1">
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
             {isEdit ? (
               <button
                 type="button"
@@ -334,7 +334,7 @@ export function ShiftFormView({
             )}
             <button
               type="submit"
-              className="col-span-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90 active:scale-[0.98]"
+              className="min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90 active:scale-[0.98]"
             >
               <Check size={18} strokeWidth={2.2} />
               <span>{txt.saveShift}</span>
