@@ -15,7 +15,7 @@ export function UpdateModal({
   const isEn = lang === 'en';
   const isJa = lang === 'ja';
 
-  const title = isEn ? 'Update available' : isJa ? 'アップデートがあります' : 'Có bản cập nhật mới';
+  const title = isEn ? 'New update' : isJa ? '新しいアップデート' : 'Bản cập nhật mới';
   const fallbackNote = isEn
     ? 'Performance improvements and bug fixes.'
     : isJa
@@ -42,7 +42,7 @@ export function UpdateModal({
             <img src={appLogo} alt="Salary Tracker" className="w-11 h-11 rounded-[12px] shrink-0 object-cover" />
             <div className="min-w-0">
               <h2 className="font-display text-[19px] font-bold leading-tight">
-                {title} {update.version ? `v${update.version.replace(/^v/i, '')}` : ''}
+                {title}
               </h2>
               <p className="font-mono text-[12px] text-on-surface-variant tabular-nums mt-0.5">
                 Salary Tracker{update.version ? ` v${update.version.replace(/^v/i, '')}` : ''}

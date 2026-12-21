@@ -183,10 +183,6 @@ export function ProfileView({
                   @{displayName}
                 </button>
               )}
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncDotColor}`} />
-                <p className="text-[12px] text-on-surface-variant truncate">{syncLabel}</p>
-              </div>
             </div>
           </div>
 
@@ -195,15 +191,21 @@ export function ProfileView({
               <ShieldCheck size={18} className="text-on-surface-variant shrink-0" />
               <span className="text-[12px] truncate">{user ? user.email || 'Cloud linked' : txt.guestLabel}</span>
             </div>
-            {!user && (
-              <button
-                type="button"
-                onClick={onOpenAuth}
-                className="h-9 px-3.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold shrink-0 cursor-pointer"
-              >
-                {txt.signIn}
-              </button>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5">
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncDotColor}`} />
+                <p className="text-[12px] text-on-surface-variant whitespace-nowrap">{syncLabel}</p>
+              </div>
+              {!user && (
+                <button
+                  type="button"
+                  onClick={onOpenAuth}
+                  className="h-9 px-3.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold shrink-0 cursor-pointer"
+                >
+                  {txt.signIn}
+                </button>
+              )}
+            </div>
           </div>
         </section>
 
@@ -245,9 +247,8 @@ export function ProfileView({
                   return;
                 }
                 setUpdateCheckStatus('checking');
-                const delay = new Promise((resolve) => setTimeout(resolve, 3000));
-                Promise.all([onCheckUpdate(), delay])
-                  .then(([found]) => {
+                onCheckUpdate()
+                  .then((found) => {
                     setUpdateCheckStatus(found ? 'available' : 'up-to-date');
                   })
                   .catch((err) => {
