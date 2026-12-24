@@ -87,6 +87,174 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
   );
 }
 
+const DIGIT_REEL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+export function RollingText({ value, className }) {
+  const chars = Array.from(String(value ?? ''));
+  const len = chars.length;
+
+  return (
+    <span className={cn('inline-flex items-baseline whitespace-nowrap tabular-nums leading-[1.15]', className)}>
+      {chars.map((ch, idx) => {
+        const isDigit = ch >= '0' && ch <= '9';
+        const slotKey = `r-${len - 1 - idx}`;
+        if (!isDigit) {
+          return (
+            <span key={`${slotKey}-${ch}`} className="inline-block whitespace-pre">
+              {ch}
+            </span>
+          );
+        }
+        const digit = Number(ch);
+        return (
+          <span
+            key={slotKey}
+            className="relative inline-block h-[1.15em] leading-[1.15em] overflow-hidden align-baseline"
+          >
+            <span aria-hidden="true" className="invisible inline-block select-none">
+              8
+            </span>
+            <motion.span
+              aria-hidden="true"
+              initial={false}
+              animate={{ y: `-${digit * 10}%` }}
+              transition={{ type: 'spring', stiffness: 280, damping: 30, mass: 0.72 }}
+              className="absolute left-0 top-0 flex flex-col items-center w-full will-change-transform"
+            >
+              {DIGIT_REEL.map((n) => (
+                <span key={n} className="block h-[1.15em] leading-[1.15em]">
+                  {n}
+                </span>
+              ))}
+            </motion.span>
+            <span className="sr-only">{ch}</span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+const BURST_PARTICLES = Array.from({ length: 18 }, (_, i) => {
+  const angle = -Math.PI * 0.92 + (i / 17) * Math.PI * 1.48;
+  const speed = 72 + (i % 4) * 26 + ((i * 19) % 24);
+  const colors = ['#F59E0B', '#FBBF24', '#1A73E8', '#16A34A', '#38BDF8', '#F43F5E'];
+  const isCoin = i % 3 === 0;
+  return {
+    id: i,
+    tx: Math.round(Math.cos(angle) * speed),
+    ty: Math.round(Math.sin(angle) * speed - 36),
+    drop: 95 + (i % 5) * 18,
+    rotate: (i % 2 === 0 ? 1 : -1) * (160 + (i % 4) * 75),
+    size: isCoin ? 11 : 7 + (i % 3),
+    color: colors[i % colors.length],
+    isCoin
+  };
+});
+
+function HeaderLogoButton() {
+  const btnRef = useRef(null);
+  const tapCountRef = useRef(0);
+  const lastTapRef = useRef(0);
+  const burstSeqRef = useRef(0);
+  const [pulseKey, setPulseKey] = useState(0);
+  const [tiltSign, setTiltSign] = useState(1);
+  const [bursts, setBursts] = useState([]);
+
+  const handleClick = () => {
+    const now = Date.now();
+    if (now - lastTapRef.current > 1600) tapCountRef.current = 0;
+    lastTapRef.current = now;
+    tapCountRef.current += 1;
+
+    setTiltSign((s) => -s);
+    setPulseKey((k) => k + 1);
+
+    if (tapCountRef.current >= 5) {
+      tapCountRef.current = 0;
+      const rect = btnRef.current?.getBoundingClientRect();
+      if (rect) {
+        const id = ++burstSeqRef.current;
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        setBursts((prev) => [...prev, { id, x, y }]);
+        window.setTimeout(() => {
+          setBursts((prev) => prev.filter((item) => item.id !== id));
+        }, 1150);
+      }
+    }
+  };
+
+  return (
+    <>
+      <motion.button
+        ref={btnRef}
+        type="button"
+        onClick={handleClick}
+        aria-label="Salary Tracker"
+        data-app-logo="header"
+        className="w-9 h-9 rounded-[10px] shrink-0 overflow-hidden cursor-pointer focus:outline-none select-none will-change-transform"
+      >
+        <motion.img
+          key={pulseKey}
+          src={appLogo}
+          alt=""
+          initial={false}
+          animate={
+            pulseKey > 0
+              ? {
+                  scale: [1, 0.86, 1.14, 0.96, 1],
+                  rotate: [0, -11 * tiltSign, 10 * tiltSign, -4 * tiltSign, 0]
+                }
+              : { scale: 1, rotate: 0 }
+          }
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full h-full object-cover pointer-events-none"
+        />
+      </motion.button>
+      {typeof document !== 'undefined' &&
+        bursts.length > 0 &&
+        createPortal(
+          <div className="pointer-events-none fixed inset-0 z-[80] overflow-hidden" aria-hidden="true">
+            {bursts.map((burst) => (
+              <div
+                key={burst.id}
+                className="absolute"
+                style={{ left: burst.x, top: burst.y }}
+              >
+                {BURST_PARTICLES.map((p) => (
+                  <motion.span
+                    key={p.id}
+                    initial={{ x: 0, y: 0, scale: 0.4, opacity: 1, rotate: 0 }}
+                    animate={{
+                      x: [0, p.tx * 0.72, p.tx],
+                      y: [0, p.ty, p.ty + p.drop],
+                      scale: [0.4, 1.05, 0.7],
+                      opacity: [1, 1, 0],
+                      rotate: p.rotate
+                    }}
+                    transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
+                    className={p.isCoin ? 'absolute rounded-full border border-amber-200 shadow-sm' : 'absolute rounded-[3px]'}
+                    style={{
+                      width: p.size,
+                      height: p.isCoin ? p.size : Math.round(p.size * 0.65),
+                      background: p.isCoin
+                        ? 'radial-gradient(circle at 35% 30%, #FEF08A, #F59E0B 65%, #D97706)'
+                        : p.color,
+                      marginLeft: -p.size / 2,
+                      marginTop: -p.size / 2
+                    }}
+                  />
+                ))}
+              </div>
+            ))}
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}
+
 export function TabHeader({ title, subtitle, theme, onToggleTheme, logoHidden = false }) {
   return (
     <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/90 backdrop-blur-md border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
@@ -94,12 +262,7 @@ export function TabHeader({ title, subtitle, theme, onToggleTheme, logoHidden = 
         {logoHidden ? (
           <div data-app-logo="header" className="w-9 h-9 rounded-[10px] shrink-0" aria-hidden="true" />
         ) : (
-          <img
-            src={appLogo}
-            alt=""
-            data-app-logo="header"
-            className="w-9 h-9 rounded-[10px] shrink-0 object-cover"
-          />
+          <HeaderLogoButton />
         )}
         <div className="min-w-0">
           <h1 className="font-display text-[16px] font-semibold leading-tight truncate">{title}</h1>

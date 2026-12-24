@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer, TrendingDown, TrendingUp } from 'lucide-react';
+import { RollingText } from '@/components/ui/primitives';
 import {
   formatHoursLong,
   formatMoney,
@@ -141,10 +142,12 @@ export function DashboardView({
                 }`}
               >
                 {deltaPct >= 0 ? <TrendingUp size={13} strokeWidth={2.2} /> : <TrendingDown size={13} strokeWidth={2.2} />}
-                <span>{Math.abs(deltaPct)}%</span>
+                <RollingText value={`${Math.abs(deltaPct)}%`} />
               </span>
             </header>
-            <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(totals.salary, cur)}</p>
+            <p className="font-display text-[28px] font-bold leading-tight tabular-nums text-secondary">
+              <RollingText value={formatMoney(totals.salary, cur)} />
+            </p>
             {state.settings.goalPeriod === 'weekly' && state.settings.goalAmount > 0 && (
               <div className="pt-2 mt-1 border-t border-outline-variant/50 flex flex-col gap-1">
                 <div className="flex justify-between font-mono text-[11px] text-on-surface-variant tabular-nums">
@@ -170,7 +173,9 @@ export function DashboardView({
                 <Timer size={16} className="text-on-surface-variant" />
               </div>
               <div>
-                <p className="font-display text-[22px] font-semibold leading-tight tabular-nums">{formatHoursLong(totals.hours)}</p>
+                <p className="font-display text-[22px] font-semibold leading-tight tabular-nums">
+                  <RollingText value={formatHoursLong(totals.hours)} />
+                </p>
               </div>
             </article>
 
@@ -180,7 +185,9 @@ export function DashboardView({
                 <Store size={16} className="text-on-surface-variant" />
               </div>
               <div>
-                <p className="font-display text-[22px] font-semibold leading-tight tabular-nums">{totals.shiftCount} {txt.shifts.toLowerCase()}</p>
+                <p className="font-display text-[22px] font-semibold leading-tight tabular-nums">
+                  <RollingText value={`${totals.shiftCount} ${txt.shifts.toLowerCase()}`} />
+                </p>
               </div>
             </article>
           </div>
@@ -188,7 +195,9 @@ export function DashboardView({
           <article className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
             <header className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-semibold">{txt.trend7d}</span>
-              <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">{txt.peak}: {formatMoney(peakSalary, cur)}</span>
+              <span className="font-mono text-[12px] text-on-surface-variant tabular-nums">
+                {txt.peak}: <RollingText value={formatMoney(peakSalary, cur)} />
+              </span>
             </header>
             <div className="grid grid-cols-7 gap-2 items-end h-24 pt-2" role="img" aria-label="Daily income bar chart">
               {daily.map((d) => {
