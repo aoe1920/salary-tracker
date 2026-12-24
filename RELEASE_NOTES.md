@@ -1,2 +1,3 @@
-- Khôi phục nền xanh dương (#1B6FEB) cho icon ứng dụng và logo, giữ nguyên ví xanh bóng đổ mới
-- Làm lại poster giới thiệu đồng bộ icon mới, bỏ đồng hồ trên status bar và chỉnh lại biểu tượng Wi-Fi sắc nét
+- Căn lại kích thước icon ngoài màn hình chính Android cho đồng đều với logo bên trong ứng dụng
+- Thêm hiệu ứng con lăn số mượt mà kiểu timer khi chuyển tuần ở Trang chủ
+- Thêm hiệu ứng nhún khi nhấn icon ví trên header và hiệu ứng tung xu/pháo giấy khi nhấn liên tiếp 5 lần
