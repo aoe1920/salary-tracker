@@ -1,3 +1,4 @@
-- Căn lại kích thước icon ngoài màn hình chính Android cho đồng đều với logo bên trong ứng dụng
-- Thêm hiệu ứng con lăn số mượt mà kiểu timer khi chuyển tuần ở Trang chủ
-- Thêm hiệu ứng nhún khi nhấn icon ví trên header và hiệu ứng tung xu/pháo giấy khi nhấn liên tiếp 5 lần
+- Đồng bộ màu sắc bảng phiếu lương (và ảnh xuất PNG) theo màu chủ đề xanh của ứng dụng
+- Chuyển mũi tên tăng/giảm phần trăm sang hiệu ứng biến hình mượt mà khi đổi tuần hoặc năm
+- Hỗ trợ nhấn giữ nút mũi tên trái/phải để lướt nhanh qua các tuần
+- Đổi mật khẩu ẩn sang dãy chấm tròn kèm hiệu ứng sóng lật chấm thành chữ khi bấm hiện/ẩn
