@@ -1,2 +1,2 @@
-- Cập nhật biểu tượng ứng dụng (icon) và logo mới
-- Cập nhật ảnh poster giới thiệu mới trên GitHub
+- Khôi phục nền xanh dương (#1B6FEB) cho icon ứng dụng và logo, giữ nguyên ví xanh bóng đổ mới
+- Làm lại poster giới thiệu đồng bộ icon mới, bỏ đồng hồ trên status bar và chỉnh lại biểu tượng Wi-Fi sắc nét

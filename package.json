@@ -1,7 +1,7 @@
 {
   "name": "salary-tracker",
   "private": true,
-  "version": "3.9.5-xmas",
+  "version": "3.9.6-xmas",
   "type": "module",
   "scripts": {
     "dev": "vite",
