@@ -1,1 +1,2 @@
-- Đổi tiêu đề "Xu hướng 7 ngày" thành "Biểu đồ thu nhập ngày" trên Trang chủ (cập nhật cả tiếng Anh và tiếng Nhật)
+- Cập nhật biểu tượng ứng dụng (icon) và logo mới
+- Cập nhật ảnh poster giới thiệu mới trên GitHub
