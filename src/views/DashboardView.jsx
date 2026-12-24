@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer, TrendingDown, TrendingUp } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer } from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide';
+import { MorphIcon } from 'morphicons/react';
 import { RollingText } from '@/components/ui/primitives';
 import {
   formatHoursLong,
@@ -17,6 +19,62 @@ import {
   getWorkplaceColor
 } from '@/lib/core';
 import { DAY_LABELS, SHIFT_TYPE_LABELS, t } from '@/lib/i18n';
+
+function useHoldRepeat(action, enabled) {
+  const actionRef = useRef(action);
+  const enabledRef = useRef(enabled);
+  const delayRef = useRef(null);
+  const intervalRef = useRef(null);
+
+  actionRef.current = action;
+  enabledRef.current = enabled;
+
+  const stop = () => {
+    clearTimeout(delayRef.current);
+    clearInterval(intervalRef.current);
+    delayRef.current = null;
+    intervalRef.current = null;
+  };
+
+  useEffect(() => {
+    if (!enabled) stop();
+  }, [enabled]);
+
+  useEffect(() => stop, []);
+
+  const start = (e) => {
+    if (!enabledRef.current) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    stop();
+    actionRef.current();
+    delayRef.current = setTimeout(() => {
+      intervalRef.current = setInterval(() => {
+        if (!enabledRef.current) {
+          stop();
+          return;
+        }
+        actionRef.current();
+      }, 150);
+    }, 380);
+  };
+
+  const onKeyDown = (e) => {
+    if (!enabledRef.current) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      actionRef.current();
+    }
+  };
+
+  return {
+    onPointerDown: start,
+    onPointerUp: stop,
+    onPointerLeave: stop,
+    onPointerCancel: stop,
+    onContextMenu: (e) => e.preventDefault(),
+    onKeyDown
+  };
+}
 
 export function DashboardView({
   direction = 0,
@@ -42,6 +100,8 @@ export function DashboardView({
   const isLatest = currentIdx === latestIdx;
   const canPrev = currentIdx > 0;
   const canNext = currentIdx >= 0 && currentIdx < latestIdx;
+  const prevHold = useHoldRepeat(() => onStepWeek(-1), canPrev);
+  const nextHold = useHoldRepeat(() => onStepWeek(1), canNext);
   const prevWeek = canPrev ? state.weeks[currentIdx - 1] : null;
   const prevTotals = prevWeek ? getWeekTotals(prevWeek, state.settings) : null;
   const deltaPct =
@@ -73,10 +133,10 @@ export function DashboardView({
           <div className="p-3.5 flex items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => onStepWeek(-1)}
+              {...prevHold}
               disabled={!canPrev}
               aria-label="Previous week"
-              className="w-10 h-10 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
+              className="w-10 h-10 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 disabled:opacity-40 disabled:pointer-events-none touch-none"
             >
               <ChevronLeft size={19} />
             </button>
@@ -95,10 +155,10 @@ export function DashboardView({
 
             <button
               type="button"
-              onClick={() => onStepWeek(1)}
+              {...nextHold}
               disabled={!canNext}
               aria-label="Next week"
-              className="w-10 h-10 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 disabled:opacity-40 disabled:pointer-events-none"
+              className="w-10 h-10 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 disabled:opacity-40 disabled:pointer-events-none touch-none"
             >
               <ChevronRight size={19} />
             </button>
@@ -141,7 +201,7 @@ export function DashboardView({
                     : 'bg-error-container text-on-error-container'
                 }`}
               >
-                {deltaPct >= 0 ? <TrendingUp size={13} strokeWidth={2.2} /> : <TrendingDown size={13} strokeWidth={2.2} />}
+                <MorphIcon icon={deltaPct >= 0 ? TrendingUp : TrendingDown} size={13} strokeWidth={2.2} />
                 <RollingText value={`${Math.abs(deltaPct)}%`} />
               </span>
             </header>

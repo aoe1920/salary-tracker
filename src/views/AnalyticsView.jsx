@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Store, Timer, TrendingDown, TrendingUp } from 'lucide-react';
+import { Store, Timer } from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide';
+import { MorphIcon } from 'morphicons/react';
 import { GliderTabs } from '@/components/ui/primitives';
 import {
   DAY_CODES,
@@ -118,7 +120,7 @@ export function AnalyticsView({
                 : 'bg-error-container text-on-error-container'
             }`}
           >
-            {yearDeltaPct >= 0 ? <TrendingUp size={13} strokeWidth={2.2} /> : <TrendingDown size={13} strokeWidth={2.2} />}
+            <MorphIcon icon={yearDeltaPct >= 0 ? TrendingUp : TrendingDown} size={13} strokeWidth={2.2} />
             <span>{Math.abs(yearDeltaPct)}%</span>
           </span>
         </header>

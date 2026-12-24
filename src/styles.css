@@ -145,15 +145,6 @@ textarea {
   text-shadow: none;
 }
 
-.password-input.is-revealing:not(:placeholder-shown) {
-  color: transparent;
-  text-shadow: 0 0 6px var(--on-surface);
-}
-
-.password-input.is-masked.is-revealing {
-  text-shadow: none;
-}
-
 .password-input::placeholder {
   font-size: 14px;
   letter-spacing: normal;

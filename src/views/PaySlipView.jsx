@@ -66,13 +66,15 @@ export function renderPaySlipTableCanvas(state, week, opts) {
 
   const bg = dark ? '#131314' : '#f8f9fa';
   const card = dark ? '#1e1f20' : '#ffffff';
-  const line = dark ? '#3c4043' : '#dadce0';
+  const line = dark ? '#2c4c7e' : '#c6dafc';
+  const rowLine = dark ? '#3c4043' : '#e2e8f0';
   const fg = dark ? '#e3e3e3' : '#202124';
   const muted = dark ? '#b0b5bd' : '#5f6368';
   const moneyFg = dark ? '#81c995' : '#1e8e3e';
-  const headBg = dark ? '#333538' : '#202124';
-  const headFg = dark ? '#e3e3e3' : '#f8f9fa';
-  const footBg = dark ? '#28292c' : '#f1f3f4';
+  const headBg = dark ? '#8ab4f8' : '#1a73e8';
+  const headFg = dark ? '#041e49' : '#ffffff';
+  const stripeBg = dark ? 'rgba(138,180,248,0.06)' : 'rgba(26,115,232,0.045)';
+  const footBg = dark ? '#173057' : '#e8f0fe';
 
   const extraW = tableW - neededTableW;
   const shiftW = minShiftW + extraW * (showPay ? 0.36 : 0.45);
@@ -136,11 +138,11 @@ export function renderPaySlipTableCanvas(state, week, opts) {
       const c = getWorkplaceColor(s.workplace, state.settings);
       const earned = getShiftEarnings(s, state.settings);
       if (idx % 2 === 1) {
-        ctx.fillStyle = dark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.025)';
+        ctx.fillStyle = stripeBg;
         ctx.fillRect(x0, y, tableW, rowHeight);
       }
       if (idx > 0) {
-        ctx.strokeStyle = line;
+        ctx.strokeStyle = rowLine;
         ctx.lineWidth = 0.75;
         ctx.beginPath();
         ctx.moveTo(x0, y);
@@ -334,10 +336,10 @@ export function renderPaySlipCanvas(state, week, opts) {
     const colHoursX = tx + shiftW + inW + outW + hoursW / 2;
     const colRightX = tx + tw - 16;
 
-    ctx.fillStyle = dark ? '#333538' : '#202124';
+    ctx.fillStyle = dark ? '#8ab4f8' : '#1a73e8';
     roundRect(ctx, tx, y, tw, 34, 8);
     ctx.fill();
-    ctx.fillStyle = dark ? '#e3e3e3' : '#f8f9fa';
+    ctx.fillStyle = dark ? '#041e49' : '#ffffff';
     ctx.font = '600 12px sans-serif';
     ctx.fillText(txt.shifts, tx + 16, y + 21);
     ctx.textAlign = 'center';
@@ -440,7 +442,7 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
     <>
       <SheetModal open={open} onClose={onClose} align="bottom">
         <div className="flex flex-col gap-3">
-          <div className="rounded-[12px] border border-outline-variant overflow-hidden">
+          <div className="rounded-[12px] border border-primary/25 overflow-hidden">
             <table className="w-full table-fixed border-collapse text-left">
               <colgroup>
                 <col style={{ width: '34%' }} />
@@ -450,7 +452,7 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
                 <col style={{ width: '24%' }} />
               </colgroup>
               <thead>
-                <tr className="bg-on-surface text-surface dark:bg-surface-high dark:text-on-surface">
+                <tr className="bg-primary text-on-primary">
                   <th className="py-2 px-2.5 text-[12px] font-semibold">{txt.shifts}</th>
                   <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colIn}</th>
                   <th className="py-2 px-1 text-[12px] font-semibold text-center">{txt.colOut}</th>
@@ -470,7 +472,7 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
                     const c = getWorkplaceColor(s.workplace, state.settings);
                     const earned = getShiftEarnings(s, state.settings);
                     return (
-                      <tr key={s.id} className={idx % 2 === 1 ? 'bg-surface-low/60' : 'bg-surface'}>
+                      <tr key={s.id} className={idx % 2 === 1 ? 'bg-primary-container/15' : 'bg-surface'}>
                         <td className="py-2 px-2.5">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: c.hex }} />
@@ -489,7 +491,7 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
                 )}
               </tbody>
               <tfoot>
-                <tr className="bg-surface-low border-t border-outline-variant">
+                <tr className="bg-primary-container/35 border-t border-primary/25">
                   <td colSpan={3} className="py-2 px-2.5 text-[12px] font-semibold truncate">
                     {txt.totalLabel}
                   </td>

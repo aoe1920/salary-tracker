@@ -293,19 +293,27 @@ export function PasswordToggleIcon({ visible }) {
 
 export function PasswordField({ className, value, ...props }) {
   const [visible, setVisible] = useState(false);
-  const [revealing, setRevealing] = useState(false);
+  const [animPhase, setAnimPhase] = useState(null);
+  const [animKey, setAnimKey] = useState(0);
   const timerRef = useRef(null);
   const textValue = value == null ? '' : String(value);
+  const chars = Array.from(textValue);
+  const isAnimating = Boolean(animPhase && chars.length > 0);
+  const showOverlay = chars.length > 0 && (!visible || isAnimating);
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   const handleToggle = () => {
     clearTimeout(timerRef.current);
-    setRevealing(true);
+    const nextVisible = !visible;
+    setVisible(nextVisible);
+    if (chars.length === 0) return;
+    setAnimPhase(nextVisible ? 'to-text' : 'to-dot');
+    setAnimKey((k) => k + 1);
+    const totalMs = Math.min(chars.length, 18) * 18 + 280;
     timerRef.current = setTimeout(() => {
-      setVisible((v) => !v);
-      requestAnimationFrame(() => setRevealing(false));
-    }, 100);
+      setAnimPhase(null);
+    }, totalMs);
   };
 
   return (
@@ -317,21 +325,50 @@ export function PasswordField({ className, value, ...props }) {
           'password-input',
           INPUT_CLASS,
           'pr-11',
-          !visible && textValue && 'is-masked',
-          revealing && 'is-revealing',
+          showOverlay && 'is-masked',
           className
         )}
         {...props}
       />
-      {!visible && textValue && (
+      {showOverlay && (
         <span
+          key={isAnimating ? `anim-${animKey}` : 'dots'}
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute left-3.5 right-11 font-mono text-[14px] leading-none tracking-[0.14em] text-on-surface overflow-hidden whitespace-nowrap',
-            revealing && 'opacity-30 blur-[3px] transition-all duration-100'
+            'pointer-events-none absolute left-3.5 right-11 inline-flex items-center overflow-hidden',
+            !isAnimating && 'gap-[5px]'
           )}
+          style={{ perspective: 280 }}
         >
-          {'*'.repeat(textValue.length)}
+          {!isAnimating
+            ? chars.map((_, idx) => (
+                <span key={idx} className="w-[6px] h-[6px] rounded-full bg-on-surface shrink-0" />
+              ))
+            : chars.map((ch, idx) => {
+                const delay = Math.min(idx, 18) * 0.018;
+                const toText = animPhase === 'to-text';
+                return (
+                  <span
+                    key={idx}
+                    className="relative inline-flex items-center justify-center shrink-0 min-w-[0.55ch] h-[1.4em] leading-none"
+                  >
+                    <motion.span
+                      initial={{ scaleY: toText ? 1 : 0.1, scaleX: toText ? 1 : 0.4, opacity: toText ? 1 : 0, rotateX: toText ? 0 : 80 }}
+                      animate={{ scaleY: toText ? 0.1 : 1, scaleX: toText ? 0.4 : 1, opacity: toText ? 0 : 1, rotateX: toText ? -80 : 0 }}
+                      transition={{ duration: 0.2, delay, ease: [0.22, 1, 0.36, 1] }}
+                      className="w-[6px] h-[6px] rounded-full bg-on-surface shrink-0"
+                    />
+                    <motion.span
+                      initial={{ scaleY: toText ? 0.1 : 1, opacity: toText ? 0 : 1, rotateX: toText ? 80 : 0 }}
+                      animate={{ scaleY: toText ? 1 : 0.1, opacity: toText ? 1 : 0, rotateX: toText ? 0 : -80 }}
+                      transition={{ duration: 0.22, delay: delay + 0.04, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 inline-flex items-center justify-center font-sans text-[14px] text-on-surface whitespace-pre"
+                    >
+                      {ch}
+                    </motion.span>
+                  </span>
+                );
+              })}
         </span>
       )}
       <button
