@@ -1,6 +1,6 @@
-- Vuốt sang trái trên thẻ ca để lộ nút xóa màu đỏ (bấm vào icon thùng rác để xóa, tránh xóa nhầm)
-- Thêm thanh đếm ngược trên thông báo Hoàn tác và hiệu ứng Liquid Glider khi chuyển mục
-- Áp dụng nhấn giữ 1.3 giây để xác nhận Xóa tài khoản vĩnh viễn
-- Gộp đầy đủ ghi chú cập nhật qua các phiên bản bị bỏ lỡ và gộp nút tải thành thanh tiến trình kèm icon X hủy
-- Thêm thanh gạch kéo xuống để đóng cho mọi bottom sheet và sửa lỗi lộ mật khẩu khi bôi đen
-- Làm mới easter egg trên icon ví header sinh động hơn (thở, mở mắt, chớp mắt, nhảy tung xu)
+- Kéo tắt bottom sheet trượt mượt ngay từ vị trí thả tay, không còn giựt lại trước khi đóng
+- Nâng cấp hiệu ứng slime đàn hồi cho icon ví header và giữ mượt khi chạm liên tiếp
+- Tối ưu biểu đồ cột, thanh tiến độ và glider chạy mượt trên GPU
+- Thêm MorphIcon cho nút Sao chép ảnh phiếu lương và mũi tên mở rộng Phụ cấp/OT, Đổi mật khẩu
+- Thêm hiệu ứng chuyển mượt khi đổi ngôn ngữ hoặc đơn vị tiền tệ mà không cuộn lại trang
+- Gọn gàng header: trang chủ chỉ hiện ngày tháng ngắn gọn, Thống kê và Hồ sơ bỏ dòng mô tả phụ
