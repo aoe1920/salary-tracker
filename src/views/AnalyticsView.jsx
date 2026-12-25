@@ -181,10 +181,12 @@ export function AnalyticsView({
         </header>
         <div className="relative pt-4 pb-1">
           {avgLinePct > 0 && (
-            <div
-              className="absolute left-0 right-0 border-t border-dashed border-outline-variant pointer-events-none"
-              style={{ bottom: `calc(${avgLinePct}% * 0.72 + 24px)` }}
-            />
+            <div className="pointer-events-none absolute inset-x-0 top-4 bottom-[25px] z-10">
+              <div
+                className="absolute inset-x-0 border-t border-dashed border-on-surface/45"
+                style={{ bottom: `${avgLinePct}%` }}
+              />
+            </div>
           )}
           <div className="grid grid-cols-12 gap-1 items-end h-44">
             {chartMonths.map((m) => {

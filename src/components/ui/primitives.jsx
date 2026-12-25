@@ -165,252 +165,96 @@ export function RollingText({ value, className }) {
   );
 }
 
-const BURST_PARTICLES = Array.from({ length: 16 }, (_, i) => {
-  const angle = -Math.PI * 0.9 + (i / 15) * Math.PI * 1.38;
-  const speed = 64 + (i % 4) * 24 + ((i * 17) % 20);
-  const colors = ['#F59E0B', '#FBBF24', '#38BDF8', '#1A73E8', '#16A34A', '#FB7185'];
-  const isCoin = i % 3 === 0;
-  return {
-    id: i,
-    tx: Math.round(Math.cos(angle) * speed),
-    ty: Math.round(Math.sin(angle) * speed - 38),
-    drop: 98 + (i % 5) * 16,
-    rotate: (i % 2 === 0 ? 1 : -1) * (150 + (i % 4) * 65),
-    size: isCoin ? 11 : 7 + (i % 3),
-    color: colors[i % colors.length],
-    isCoin
-  };
-});
-
-function CreatureEyes({ mood }) {
-  if (mood === 'idle') return null;
-  if (mood === 'happy') {
-    return (
-      <span className="pointer-events-none absolute inset-x-0 bottom-[26%] flex items-center justify-center gap-[7px]">
-        <span className="w-[6px] h-[4px] border-t-[2px] border-white rounded-t-full drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]" />
-        <span className="w-[6px] h-[4px] border-t-[2px] border-white rounded-t-full drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)]" />
-      </span>
-    );
-  }
-  const excited = mood === 'excited';
-  return (
-    <motion.span
-      initial={{ opacity: 0, scaleY: 0.2 }}
-      animate={{ opacity: 1, scaleY: excited ? [1, 1, 0.15, 1] : 1 }}
-      exit={{ opacity: 0, scaleY: 0.2 }}
-      transition={{ duration: excited ? 0.55 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-      className="pointer-events-none absolute inset-x-0 bottom-[26%] flex items-center justify-center gap-[7px]"
-    >
-      <span className="w-[4.5px] h-[4.5px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.4)]" />
-      <span className="w-[4.5px] h-[4.5px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.4)]" />
-    </motion.span>
-  );
-}
-
 function HeaderLogoButton() {
-  const btnRef = useRef(null);
-  const [blobRef, animateBlob] = useAnimate();
+  const [logoRef, animateLogo] = useAnimate();
+  const [sheenRef, animateSheen] = useAnimate();
+  const [ringRef, animateRing] = useAnimate();
   const tapCountRef = useRef(0);
   const lastTapRef = useRef(0);
-  const tiltSignRef = useRef(1);
-  const calmTimerRef = useRef(null);
-  const burstSeqRef = useRef(0);
-  const idleAnimRef = useRef(null);
-  const [mood, setMood] = useState('idle');
-  const [bursts, setBursts] = useState([]);
-
-  const startIdle = () => {
-    const el = blobRef.current;
-    if (!el) return;
-    idleAnimRef.current?.stop();
-    idleAnimRef.current = animateBlob(
-      el,
-      {
-        y: [0, -1.2, 0],
-        scaleX: [1, 1.035, 1],
-        scaleY: [1, 0.965, 1],
-        skewX: 0,
-        rotate: 0,
-        borderRadius: ['10px', '12px 12px 9px 9px', '10px']
-      },
-      { duration: 3.1, repeat: Infinity, ease: 'easeInOut' }
-    );
-  };
-
-  useEffect(() => {
-    startIdle();
-    return () => {
-      clearTimeout(calmTimerRef.current);
-      idleAnimRef.current?.stop();
-    };
-  }, []);
+  const flipSignRef = useRef(1);
+  const spinDegRef = useRef(0);
 
   const handleClick = () => {
     const now = Date.now();
-    if (now - lastTapRef.current > 2000) tapCountRef.current = 0;
+    if (now - lastTapRef.current > 1800) tapCountRef.current = 0;
     lastTapRef.current = now;
     tapCountRef.current += 1;
-    tiltSignRef.current = -tiltSignRef.current;
-    const sign = tiltSignRef.current;
+    flipSignRef.current = -flipSignRef.current;
+    const sign = flipSignRef.current;
+    const isFlip = tapCountRef.current >= 5;
 
-    clearTimeout(calmTimerRef.current);
-    idleAnimRef.current?.stop();
-
-    const el = blobRef.current;
-    const isHappy = tapCountRef.current >= 5;
-    const isExcited = !isHappy && tapCountRef.current >= 3;
-
-    if (el) {
-      if (isHappy) {
-        animateBlob(
-          el,
-          {
-            y: [0, 3, -14, 2, -6, 1, 0],
-            scaleX: [1, 1.32, 0.78, 1.24, 0.88, 1.08, 1],
-            scaleY: [1, 0.68, 1.3, 0.78, 1.14, 0.93, 1],
-            skewX: [0, 8 * sign, -10 * sign, 7 * sign, -4 * sign, 0],
-            rotate: [0, -14 * sign, 14 * sign, -7 * sign, 3 * sign, 0],
-            borderRadius: [
-              '10px',
-              '18px 18px 7px 7px',
-              '10px 10px 16px 16px',
-              '16px 16px 8px 8px',
-              '11px 11px 13px 13px',
-              '10px'
-            ]
-          },
-          { duration: 0.72, ease: [0.22, 1, 0.36, 1] }
-        );
-      } else if (isExcited) {
-        animateBlob(
-          el,
-          {
-            y: [0, 2.5, -8, 1.5, -3.5, 0],
-            scaleX: [1, 1.26, 0.82, 1.16, 0.94, 1],
-            scaleY: [1, 0.74, 1.24, 0.84, 1.08, 1],
-            skewX: [0, 7 * sign, -8 * sign, 5 * sign, -2 * sign, 0],
-            rotate: [0, -10 * sign, 10 * sign, -4 * sign, 0],
-            borderRadius: [
-              '10px',
-              '16px 16px 7px 7px',
-              '9px 9px 15px 15px',
-              '14px 14px 9px 9px',
-              '10px'
-            ]
-          },
-          { duration: 0.54, ease: [0.22, 1, 0.36, 1] }
-        );
-      } else {
-        animateBlob(
-          el,
-          {
-            y: [0, 2, -5.5, 1, -2, 0],
-            scaleX: [1, 1.22, 0.85, 1.12, 0.96, 1],
-            scaleY: [1, 0.78, 1.2, 0.88, 1.05, 1],
-            skewX: [0, 6 * sign, -6 * sign, 3 * sign, 0],
-            rotate: [0, -7 * sign, 6 * sign, -2 * sign, 0],
-            borderRadius: [
-              '10px',
-              '15px 15px 7px 7px',
-              '9px 9px 14px 14px',
-              '13px 13px 9px 9px',
-              '10px'
-            ]
-          },
-          { duration: 0.48, ease: [0.22, 1, 0.36, 1] }
-        );
-      }
-    }
-
-    if (isHappy) {
+    if (isFlip) {
       tapCountRef.current = 0;
-      setMood('happy');
-      const rect = btnRef.current?.getBoundingClientRect();
-      if (rect) {
-        const id = ++burstSeqRef.current;
-        const x = rect.left + rect.width / 2;
-        const y = rect.top + rect.height / 2;
-        setBursts((prev) => [...prev, { id, x, y }]);
-        window.setTimeout(() => {
-          setBursts((prev) => prev.filter((item) => item.id !== id));
-        }, 1150);
+      spinDegRef.current += 360 * sign;
+      if (logoRef.current) {
+        animateLogo(
+          logoRef.current,
+          { rotateY: spinDegRef.current, y: [0, -5, 0] },
+          {
+            rotateY: { duration: 0.62, ease: [0.22, 1, 0.36, 1] },
+            y: { duration: 0.56, ease: [0.22, 1, 0.36, 1] }
+          }
+        );
       }
-      calmTimerRef.current = setTimeout(() => {
-        setMood('idle');
-        startIdle();
-      }, 1500);
+      if (sheenRef.current) {
+        animateSheen(
+          sheenRef.current,
+          { x: ['-130%', '140%'], opacity: [0, 0.9, 0] },
+          { duration: 0.62, ease: [0.22, 1, 0.36, 1] }
+        );
+      }
+      if (ringRef.current) {
+        animateRing(
+          ringRef.current,
+          { scale: [1, 1.55], opacity: [0.7, 0] },
+          { duration: 0.58, ease: [0.22, 1, 0.36, 1] }
+        );
+      }
       return;
     }
 
-    setMood(isExcited ? 'excited' : 'awake');
-    calmTimerRef.current = setTimeout(() => {
-      tapCountRef.current = 0;
-      setMood('idle');
-      startIdle();
-    }, 2000);
+    if (logoRef.current) {
+      animateLogo(
+        logoRef.current,
+        { rotateY: [spinDegRef.current, spinDegRef.current + 18 * sign, spinDegRef.current] },
+        { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+      );
+    }
+    if (sheenRef.current) {
+      animateSheen(
+        sheenRef.current,
+        { x: ['-130%', '140%'], opacity: [0, 0.65, 0] },
+        { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+      );
+    }
   };
 
   return (
-    <>
-      <button
-        ref={btnRef}
-        type="button"
-        onClick={handleClick}
-        aria-label="Salary Tracker"
-        data-app-logo="header"
-        className="relative w-9 h-9 shrink-0 cursor-pointer focus:outline-none select-none overflow-visible"
+    <button
+      type="button"
+      onClick={handleClick}
+      aria-label="Salary Tracker"
+      data-app-logo="header"
+      style={{ perspective: 420 }}
+      className="relative w-9 h-9 shrink-0 cursor-pointer focus:outline-none select-none overflow-visible"
+    >
+      <span
+        ref={ringRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[10px] border-2 border-primary/70 opacity-0 will-change-transform"
+      />
+      <motion.span
+        ref={logoRef}
+        className="relative block w-9 h-9 rounded-[10px] overflow-hidden will-change-transform transform-gpu"
       >
-        <motion.span
-          ref={blobRef}
-          style={{ borderRadius: '10px' }}
-          className="relative block w-9 h-9 overflow-hidden origin-bottom will-change-transform transform-gpu"
-        >
-          <img src={appLogo} alt="" className="w-full h-full object-cover pointer-events-none" />
-          <AnimatePresence>
-            {mood !== 'idle' && <CreatureEyes mood={mood} />}
-          </AnimatePresence>
-        </motion.span>
-      </button>
-      {typeof document !== 'undefined' &&
-        bursts.length > 0 &&
-        createPortal(
-          <div className="pointer-events-none fixed inset-0 z-[80] overflow-hidden" aria-hidden="true">
-            {bursts.map((burst) => (
-              <div
-                key={burst.id}
-                className="absolute"
-                style={{ left: burst.x, top: burst.y }}
-              >
-                {BURST_PARTICLES.map((p) => (
-                  <motion.span
-                    key={p.id}
-                    initial={{ x: 0, y: 0, scale: 0.4, opacity: 1, rotate: 0 }}
-                    animate={{
-                      x: [0, p.tx * 0.72, p.tx],
-                      y: [0, p.ty, p.ty + p.drop],
-                      scale: [0.4, 1.08, 0.65],
-                      opacity: [1, 1, 0],
-                      rotate: p.rotate
-                    }}
-                    transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-                    className={p.isCoin ? 'absolute rounded-full border border-amber-200 shadow-sm' : 'absolute rounded-[3px]'}
-                    style={{
-                      width: p.size,
-                      height: p.isCoin ? p.size : Math.round(p.size * 0.65),
-                      background: p.isCoin
-                        ? 'radial-gradient(circle at 35% 30%, #FEF08A, #F59E0B 65%, #D97706)'
-                        : p.color,
-                      marginLeft: -p.size / 2,
-                      marginTop: -p.size / 2
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>,
-          document.body
-        )}
-    </>
+        <img src={appLogo} alt="" className="w-full h-full object-cover pointer-events-none" />
+        <span
+          ref={sheenRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/75 to-transparent opacity-0 will-change-transform"
+        />
+      </motion.span>
+    </button>
   );
 }
 

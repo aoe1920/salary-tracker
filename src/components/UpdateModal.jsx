@@ -69,67 +69,137 @@ export function UpdateModal({
             <p className="text-[12px] text-error bg-error-container/50 rounded-[10px] px-3 py-2">{error}</p>
           )}
 
-          {downloading ? (
-            <footer className="pt-1">
-              <div className="relative h-[44px] w-full rounded-full bg-primary-container/60 border border-primary/25 overflow-hidden select-none">
-                <motion.div
-                  initial={false}
-                  animate={{ width: `${pct}%` }}
-                  transition={{ duration: 0.16, ease: 'easeOut' }}
-                  className="absolute inset-y-0 left-0 bg-primary"
-                />
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-11">
-                  <span className="font-mono text-[13px] font-semibold tabular-nums text-on-primary-container truncate">
-                    {progressLabel}
-                  </span>
-                </div>
-                <motion.div
-                  initial={false}
-                  animate={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}
-                  transition={{ duration: 0.16, ease: 'easeOut' }}
-                  className="pointer-events-none absolute inset-0 flex items-center justify-center px-11"
-                  aria-hidden="true"
-                >
-                  <span className="font-mono text-[13px] font-semibold tabular-nums text-on-primary truncate">
-                    {progressLabel}
-                  </span>
-                </motion.div>
-                <button
-                  type="button"
-                  onClick={onCancel}
-                  aria-label={cancelLabel}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
-                >
-                  <span
-                    className={`w-7 h-7 rounded-full inline-flex items-center justify-center ${
-                      pct >= 88
-                        ? 'bg-on-primary/20 text-on-primary'
-                        : 'bg-surface/85 text-on-surface border border-outline-variant/60'
-                    }`}
-                  >
-                    <X size={15} strokeWidth={2.4} />
-                  </span>
-                </button>
+          <footer className="relative h-[44px] w-full mt-1">
+            <motion.div
+              aria-hidden={!downloading}
+              initial={false}
+              animate={{
+                opacity: downloading ? 1 : 0,
+                scaleX: downloading ? 1 : 0.96,
+                scaleY: downloading ? [0.94, 1.02, 1] : 0.96
+              }}
+              transition={{
+                opacity: { duration: 0.18, delay: downloading ? 0.1 : 0, ease: [0.22, 1, 0.36, 1] },
+                scaleX: { duration: 0.24, delay: downloading ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] },
+                scaleY: { duration: 0.28, delay: downloading ? 0.08 : 0, ease: [0.22, 1, 0.36, 1] }
+              }}
+              className={`absolute inset-0 rounded-full bg-primary-container/60 border border-primary/25 overflow-hidden select-none will-change-transform ${
+                downloading ? 'pointer-events-auto' : 'pointer-events-none'
+              }`}
+            >
+              <motion.div
+                initial={false}
+                animate={{ scaleX: pct / 100 }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
+                className="absolute inset-0 bg-primary origin-left will-change-transform"
+              />
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-11">
+                <span className="font-mono text-[13px] font-semibold tabular-nums text-on-primary-container truncate">
+                  {progressLabel}
+                </span>
               </div>
-            </footer>
-          ) : (
-            <footer className="grid grid-cols-2 gap-3 pt-1">
-              <button
+              <motion.div
+                initial={false}
+                animate={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
+                className="pointer-events-none absolute inset-0 flex items-center justify-center px-11"
+                aria-hidden="true"
+              >
+                <span className="font-mono text-[13px] font-semibold tabular-nums text-on-primary truncate">
+                  {progressLabel}
+                </span>
+              </motion.div>
+              <motion.button
                 type="button"
-                onClick={onLater}
-                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+                tabIndex={downloading ? 0 : -1}
+                onClick={onCancel}
+                aria-label={cancelLabel}
+                initial={false}
+                animate={{
+                  opacity: downloading ? 1 : 0,
+                  scale: downloading ? 1 : 0.65
+                }}
+                transition={{
+                  duration: 0.2,
+                  delay: downloading ? 0.18 : 0,
+                  ease: [0.22, 1, 0.36, 1]
+                }}
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
+              >
+                <span
+                  className={`w-7 h-7 rounded-full inline-flex items-center justify-center ${
+                    pct >= 88
+                      ? 'bg-on-primary/20 text-on-primary'
+                      : 'bg-surface/85 text-on-surface border border-outline-variant/60'
+                  }`}
+                >
+                  <X size={15} strokeWidth={2.4} />
+                </span>
+              </motion.button>
+            </motion.div>
+
+            <motion.button
+              type="button"
+              tabIndex={downloading ? -1 : 0}
+              aria-hidden={downloading}
+              onClick={onLater}
+              initial={false}
+              animate={{
+                width: downloading ? '50%' : 'calc(50% - 6px)',
+                borderTopRightRadius: downloading ? 0 : 9999,
+                borderBottomRightRadius: downloading ? 0 : 9999,
+                opacity: downloading ? 0 : 1
+              }}
+              transition={{
+                width: { duration: 0.2, ease: [0.32, 0.72, 0, 1] },
+                borderTopRightRadius: { duration: 0.16, ease: [0.32, 0.72, 0, 1] },
+                borderBottomRightRadius: { duration: 0.16, ease: [0.32, 0.72, 0, 1] },
+                opacity: { duration: 0.14, delay: downloading ? 0.12 : 0 }
+              }}
+              className={`absolute inset-y-0 left-0 px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98] whitespace-nowrap overflow-hidden ${
+                downloading ? 'pointer-events-none' : 'pointer-events-auto'
+              }`}
+            >
+              <motion.span
+                initial={false}
+                animate={{ opacity: downloading ? 0 : 1, x: downloading ? 10 : 0 }}
+                transition={{ duration: 0.12, delay: downloading ? 0 : 0.12 }}
               >
                 {laterLabel}
-              </button>
-              <button
-                type="button"
-                onClick={onUpdate}
-                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+              </motion.span>
+            </motion.button>
+
+            <motion.button
+              type="button"
+              tabIndex={downloading ? -1 : 0}
+              aria-hidden={downloading}
+              onClick={onUpdate}
+              initial={false}
+              animate={{
+                width: downloading ? '50%' : 'calc(50% - 6px)',
+                borderTopLeftRadius: downloading ? 0 : 9999,
+                borderBottomLeftRadius: downloading ? 0 : 9999,
+                opacity: downloading ? 0 : 1
+              }}
+              transition={{
+                width: { duration: 0.2, ease: [0.32, 0.72, 0, 1] },
+                borderTopLeftRadius: { duration: 0.16, ease: [0.32, 0.72, 0, 1] },
+                borderBottomLeftRadius: { duration: 0.16, ease: [0.32, 0.72, 0, 1] },
+                opacity: { duration: 0.14, delay: downloading ? 0.12 : 0 }
+              }}
+              className={`absolute inset-y-0 right-0 px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98] whitespace-nowrap overflow-hidden ${
+                downloading ? 'pointer-events-none' : 'pointer-events-auto'
+              }`}
+            >
+              <motion.span
+                initial={false}
+                animate={{ opacity: downloading ? 0 : 1, x: downloading ? -10 : 0 }}
+                transition={{ duration: 0.12, delay: downloading ? 0 : 0.12 }}
               >
                 {updateLabel}
-              </button>
-            </footer>
-          )}
+              </motion.span>
+            </motion.button>
+          </footer>
         </div>
       )}
     </SheetModal>
