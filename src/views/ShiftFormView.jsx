@@ -118,8 +118,8 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
 
   return (
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 gap-3">
-        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar touch-pan-y overscroll-contain flex flex-col gap-3">
-          <section className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
+        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar touch-pan-y overscroll-contain flex flex-col gap-3 pb-1">
+          <section className="shrink-0 p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
           <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
 
             <label className="flex flex-col gap-1.5">
@@ -166,7 +166,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
             </label>
           </section>
 
-          <section className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
+          <section className="shrink-0 p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
             <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.schedule}</h2>
 
             <div className="flex flex-col gap-1.5">
@@ -246,7 +246,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
             </div>
           </section>
 
-          <section className="rounded-[16px] bg-surface-low border border-outline-variant/60 overflow-hidden">
+          <section className="shrink-0 rounded-[16px] bg-surface-low border border-outline-variant/60 overflow-hidden">
             <button
               type="button"
               onClick={() => setExtrasOpen((v) => !v)}

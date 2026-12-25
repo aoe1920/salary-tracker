@@ -43,6 +43,8 @@ export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' 
 }
 
 export function GliderTabs({ options, value, onChange, layoutId, className, size = 'md' }) {
+  const [slimeKey, setSlimeKey] = useState(0);
+
   return (
     <div
       role="tablist"
@@ -61,7 +63,13 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
             role="tab"
             aria-selected={active}
             aria-label={opt.ariaLabel || (typeof opt.label === 'string' ? opt.label : undefined)}
-            onClick={() => onChange(opt.value)}
+            onClick={() => {
+              if (active) {
+                setSlimeKey((k) => k + 1);
+                return;
+              }
+              onChange(opt.value);
+            }}
             className={cn(
               'relative z-10 rounded-full font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 select-none text-[12px]',
               size === 'sm' ? 'min-h-8 px-2.5' : 'min-h-9 px-3',
@@ -72,10 +80,20 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
           >
             {active && (
               <motion.span
+                key={`thumb-${slimeKey}`}
                 layoutId={layoutId}
                 layoutDependency={value}
                 style={{ borderRadius: 9999 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
+                animate={
+                  slimeKey > 0
+                    ? { scaleX: [1, 1.09, 0.95, 1.03, 1], scaleY: [1, 0.86, 1.07, 0.97, 1] }
+                    : { scaleX: 1, scaleY: 1 }
+                }
+                transition={{
+                  layout: { type: 'spring', stiffness: 420, damping: 32, mass: 0.72 },
+                  scaleX: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+                  scaleY: { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+                }}
                 className="absolute inset-0 -z-10 bg-primary glider-thumb-primary transform-gpu"
               />
             )}
@@ -356,7 +374,7 @@ export function PasswordField({ className, value, autoComplete, onScroll, onCopy
           ref={overlayRef}
           key={isAnimating ? `anim-${animKey}` : 'dots'}
           aria-hidden="true"
-          className="pointer-events-none absolute left-3.5 right-11 font-mono text-[14px] tracking-normal inline-flex items-center overflow-hidden whitespace-pre"
+          className="pointer-events-none absolute inset-y-0 left-[15px] right-[45px] font-mono text-[14px] leading-[1.4] tracking-normal flex items-center overflow-hidden whitespace-pre"
         >
           {chars.map((ch, idx) => {
             const delayMs = isAnimating ? Math.min(idx, 14) * 12 : 0;

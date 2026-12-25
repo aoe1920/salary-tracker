@@ -121,9 +121,15 @@ export function ProfileView({
 
   return (
     <motion.main
-      initial={{ opacity: 0, x: direction * 12 }}
-      animate={{ opacity: 1, x: 0, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } }}
-      exit={{ opacity: 0, x: direction * -10, transition: { duration: 0.11, ease: [0.4, 0, 1, 1] } }}
+      custom={direction}
+      variants={{
+        enter: (d) => ({ opacity: 0, x: d * 24 }),
+        center: { opacity: 1, x: 0, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } },
+        exit: (d) => ({ opacity: 0, x: d * -18, transition: { duration: 0.13, ease: [0.4, 0, 1, 1] } })
+      }}
+      initial="enter"
+      animate="center"
+      exit="exit"
       className="mx-auto w-full max-w-[430px] flex-1 bg-bg border-x border-outline-variant/40 px-3 pt-3 pb-[84px] flex flex-col gap-3 will-change-transform"
     >
         <section className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-4">
@@ -605,17 +611,17 @@ export function ProfileView({
             <section className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={onSignOut}
-                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-              >
-                {txt.signOut}
-              </button>
-              <button
-                type="button"
                 onClick={onDeleteAccount}
                 className="w-full min-h-[44px] px-4 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.deleteAccount}
+              </button>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+              >
+                {txt.signOut}
               </button>
             </section>
           </>
