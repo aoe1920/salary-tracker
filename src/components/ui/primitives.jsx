@@ -291,11 +291,12 @@ export function PasswordToggleIcon({ visible }) {
   return <MorphIcon icon={visible ? EyeOff : Eye} size={18} strokeWidth={1.9} />;
 }
 
-export function PasswordField({ className, value, ...props }) {
+export function PasswordField({ className, value, autoComplete, onScroll, onCopy, onCut, ...props }) {
   const [visible, setVisible] = useState(false);
   const [animPhase, setAnimPhase] = useState(null);
   const [animKey, setAnimKey] = useState(0);
   const timerRef = useRef(null);
+  const overlayRef = useRef(null);
   const textValue = value == null ? '' : String(value);
   const chars = Array.from(textValue);
   const isAnimating = Boolean(animPhase && chars.length > 0);
@@ -310,65 +311,82 @@ export function PasswordField({ className, value, ...props }) {
     if (chars.length === 0) return;
     setAnimPhase(nextVisible ? 'to-text' : 'to-dot');
     setAnimKey((k) => k + 1);
-    const totalMs = Math.min(chars.length, 18) * 18 + 280;
+    const totalMs = Math.min(chars.length, 14) * 12 + 250;
     timerRef.current = setTimeout(() => {
       setAnimPhase(null);
     }, totalMs);
   };
 
+  const handleScroll = (e) => {
+    if (overlayRef.current) {
+      overlayRef.current.scrollLeft = e.currentTarget.scrollLeft;
+    }
+    onScroll?.(e);
+  };
+
   return (
     <div className="relative flex items-center w-full">
       <input
-        type={visible ? 'text' : 'password'}
+        {...props}
+        type="text"
         value={value}
+        autoComplete={autoComplete || 'off'}
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        onScroll={handleScroll}
+        onCopy={(e) => {
+          if (!visible) e.preventDefault();
+          onCopy?.(e);
+        }}
+        onCut={(e) => {
+          if (!visible) e.preventDefault();
+          onCut?.(e);
+        }}
         className={cn(
           'password-input',
           INPUT_CLASS,
-          'pr-11',
+          'font-mono pr-11 tracking-normal',
           showOverlay && 'is-masked',
           className
         )}
-        {...props}
       />
       {showOverlay && (
         <span
+          ref={overlayRef}
           key={isAnimating ? `anim-${animKey}` : 'dots'}
           aria-hidden="true"
-          className={cn(
-            'pointer-events-none absolute left-3.5 right-11 inline-flex items-center overflow-hidden',
-            !isAnimating && 'gap-[5px]'
-          )}
-          style={{ perspective: 280 }}
+          className="pointer-events-none absolute left-3.5 right-11 font-mono text-[14px] tracking-normal inline-flex items-center overflow-hidden whitespace-pre"
         >
-          {!isAnimating
-            ? chars.map((_, idx) => (
-                <span key={idx} className="w-[6px] h-[6px] rounded-full bg-on-surface shrink-0" />
-              ))
-            : chars.map((ch, idx) => {
-                const delay = Math.min(idx, 18) * 0.018;
-                const toText = animPhase === 'to-text';
-                return (
+          {chars.map((ch, idx) => {
+            const delayMs = isAnimating ? Math.min(idx, 14) * 12 : 0;
+            const toText = animPhase === 'to-text';
+            return (
+              <span
+                key={idx}
+                className="relative inline-flex items-center justify-center w-[1ch] h-[1.4em] shrink-0"
+              >
+                <span
+                  className={cn(
+                    'w-[5.5px] h-[5.5px] rounded-full bg-on-surface will-change-transform',
+                    isAnimating && (toText ? 'pw-wave-out' : 'pw-wave-in')
+                  )}
+                  style={isAnimating ? { animationDelay: `${delayMs}ms` } : undefined}
+                />
+                {isAnimating && (
                   <span
-                    key={idx}
-                    className="relative inline-flex items-center justify-center shrink-0 min-w-[0.55ch] h-[1.4em] leading-none"
+                    className={cn(
+                      'absolute inset-0 inline-flex items-center justify-center font-mono text-[14px] text-on-surface will-change-transform',
+                      toText ? 'pw-wave-in' : 'pw-wave-out'
+                    )}
+                    style={{ animationDelay: `${delayMs}ms` }}
                   >
-                    <motion.span
-                      initial={{ scaleY: toText ? 1 : 0.1, scaleX: toText ? 1 : 0.4, opacity: toText ? 1 : 0, rotateX: toText ? 0 : 80 }}
-                      animate={{ scaleY: toText ? 0.1 : 1, scaleX: toText ? 0.4 : 1, opacity: toText ? 0 : 1, rotateX: toText ? -80 : 0 }}
-                      transition={{ duration: 0.2, delay, ease: [0.22, 1, 0.36, 1] }}
-                      className="w-[6px] h-[6px] rounded-full bg-on-surface shrink-0"
-                    />
-                    <motion.span
-                      initial={{ scaleY: toText ? 0.1 : 1, opacity: toText ? 0 : 1, rotateX: toText ? 80 : 0 }}
-                      animate={{ scaleY: toText ? 1 : 0.1, opacity: toText ? 1 : 0, rotateX: toText ? 0 : -80 }}
-                      transition={{ duration: 0.22, delay: delay + 0.04, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute inset-0 inline-flex items-center justify-center font-sans text-[14px] text-on-surface whitespace-pre"
-                    >
-                      {ch}
-                    </motion.span>
+                    {ch}
                   </span>
-                );
-              })}
+                )}
+              </span>
+            );
+          })}
         </span>
       )}
       <button
