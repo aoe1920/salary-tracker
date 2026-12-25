@@ -1,6 +1,5 @@
-- Căn đều 2 nút Để sau và Cập nhật, tự đổi thành nút Hủy lớn khi đang tải bản cập nhật (có hỗ trợ hủy tải thật)
-- Cố định chiều cao hộp thoại thêm/sửa ca khi mở rộng mục Phụ cấp và khấu trừ
-- Thêm hiệu ứng con lăn số mượt mà khi chuyển giữa các năm ở trang Thống kê
-- Chạm vào từng tháng ở trang Thống kê để mở bảng chi tiết các tuần và nơi làm việc trong tháng đó
-- Chuyển Sao lưu và Khôi phục sang thẻ Dữ liệu và sao lưu ở trang Hồ sơ, bỏ nút xuất CSV
-- Xếp nút Đăng xuất và Xóa tài khoản cùng một hàng, đồng bộ lại khoảng cách và tiêu đề toàn ứng dụng
+- Đổi vị trí nút Xóa tài khoản (trái) và Đăng xuất (phải) ở trang Hồ sơ
+- Khắc phục lỗi không cuộn được xuống dưới khi mở rộng Phụ cấp và OT trong hộp thoại thêm/sửa ca
+- Thêm hiệu ứng nhún dẻo (slime) khi chạm lại vào mục đang chọn trên thanh trượt glider
+- Cải thiện hiệu ứng trượt chuyển tab theo đúng hướng vị trí trang
+- Căn khít lớp mật khẩu với ô nhập để không bị lệch chữ khi hiện/ẩn
