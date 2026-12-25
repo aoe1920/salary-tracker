@@ -198,3 +198,12 @@ export async function installAppUpdate(update, onProgress) {
     await listener.remove();
   }
 }
+
+export async function cancelAppUpdate() {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    await AppUpdater.cancelDownload();
+  } catch {
+    return;
+  }
+}

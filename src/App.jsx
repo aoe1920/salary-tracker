@@ -11,7 +11,6 @@ import {
   GOAL_DAY_OPTIONS,
   WORKPLACE_PALETTES,
   addDaysIso,
-  buildCsvContent,
   createId,
   formatDateDigitsInput,
   formatHoursLong,
@@ -75,6 +74,7 @@ import {
 } from '@/lib/supabase';
 import {
   APP_VERSION,
+  cancelAppUpdate,
   checkForAppUpdate,
   installAppUpdate
 } from '@/lib/updater';
@@ -847,17 +847,6 @@ export function App() {
               key={`analytics-${viewKey}`}
               direction={navDir}
               state={state}
-              onExportJson={() => {
-                const name = `SalaryTracker_Backup_${new Date().toISOString().slice(0, 10)}.json`;
-                void shareTextFile(name, JSON.stringify({ version: '3.5', ...state }, null, 2), 'application/json');
-                showToast(name, '', null, 'success');
-              }}
-              onImportJson={handleImportJson}
-              onExportCsv={() => {
-                const name = `SalaryTracker_Export_${new Date().toISOString().slice(0, 10)}.csv`;
-                void shareTextFile(name, buildCsvContent(state), 'text/csv;charset=utf-8;');
-                showToast(name, '', null, 'success');
-              }}
             />
           )}
 
@@ -870,6 +859,12 @@ export function App() {
               syncState={syncState}
               avatarDataUrl={avatarDataUrl}
               onOpenAuth={() => setAuthOpen(true)}
+              onExportJson={() => {
+                const name = `SalaryTracker_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+                void shareTextFile(name, JSON.stringify({ version: '3.5', ...state }, null, 2), 'application/json');
+                showToast(name, '', null, 'success');
+              }}
+              onImportJson={handleImportJson}
               onSaveUsername={(val) => {
                 if (!user) return;
                 void (async () => {
@@ -1763,6 +1758,14 @@ export function App() {
             setUpdateDownloadedBytes(0);
             setUpdateTotalBytes(0);
           }}
+          onCancel={() => {
+            void cancelAppUpdate();
+            setUpdateDownloading(false);
+            setUpdateProgress(0);
+            setUpdateDownloadedBytes(0);
+            setUpdateTotalBytes(0);
+            setUpdateError('');
+          }}
           onUpdate={() => {
             if (!updateInfo) return;
             setUpdateDownloading(true);
@@ -1777,6 +1780,9 @@ export function App() {
                   if (typeof p?.downloaded === 'number') setUpdateDownloadedBytes(p.downloaded);
                   if (typeof p?.total === 'number' && p.total > 0) setUpdateTotalBytes(p.total);
                 });
+                if (res?.cancelled) {
+                  return;
+                }
                 if (res?.needsPermission) {
                   setUpdateError(
                     state.settings.language === 'en'

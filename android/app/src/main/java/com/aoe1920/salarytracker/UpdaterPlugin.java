@@ -15,10 +15,30 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @CapacitorPlugin(name = "AppUpdater")
 public class UpdaterPlugin extends Plugin {
     private static final int MAX_REDIRECTS = 6;
+    private final AtomicBoolean cancelled = new AtomicBoolean(false);
+    private volatile HttpURLConnection activeConnection = null;
+
+    @PluginMethod
+    public void cancelDownload(PluginCall call) {
+        cancelled.set(true);
+        HttpURLConnection conn = activeConnection;
+        if (conn != null) {
+            new Thread(() -> {
+                try {
+                    conn.disconnect();
+                } catch (Exception ignored) {
+                }
+            }).start();
+        }
+        JSObject result = new JSObject();
+        result.put("cancelled", true);
+        call.resolve(result);
+    }
 
     @PluginMethod
     public void getAbi(PluginCall call) {
@@ -49,16 +69,26 @@ public class UpdaterPlugin extends Plugin {
             return;
         }
 
+        cancelled.set(false);
+
         new Thread(() -> {
             HttpURLConnection conn = null;
             InputStream input = null;
             FileOutputStream output = null;
+            File apkFile = null;
             try {
                 String currentUrl = apkUrl;
                 int redirects = 0;
                 while (redirects < MAX_REDIRECTS) {
+                    if (cancelled.get()) {
+                        JSObject res = new JSObject();
+                        res.put("cancelled", true);
+                        call.resolve(res);
+                        return;
+                    }
                     URL url = new URL(currentUrl);
                     conn = (HttpURLConnection) url.openConnection();
+                    activeConnection = conn;
                     conn.setInstanceFollowRedirects(false);
                     conn.setConnectTimeout(15000);
                     conn.setReadTimeout(30000);
@@ -92,7 +122,7 @@ public class UpdaterPlugin extends Plugin {
                 if (!updateDir.exists()) {
                     updateDir.mkdirs();
                 }
-                File apkFile = new File(updateDir, "salary-tracker-update.apk");
+                apkFile = new File(updateDir, "salary-tracker-update.apk");
                 if (apkFile.exists()) {
                     apkFile.delete();
                 }
@@ -106,6 +136,17 @@ public class UpdaterPlugin extends Plugin {
                 byte[] buffer = new byte[16384];
                 int count;
                 while ((count = input.read(buffer)) != -1) {
+                    if (cancelled.get()) {
+                        output.close();
+                        output = null;
+                        input.close();
+                        input = null;
+                        if (apkFile.exists()) apkFile.delete();
+                        JSObject res = new JSObject();
+                        res.put("cancelled", true);
+                        call.resolve(res);
+                        return;
+                    }
                     output.write(buffer, 0, count);
                     downloaded += count;
                     long now = System.currentTimeMillis();
@@ -125,6 +166,14 @@ public class UpdaterPlugin extends Plugin {
                 input.close();
                 input = null;
 
+                if (cancelled.get()) {
+                    if (apkFile.exists()) apkFile.delete();
+                    JSObject res = new JSObject();
+                    res.put("cancelled", true);
+                    call.resolve(res);
+                    return;
+                }
+
                 Uri apkUri = FileProvider.getUriForFile(
                         getContext(),
                         getContext().getPackageName() + ".fileprovider",
@@ -139,8 +188,16 @@ public class UpdaterPlugin extends Plugin {
                 result.put("started", true);
                 call.resolve(result);
             } catch (Exception e) {
-                call.reject(e.getMessage() != null ? e.getMessage() : "Download failed");
+                if (cancelled.get()) {
+                    if (apkFile != null && apkFile.exists()) apkFile.delete();
+                    JSObject res = new JSObject();
+                    res.put("cancelled", true);
+                    call.resolve(res);
+                } else {
+                    call.reject(e.getMessage() != null ? e.getMessage() : "Download failed");
+                }
             } finally {
+                activeConnection = null;
                 try {
                     if (output != null) output.close();
                 } catch (Exception ignored) {

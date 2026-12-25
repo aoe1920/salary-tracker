@@ -13,6 +13,7 @@ export function UpdateModal({
   totalBytes = 0,
   error,
   onLater,
+  onCancel,
   onUpdate
 }) {
   const isEn = lang === 'en';
@@ -25,17 +26,8 @@ export function UpdateModal({
       ? 'パフォーマンス改善と不具合修正。'
       : 'Cải thiện hiệu năng và sửa lỗi.';
   const laterLabel = isEn ? 'Later' : isJa ? '後で' : 'Để sau';
-  const updateLabel = downloading
-    ? isEn
-      ? 'Downloading'
-      : isJa
-        ? 'ダウンロード中'
-        : 'Đang tải'
-    : isEn
-      ? 'Update'
-      : isJa
-        ? '更新'
-        : 'Cập nhật';
+  const cancelLabel = isEn ? 'Cancel' : isJa ? 'キャンセル' : 'Hủy';
+  const updateLabel = isEn ? 'Update' : isJa ? '更新' : 'Cập nhật';
 
   const versionLabel = String(update?.tag || update?.version || '').trim().replace(/^v/i, '');
 
@@ -92,24 +84,34 @@ export function UpdateModal({
             <p className="text-[12px] text-error bg-error-container/50 rounded-[10px] px-3 py-2">{error}</p>
           )}
 
-          <footer className="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              disabled={downloading}
-              onClick={onLater}
-              className="min-h-[40px] px-3.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 disabled:opacity-40"
-            >
-              {laterLabel}
-            </button>
-            <button
-              type="button"
-              disabled={downloading}
-              onClick={onUpdate}
-              className="min-h-[40px] px-5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 disabled:opacity-70"
-            >
-              {updateLabel}
-            </button>
-          </footer>
+          {downloading ? (
+            <footer className="pt-1">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="w-full min-h-[44px] px-5 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+              >
+                {cancelLabel}
+              </button>
+            </footer>
+          ) : (
+            <footer className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={onLater}
+                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+              >
+                {laterLabel}
+              </button>
+              <button
+                type="button"
+                onClick={onUpdate}
+                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+              >
+                {updateLabel}
+              </button>
+            </footer>
+          )}
         </div>
       )}
     </SheetModal>

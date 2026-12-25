@@ -32,7 +32,7 @@ export function ShiftFormView({
       open={open}
       onClose={onClose}
       align="bottom"
-      className="max-h-[90dvh] p-4 gap-3"
+      className="h-[88dvh] max-h-[88dvh] flex flex-col overflow-hidden p-3 gap-3"
     >
       <ShiftFormBody
         key={editingShift?.id || 'new'}
@@ -117,8 +117,9 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
   };
 
   return (
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3 pb-2">
-        <section className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
+      <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 gap-3">
+        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar touch-pan-y overscroll-contain flex flex-col gap-3">
+          <section className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
           <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
 
             <label className="flex flex-col gap-1.5">
@@ -320,16 +321,17 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
               )}
             </AnimatePresence>
           </section>
+        </div>
 
-          <article className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex items-center justify-between gap-3">
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.estPay}</span>
-              <span className="font-mono text-[13px] tabular-nums">{formatHoursLong(hours)}</span>
-            </div>
-            <p className="font-display text-[26px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(previewEarned, cur)}</p>
-          </article>
+        <article className="shrink-0 p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.estPay}</span>
+            <span className="font-mono text-[13px] tabular-nums">{formatHoursLong(hours)}</span>
+          </div>
+          <p className="font-display text-[26px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(previewEarned, cur)}</p>
+        </article>
 
-          <div className={isEdit ? 'grid grid-cols-2 gap-3 pt-1' : 'pt-1'}>
+        <div className={isEdit ? 'shrink-0 grid grid-cols-2 gap-3' : 'shrink-0'}>
             {isEdit && (
               <button
                 type="button"

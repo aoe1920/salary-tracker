@@ -43,6 +43,8 @@ export function ProfileView({
   appVersion,
   updateStatus = 'idle',
   onCheckUpdate,
+  onExportJson,
+  onImportJson,
   onDevTapHint,
   onOpenDevTools
 }) {
@@ -322,6 +324,32 @@ export function ProfileView({
           </section>
         )}
 
+        <section aria-label={txt.dataAndBackup} className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
+          <h2 className="text-[15px] font-semibold">{txt.dataAndBackup}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={onExportJson}
+              className="w-full min-h-[44px] px-3 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] whitespace-nowrap"
+            >
+              {txt.exportJson}
+            </button>
+            <label className="w-full min-h-[44px] px-3 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] inline-flex items-center justify-center text-center whitespace-nowrap">
+              <span>{txt.importJson}</span>
+              <input
+                type="file"
+                accept="application/json,.json"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) onImportJson(file);
+                }}
+              />
+            </label>
+          </div>
+        </section>
+
         <section aria-label={txt.accountStats} className="grid grid-cols-3 gap-3">
           <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-0.5">
             <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weeks}</span>
@@ -574,18 +602,18 @@ export function ProfileView({
               </AnimatePresence>
             </section>
 
-            <section className="pt-1 flex flex-col gap-3">
+            <section className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={onSignOut}
-                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.signOut}
               </button>
               <button
                 type="button"
                 onClick={onDeleteAccount}
-                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+                className="w-full min-h-[44px] px-4 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
               >
                 {txt.deleteAccount}
               </button>
