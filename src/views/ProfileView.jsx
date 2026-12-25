@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ChevronDown,
   Pencil,
   Plus,
   ShieldCheck,
@@ -9,7 +8,7 @@ import {
   Trash2,
   User
 } from 'lucide-react';
-import { AlertCircle, Check, RefreshCw as RefreshCwData, WifiOff } from 'lucide';
+import { AlertCircle, Check, ChevronDown, ChevronUp, RefreshCw as RefreshCwData, WifiOff } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import { FlagIcon, GliderTabs, INPUT_CLASS, PasswordField } from '@/components/ui/primitives';
 import {
@@ -548,7 +547,9 @@ export function ProfileView({
                     {user.hasPassword ? txt.pwSub : txt.addPwSub}
                   </p>
                 </div>
-                <ChevronDown size={20} className={`text-on-surface-variant transition-transform duration-200 ${pwOpen ? 'rotate-180' : ''}`} />
+                <span className="text-on-surface-variant shrink-0">
+                  <MorphIcon icon={pwOpen ? ChevronUp : ChevronDown} size={20} strokeWidth={2} />
+                </span>
               </button>
               <AnimatePresence initial={false}>
                 {pwOpen && (

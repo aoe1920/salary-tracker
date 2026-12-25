@@ -341,9 +341,9 @@ export function DashboardView({
                 <div className="h-2 rounded-full bg-surface-container overflow-hidden">
                   <motion.div
                     initial={false}
-                    animate={{ width: `${weeklyGoalPct}%` }}
-                    transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-                    className="h-full rounded-full bg-primary"
+                    animate={{ scaleX: weeklyGoalPct / 100 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 32, mass: 0.65 }}
+                    className="h-full w-full rounded-full bg-primary origin-left will-change-transform"
                   />
                 </div>
               </div>
@@ -390,14 +390,16 @@ export function DashboardView({
                 const isPeak = hasData && d.salary === peakSalary;
                 return (
                   <div key={d.day} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                    <motion.div
-                      initial={false}
-                      animate={{ height: hasData ? `${pct}%` : '4px' }}
-                      transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-                      className={`w-full rounded-[8px] transition-colors duration-200 ${
-                        hasData ? 'bg-primary' : 'bg-surface-high'
-                      }`}
-                    />
+                    <div className="relative w-full flex-1 flex items-end overflow-hidden rounded-[8px]">
+                      <motion.div
+                        initial={false}
+                        animate={{ scaleY: hasData ? pct / 100 : 0.06 }}
+                        transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                        className={`w-full h-full origin-bottom rounded-[8px] transition-colors duration-200 will-change-transform ${
+                          hasData ? 'bg-primary' : 'bg-surface-high'
+                        }`}
+                      />
+                    </div>
                     <span className={`font-mono text-[12px] ${isPeak ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
                       {DAY_LABELS[lang][d.day]}
                     </span>

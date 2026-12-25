@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Copy } from 'lucide';
+import { MorphIcon } from 'morphicons/react';
 import { SheetModal } from '@/components/ui/primitives';
 import {
   formatHoursColon,
@@ -430,6 +432,24 @@ function roundRect(ctx, x, y, w, h, r) {
 
 export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDownload, onShare }) {
   const [exportAction, setExportAction] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(copiedTimerRef.current), []);
+
+  useEffect(() => {
+    if (!open) {
+      clearTimeout(copiedTimerRef.current);
+      setCopied(false);
+      setExportAction(null);
+    }
+  }, [open]);
+
+  const markCopied = () => {
+    clearTimeout(copiedTimerRef.current);
+    setCopied(true);
+    copiedTimerRef.current = setTimeout(() => setCopied(false), 1800);
+  };
 
   const lang = state.settings.language;
   const cur = state.settings.currency;
@@ -507,9 +527,10 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
             <button
               type="button"
               onClick={() => setExportAction('copy')}
-              className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
+              className="h-[44px] px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
             >
-              {txt.copyPng}
+              <MorphIcon icon={copied ? Check : Copy} size={14} strokeWidth={2.2} />
+              <span>{txt.copyPng}</span>
             </button>
             <button
               type="button"
@@ -540,8 +561,10 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
             onClick={() => {
               const action = exportAction;
               setExportAction(null);
-              if (action === 'copy') onCopy({ mode: 'detailed', showPay: true });
-              else if (action === 'download') onDownload({ mode: 'detailed', showPay: true });
+              if (action === 'copy') {
+                onCopy({ mode: 'detailed', showPay: true });
+                markCopied();
+              } else if (action === 'download') onDownload({ mode: 'detailed', showPay: true });
               else onShare({ mode: 'detailed', showPay: true });
             }}
             className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
@@ -553,8 +576,10 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
             onClick={() => {
               const action = exportAction;
               setExportAction(null);
-              if (action === 'copy') onCopy({ mode: 'detailed', showPay: false });
-              else if (action === 'download') onDownload({ mode: 'detailed', showPay: false });
+              if (action === 'copy') {
+                onCopy({ mode: 'detailed', showPay: false });
+                markCopied();
+              } else if (action === 'download') onDownload({ mode: 'detailed', showPay: false });
               else onShare({ mode: 'detailed', showPay: false });
             }}
             className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"

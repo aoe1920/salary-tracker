@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, animate, motion, useAnimate, useMotionValue, useTransform } from 'motion/react';
 import { AlertCircle, BarChart3, Check, ChevronDown, Home, User, X } from 'lucide-react';
 import { Eye, EyeOff, Moon, Sun } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
@@ -43,8 +43,25 @@ export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' 
 }
 
 export function GliderTabs({ options, value, onChange, layoutId, className, size = 'md' }) {
-  const [slimeKey, setSlimeKey] = useState(0);
-  const [stretchKey, setStretchKey] = useState(0);
+  const [thumbRef, animateThumb] = useAnimate();
+
+  const playSlime = (isSameTab) => {
+    const el = thumbRef.current;
+    if (!el) return;
+    if (isSameTab) {
+      animateThumb(
+        el,
+        { scaleX: [1, 1.11, 0.94, 1.03, 1], scaleY: [1, 0.84, 1.09, 0.97, 1] },
+        { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+      );
+      return;
+    }
+    animateThumb(
+      el,
+      { scaleX: [1, 1.18, 0.96, 1], scaleY: [1, 0.86, 1.05, 1] },
+      { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+    );
+  };
 
   return (
     <div
@@ -66,11 +83,11 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
             aria-label={opt.ariaLabel || (typeof opt.label === 'string' ? opt.label : undefined)}
             onClick={() => {
               if (active) {
-                setSlimeKey((k) => k + 1);
+                playSlime(true);
                 return;
               }
-              setStretchKey((k) => k + 1);
               onChange(opt.value);
+              requestAnimationFrame(() => playSlime(false));
             }}
             className={cn(
               'relative z-10 rounded-full font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 select-none text-[12px]',
@@ -82,23 +99,14 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
           >
             {active && (
               <motion.span
-                key={`thumb-${slimeKey}-${stretchKey}`}
+                ref={thumbRef}
                 layoutId={layoutId}
                 layoutDependency={value}
                 style={{ borderRadius: 9999 }}
-                animate={
-                  slimeKey > 0
-                    ? { scaleX: [1, 1.1, 0.94, 1.03, 1], scaleY: [1, 0.85, 1.08, 0.97, 1] }
-                    : stretchKey > 0
-                      ? { scaleX: [1, 1.2, 0.96, 1], scaleY: [1, 0.86, 1.05, 1] }
-                      : { scaleX: 1, scaleY: 1 }
-                }
                 transition={{
-                  layout: { type: 'spring', stiffness: 460, damping: 32, mass: 0.68 },
-                  scaleX: { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
-                  scaleY: { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+                  layout: { type: 'spring', stiffness: 480, damping: 34, mass: 0.65 }
                 }}
-                className="absolute inset-0 -z-10 bg-primary glider-thumb-primary transform-gpu"
+                className="absolute inset-0 -z-10 bg-primary glider-thumb-primary transform-gpu will-change-transform"
               />
             )}
             {opt.label}
@@ -140,7 +148,7 @@ export function RollingText({ value, className }) {
               aria-hidden="true"
               initial={false}
               animate={{ y: `-${digit * 10}%` }}
-              transition={{ type: 'spring', stiffness: 280, damping: 30, mass: 0.72 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.65 }}
               className="absolute left-0 top-0 flex flex-col items-center w-full will-change-transform"
             >
               {DIGIT_REEL.map((n) => (
@@ -201,28 +209,120 @@ function CreatureEyes({ mood }) {
 
 function HeaderLogoButton() {
   const btnRef = useRef(null);
+  const [blobRef, animateBlob] = useAnimate();
   const tapCountRef = useRef(0);
   const lastTapRef = useRef(0);
+  const tiltSignRef = useRef(1);
   const calmTimerRef = useRef(null);
   const burstSeqRef = useRef(0);
-  const [pulseKey, setPulseKey] = useState(0);
-  const [tiltSign, setTiltSign] = useState(1);
+  const idleAnimRef = useRef(null);
   const [mood, setMood] = useState('idle');
   const [bursts, setBursts] = useState([]);
 
-  useEffect(() => () => clearTimeout(calmTimerRef.current), []);
+  const startIdle = () => {
+    const el = blobRef.current;
+    if (!el) return;
+    idleAnimRef.current?.stop();
+    idleAnimRef.current = animateBlob(
+      el,
+      {
+        y: [0, -1.2, 0],
+        scaleX: [1, 1.035, 1],
+        scaleY: [1, 0.965, 1],
+        skewX: 0,
+        rotate: 0,
+        borderRadius: ['10px', '12px 12px 9px 9px', '10px']
+      },
+      { duration: 3.1, repeat: Infinity, ease: 'easeInOut' }
+    );
+  };
+
+  useEffect(() => {
+    startIdle();
+    return () => {
+      clearTimeout(calmTimerRef.current);
+      idleAnimRef.current?.stop();
+    };
+  }, []);
 
   const handleClick = () => {
     const now = Date.now();
     if (now - lastTapRef.current > 2000) tapCountRef.current = 0;
     lastTapRef.current = now;
     tapCountRef.current += 1;
+    tiltSignRef.current = -tiltSignRef.current;
+    const sign = tiltSignRef.current;
 
     clearTimeout(calmTimerRef.current);
-    setTiltSign((s) => -s);
-    setPulseKey((k) => k + 1);
+    idleAnimRef.current?.stop();
 
-    if (tapCountRef.current >= 5) {
+    const el = blobRef.current;
+    const isHappy = tapCountRef.current >= 5;
+    const isExcited = !isHappy && tapCountRef.current >= 3;
+
+    if (el) {
+      if (isHappy) {
+        animateBlob(
+          el,
+          {
+            y: [0, 3, -14, 2, -6, 1, 0],
+            scaleX: [1, 1.32, 0.78, 1.24, 0.88, 1.08, 1],
+            scaleY: [1, 0.68, 1.3, 0.78, 1.14, 0.93, 1],
+            skewX: [0, 8 * sign, -10 * sign, 7 * sign, -4 * sign, 0],
+            rotate: [0, -14 * sign, 14 * sign, -7 * sign, 3 * sign, 0],
+            borderRadius: [
+              '10px',
+              '18px 18px 7px 7px',
+              '10px 10px 16px 16px',
+              '16px 16px 8px 8px',
+              '11px 11px 13px 13px',
+              '10px'
+            ]
+          },
+          { duration: 0.72, ease: [0.22, 1, 0.36, 1] }
+        );
+      } else if (isExcited) {
+        animateBlob(
+          el,
+          {
+            y: [0, 2.5, -8, 1.5, -3.5, 0],
+            scaleX: [1, 1.26, 0.82, 1.16, 0.94, 1],
+            scaleY: [1, 0.74, 1.24, 0.84, 1.08, 1],
+            skewX: [0, 7 * sign, -8 * sign, 5 * sign, -2 * sign, 0],
+            rotate: [0, -10 * sign, 10 * sign, -4 * sign, 0],
+            borderRadius: [
+              '10px',
+              '16px 16px 7px 7px',
+              '9px 9px 15px 15px',
+              '14px 14px 9px 9px',
+              '10px'
+            ]
+          },
+          { duration: 0.54, ease: [0.22, 1, 0.36, 1] }
+        );
+      } else {
+        animateBlob(
+          el,
+          {
+            y: [0, 2, -5.5, 1, -2, 0],
+            scaleX: [1, 1.22, 0.85, 1.12, 0.96, 1],
+            scaleY: [1, 0.78, 1.2, 0.88, 1.05, 1],
+            skewX: [0, 6 * sign, -6 * sign, 3 * sign, 0],
+            rotate: [0, -7 * sign, 6 * sign, -2 * sign, 0],
+            borderRadius: [
+              '10px',
+              '15px 15px 7px 7px',
+              '9px 9px 14px 14px',
+              '13px 13px 9px 9px',
+              '10px'
+            ]
+          },
+          { duration: 0.48, ease: [0.22, 1, 0.36, 1] }
+        );
+      }
+    }
+
+    if (isHappy) {
       tapCountRef.current = 0;
       setMood('happy');
       const rect = btnRef.current?.getBoundingClientRect();
@@ -235,38 +335,20 @@ function HeaderLogoButton() {
           setBursts((prev) => prev.filter((item) => item.id !== id));
         }, 1150);
       }
-      calmTimerRef.current = setTimeout(() => setMood('idle'), 1500);
+      calmTimerRef.current = setTimeout(() => {
+        setMood('idle');
+        startIdle();
+      }, 1500);
       return;
     }
 
-    setMood(tapCountRef.current >= 3 ? 'excited' : 'awake');
+    setMood(isExcited ? 'excited' : 'awake');
     calmTimerRef.current = setTimeout(() => {
       tapCountRef.current = 0;
       setMood('idle');
+      startIdle();
     }, 2000);
   };
-
-  const hopAnimate =
-    mood === 'happy'
-      ? {
-          y: [0, 3, -13, 2, -5, 0],
-          scaleX: [1, 1.24, 0.84, 1.14, 0.96, 1],
-          scaleY: [1, 0.76, 1.22, 0.88, 1.05, 1],
-          rotate: [0, -16 * tiltSign, 16 * tiltSign, -8 * tiltSign, 5 * tiltSign, 0]
-        }
-      : mood === 'excited'
-        ? {
-            y: [0, 2, -8, 1, -4, 0],
-            scaleX: [1, 1.18, 0.88, 1.1, 1],
-            scaleY: [1, 0.82, 1.16, 0.92, 1],
-            rotate: [0, -13 * tiltSign, 13 * tiltSign, -6 * tiltSign, 0]
-          }
-        : {
-            y: [0, 2, -6, 0, -2, 0],
-            scaleX: [1, 1.14, 0.9, 1.06, 1],
-            scaleY: [1, 0.85, 1.14, 0.95, 1],
-            rotate: [0, -9 * tiltSign, 8 * tiltSign, -3 * tiltSign, 0]
-          };
 
   return (
     <>
@@ -279,24 +361,9 @@ function HeaderLogoButton() {
         className="relative w-9 h-9 shrink-0 cursor-pointer focus:outline-none select-none overflow-visible"
       >
         <motion.span
-          key={pulseKey}
-          initial={false}
-          animate={
-            pulseKey > 0
-              ? hopAnimate
-              : {
-                  y: [0, -1.2, 0],
-                  scaleX: [1, 1.03, 1],
-                  scaleY: [1, 0.97, 1],
-                  rotate: 0
-                }
-          }
-          transition={
-            pulseKey > 0
-              ? { duration: mood === 'happy' ? 0.62 : 0.46, ease: [0.22, 1, 0.36, 1] }
-              : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }
-          }
-          className="relative block w-9 h-9 rounded-[10px] overflow-hidden origin-bottom will-change-transform"
+          ref={blobRef}
+          style={{ borderRadius: '10px' }}
+          className="relative block w-9 h-9 overflow-hidden origin-bottom will-change-transform transform-gpu"
         >
           <img src={appLogo} alt="" className="w-full h-full object-cover pointer-events-none" />
           <AnimatePresence>
@@ -357,8 +424,10 @@ export function TabHeader({ title, subtitle, theme, onToggleTheme, logoHidden = 
           <HeaderLogoButton />
         )}
         <div className="min-w-0">
-          <h1 className="font-display text-[16px] font-semibold leading-tight truncate">{title}</h1>
-          <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{subtitle}</p>
+          <h1 className={`font-display font-semibold leading-tight truncate ${subtitle ? 'text-[16px]' : 'text-[18px]'}`}>{title}</h1>
+          {subtitle && (
+            <p className="text-[12px] text-on-surface-variant tabular-nums truncate">{subtitle}</p>
+          )}
         </div>
       </div>
       <ThemeToggleButton theme={theme} onToggle={onToggleTheme} />
@@ -608,10 +677,30 @@ function useKeyboardOpen() {
 export function SheetModal({ open, onClose, title, align = 'center', hideClose = false, children, maxWidth = 'max-w-[390px]', className }) {
   const sheetRef = useRef(null);
   const dragStateRef = useRef({ active: false, pointerId: null, startY: 0, lastY: 0, lastTime: 0, velocity: 0 });
+  const dismissedByDragRef = useRef(false);
+  const dragY = useMotionValue(0);
+  const dragBackdropFade = useTransform(dragY, [0, 420], [1, 0.35]);
 
   useEffect(() => {
     ensureKeyboardTracker();
   }, []);
+
+  useEffect(() => {
+    if (align !== 'bottom') return;
+    if (open) {
+      dismissedByDragRef.current = false;
+      const startOffset = Math.max(window.innerHeight * 0.72, 480);
+      dragY.set(startOffset);
+      const anim = animate(dragY, 0, { duration: 0.28, ease: [0.32, 0.72, 0, 1] });
+      return () => anim.stop();
+    }
+    if (!dismissedByDragRef.current) {
+      const targetOffset = (sheetRef.current?.offsetHeight || window.innerHeight) + 24;
+      const anim = animate(dragY, targetOffset, { duration: 0.2, ease: [0.4, 0, 1, 1] });
+      return () => anim.stop();
+    }
+    return undefined;
+  }, [open, align, dragY]);
 
   useEffect(() => {
     if (!open) return;
@@ -635,10 +724,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
   const handleDragStart = (e) => {
     if (align !== 'bottom') return;
     if (e.button !== undefined && e.button !== 0) return;
-    const el = sheetRef.current;
-    if (!el) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    el.style.transition = 'none';
     dragStateRef.current = {
       active: true,
       pointerId: e.pointerId,
@@ -652,15 +738,13 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
   const handleDragMove = (e) => {
     const st = dragStateRef.current;
     if (!st.active || st.pointerId !== e.pointerId) return;
-    const el = sheetRef.current;
-    if (!el) return;
     const now = performance.now();
     const dt = Math.max(1, now - st.lastTime);
     st.velocity = (e.clientY - st.lastY) / dt;
     st.lastY = e.clientY;
     st.lastTime = now;
     const dy = Math.max(0, e.clientY - st.startY);
-    el.style.transform = `translate3d(0, ${dy}px, 0)`;
+    dragY.set(dy);
   };
 
   const handleDragEnd = (e) => {
@@ -668,27 +752,19 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     if (!st.active || st.pointerId !== e.pointerId) return;
     dragStateRef.current.active = false;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
-    const el = sheetRef.current;
     const dy = Math.max(0, e.clientY - st.startY);
     const shouldClose = dy > 96 || (dy > 40 && st.velocity > 0.55);
     if (shouldClose) {
-      if (el) {
-        el.style.transition = '';
-        el.style.transform = '';
-      }
+      dismissedByDragRef.current = true;
+      const targetOffset = (sheetRef.current?.offsetHeight || window.innerHeight) + 24;
+      const remaining = Math.max(1, targetOffset - dy);
+      const speed = Math.max(0.85, st.velocity);
+      const duration = Math.min(0.2, Math.max(0.11, remaining / (speed * 1800)));
+      animate(dragY, targetOffset, { duration, ease: [0.32, 0.72, 0, 1] });
       onClose();
       return;
     }
-    if (el) {
-      el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-      el.style.transform = 'translate3d(0, 0, 0)';
-      window.setTimeout(() => {
-        if (sheetRef.current) {
-          sheetRef.current.style.transition = '';
-          sheetRef.current.style.transform = '';
-        }
-      }, 230);
-    }
+    animate(dragY, 0, { type: 'spring', stiffness: 460, damping: 36, mass: 0.7 });
   };
 
   const modalNode = (
@@ -697,35 +773,43 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] } }}
-          exit={{ opacity: 0, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.19, ease: [0.4, 0, 1, 1] } }}
           onClick={(e) => {
             if (e.target !== e.currentTarget) return;
             if (dismissKeyboardIfOpen() || Date.now() - lastKeyboardDismissAt < 350) return;
             onClose();
           }}
           className={cn(
-            'fixed inset-0 z-[55] flex justify-center bg-[var(--scrim)] overscroll-none',
-            align === 'bottom' ? 'items-end sm:items-center' : 'items-center px-4'
+            'fixed inset-0 z-[55] flex justify-center overscroll-none',
+            align === 'bottom' ? 'items-end sm:items-center' : 'items-center px-4 bg-[var(--scrim)]'
           )}
         >
+          {align === 'bottom' && (
+            <motion.div
+              aria-hidden="true"
+              style={{ opacity: dragBackdropFade }}
+              className="pointer-events-none absolute inset-0 bg-[var(--scrim)]"
+            />
+          )}
           <motion.div
             ref={sheetRef}
-            initial={align === 'bottom' ? { y: '100%' } : { scale: 0.94, opacity: 0 }}
+            style={align === 'bottom' ? { y: dragY } : undefined}
+            initial={align === 'bottom' ? false : { scale: 0.94, opacity: 0 }}
             animate={
               align === 'bottom'
-                ? { y: 0, transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }
+                ? undefined
                 : { scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 420, damping: 32, mass: 0.72 } }
             }
             exit={
               align === 'bottom'
-                ? { y: '100%', transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }
+                ? { transition: { duration: 0.2 } }
                 : { scale: 0.95, opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }
             }
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
             className={cn(
-              'w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3 overscroll-contain will-change-transform',
+              'relative z-10 w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3 overscroll-contain will-change-transform transform-gpu',
               align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[88dvh] overflow-y-auto touch-pan-y no-scrollbar' : `${maxWidth} rounded-[24px]`,
               className
             )}

@@ -199,14 +199,16 @@ export function AnalyticsView({
                   onClick={() => !m.isEmpty && setSelectedMonthKey(m.monthKey)}
                   className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer disabled:cursor-default"
                 >
-                  <motion.div
-                    initial={false}
-                    animate={{ height: m.salary > 0 ? `${pct}%` : '4px' }}
-                    transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-                    className={`w-full rounded-[4px] transition-colors duration-200 ${
-                      m.salary > 0 ? 'bg-primary' : 'bg-surface-high'
-                    }`}
-                  />
+                  <div className="relative w-full flex-1 flex items-end overflow-hidden rounded-[4px]">
+                    <motion.div
+                      initial={false}
+                      animate={{ scaleY: m.salary > 0 ? pct / 100 : 0.03 }}
+                      transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                      className={`w-full h-full origin-bottom rounded-[4px] transition-colors duration-200 will-change-transform ${
+                        m.salary > 0 ? 'bg-primary' : 'bg-surface-high'
+                      }`}
+                    />
+                  </div>
                   <span className={`font-mono text-[10px] ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
                     {shortLabel}
                   </span>
@@ -240,9 +242,9 @@ export function AnalyticsView({
                   <div className="h-2 w-full rounded-full bg-surface-container overflow-hidden">
                     <motion.div
                       initial={false}
-                      animate={{ width: `${Math.max(4, pct)}%` }}
+                      animate={{ scaleX: Math.max(0.04, pct / 100) }}
                       transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-                      className="h-full rounded-full"
+                      className="h-full w-full rounded-full origin-left will-change-transform"
                       style={{ background: c.hex }}
                     />
                   </div>

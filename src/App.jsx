@@ -1,5 +1,5 @@
 ﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig, useAnimate } from 'motion/react';
 import { Check } from 'lucide-react';
 import { AvatarCropModal } from '@/components/AvatarCropModal';
 import { DevToolsModal } from '@/components/DevToolsModal';
@@ -124,6 +124,8 @@ export function App() {
   const [ready, setReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
   const [view, setView] = useState('dashboard');
+  const [contentRef, animateContent] = useAnimate();
+  const prevPrefsRef = useRef('');
   const [viewKey, setViewKey] = useState(0);
   const [navDir, setNavDir] = useState(1);
   const [theme, setTheme] = useState(() => (typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
@@ -790,23 +792,41 @@ export function App() {
     }
   };
 
+  const lang = state.settings.language;
+  const prefKey = `${lang}-${cur}`;
+
+  useEffect(() => {
+    if (!ready) return;
+    if (!prevPrefsRef.current) {
+      prevPrefsRef.current = prefKey;
+      return;
+    }
+    if (prevPrefsRef.current === prefKey) return;
+    prevPrefsRef.current = prefKey;
+    if (contentRef.current) {
+      animateContent(
+        contentRef.current,
+        { opacity: [0.68, 1], scale: [0.992, 1] },
+        { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
+      );
+    }
+  }, [prefKey, ready, animateContent, contentRef]);
+
   if (!ready || !currentWeek) {
     return <div className="min-h-[100dvh] bg-bg" />;
   }
 
-  const lang = state.settings.language;
   const todayStr = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
     weekday: 'short',
     day: '2-digit',
-    month: 'short',
-    year: 'numeric'
+    month: 'short'
   });
   const headerMeta =
     view === 'dashboard'
       ? { title: txt.appName, subtitle: todayStr }
       : view === 'analytics'
-        ? { title: txt.analytics, subtitle: txt.analyticsSub }
-        : { title: txt.profile, subtitle: txt.profileSub };
+        ? { title: txt.analytics, subtitle: '' }
+        : { title: txt.profile, subtitle: '' };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -818,6 +838,7 @@ export function App() {
           onToggleTheme={handleToggleTheme}
           logoHidden={showSplash}
         />
+        <div ref={contentRef} className="flex-1 flex flex-col origin-top will-change-transform">
         <AnimatePresence mode="wait" custom={navDir}>
           {view === 'dashboard' && (
             <DashboardView
@@ -1038,6 +1059,7 @@ export function App() {
             />
           )}
         </AnimatePresence>
+        </div>
 
         <BottomBar
           view={view}

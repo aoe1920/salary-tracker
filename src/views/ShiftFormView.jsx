@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide';
+import { MorphIcon } from 'morphicons/react';
 import { GliderTabs, INPUT_CLASS, SelectField, SheetModal } from '@/components/ui/primitives';
 import {
   DAY_CODES,
@@ -257,7 +258,9 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
                 <span className="text-[13px] font-semibold">{txt.extras}</span>
                 <p className="text-[12px] text-on-surface-variant">{txt.extrasSub}</p>
               </div>
-              <ChevronDown size={20} className={`text-on-surface-variant transition-transform duration-200 ${extrasOpen ? 'rotate-180' : ''}`} />
+              <span className="text-on-surface-variant shrink-0">
+                <MorphIcon icon={extrasOpen ? ChevronUp : ChevronDown} size={20} strokeWidth={2} />
+              </span>
             </button>
 
             <AnimatePresence initial={false}>
