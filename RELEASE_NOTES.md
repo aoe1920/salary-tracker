@@ -1,6 +1,3 @@
-- Kéo tắt bottom sheet trượt mượt ngay từ vị trí thả tay, không còn giựt lại trước khi đóng
-- Nâng cấp hiệu ứng slime đàn hồi cho icon ví header và giữ mượt khi chạm liên tiếp
-- Tối ưu biểu đồ cột, thanh tiến độ và glider chạy mượt trên GPU
-- Thêm MorphIcon cho nút Sao chép ảnh phiếu lương và mũi tên mở rộng Phụ cấp/OT, Đổi mật khẩu
-- Thêm hiệu ứng chuyển mượt khi đổi ngôn ngữ hoặc đơn vị tiền tệ mà không cuộn lại trang
-- Gọn gàng header: trang chủ chỉ hiện ngày tháng ngắn gọn, Thống kê và Hồ sơ bỏ dòng mô tả phụ
+- Hiệu ứng 2 nút Để sau và Cập nhật hợp nhất mượt mà thành thanh tiến trình khi tải bản mới
+- Sửa đường trung bình trong biểu đồ Thống kê hiển thị đúng vị trí và nằm phía trên các cột
+- Đổi hiệu ứng tương tác trên icon ví header sang lật 3D ánh kim kèm vòng sóng sáng gọn gàng (giữ nguyên kích thước và bo góc)
