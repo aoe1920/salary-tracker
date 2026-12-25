@@ -1,6 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer, Trash2 } from 'lucide-react';
 import { TrendingDown, TrendingUp } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import { RollingText } from '@/components/ui/primitives';
@@ -76,6 +76,122 @@ function useHoldRepeat(action, enabled) {
   };
 }
 
+function SwipeableShiftCard({ shift, isOpen, onOpenChange, onEdit, onDelete, deleteLabel, children }) {
+  const cardRef = useRef(null);
+  const dragRef = useRef({
+    active: false,
+    locked: null,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    baseOffset: 0,
+    currentOffset: 0,
+    moved: false
+  });
+  const revealW = 76;
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || dragRef.current.active) return;
+    el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+    el.style.transform = `translate3d(${isOpen ? -revealW : 0}px, 0, 0)`;
+  }, [isOpen]);
+
+  const handlePointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const baseOffset = isOpen ? -revealW : 0;
+    dragRef.current = {
+      active: true,
+      locked: null,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      baseOffset,
+      currentOffset: baseOffset,
+      moved: false
+    };
+  };
+
+  const handlePointerMove = (e) => {
+    const st = dragRef.current;
+    if (!st.active || st.pointerId !== e.pointerId) return;
+    const dx = e.clientX - st.startX;
+    const dy = e.clientY - st.startY;
+    if (!st.locked) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) {
+        st.active = false;
+        return;
+      }
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        st.locked = 'x';
+        st.moved = true;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        if (cardRef.current) cardRef.current.style.transition = 'none';
+      } else {
+        return;
+      }
+    }
+    const raw = st.baseOffset + dx;
+    const clamped = raw > 0 ? 0 : raw < -revealW - 14 ? -revealW - 14 + (raw + revealW + 14) * 0.25 : raw;
+    st.currentOffset = clamped;
+    if (cardRef.current) {
+      cardRef.current.style.transform = `translate3d(${clamped}px, 0, 0)`;
+    }
+  };
+
+  const finishDrag = (e) => {
+    const st = dragRef.current;
+    if (!st.active || st.pointerId !== e.pointerId) return;
+    st.active = false;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    if (st.locked !== 'x') return;
+    const shouldOpen = st.currentOffset < -revealW * 0.45;
+    if (cardRef.current) {
+      cardRef.current.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      cardRef.current.style.transform = `translate3d(${shouldOpen ? -revealW : 0}px, 0, 0)`;
+    }
+    onOpenChange(shouldOpen ? shift.id : null);
+  };
+
+  return (
+    <div className="relative rounded-[16px] overflow-hidden bg-error">
+      <button
+        type="button"
+        onClick={() => {
+          onOpenChange(null);
+          onDelete(shift);
+        }}
+        aria-label={deleteLabel}
+        className="absolute inset-y-0 right-0 w-[76px] bg-error text-surface inline-flex items-center justify-center cursor-pointer active:opacity-80"
+      >
+        <Trash2 size={20} strokeWidth={2.2} />
+      </button>
+      <button
+        ref={cardRef}
+        type="button"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onClick={() => {
+          if (dragRef.current.moved) {
+            dragRef.current.moved = false;
+            return;
+          }
+          if (isOpen) {
+            onOpenChange(null);
+            return;
+          }
+          onEdit(shift);
+        }}
+        className="relative z-10 w-full text-left p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-2 cursor-pointer hover:bg-surface-low transition-colors touch-pan-y will-change-transform"
+      >
+        {children}
+      </button>
+    </div>
+  );
+}
+
 export function DashboardView({
   direction = 0,
   state,
@@ -86,8 +202,10 @@ export function DashboardView({
   onStepWeek,
   onOpenPaySlip,
   onAddShift,
-  onEditShift
+  onEditShift,
+  onDeleteShift
 }) {
+  const [swipedShiftId, setSwipedShiftId] = useState(null);
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
@@ -318,11 +436,14 @@ export function DashboardView({
                 if (s.allowance > 0) meta.push(`+${formatMoney(s.allowance, cur)}`);
                 if (s.deduction > 0) meta.push(`-${formatMoney(s.deduction, cur)}`);
                 return (
-                  <button
+                  <SwipeableShiftCard
                     key={s.id}
-                    type="button"
-                    onClick={() => onEditShift(s)}
-                    className="w-full text-left p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-2 cursor-pointer hover:bg-surface-low active:scale-[0.99] transition-colors"
+                    shift={s}
+                    isOpen={swipedShiftId === s.id}
+                    onOpenChange={setSwipedShiftId}
+                    onEdit={onEditShift}
+                    onDelete={onDeleteShift}
+                    deleteLabel={txt.delete}
                   >
                     <header className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
@@ -348,7 +469,7 @@ export function DashboardView({
                       <span className="font-mono text-[12px] text-on-surface-variant tabular-nums truncate">{meta.join(' · ')}</span>
                       {s.note && <span className="text-[12px] text-on-surface-variant truncate max-w-[45%]">{s.note}</span>}
                     </footer>
-                  </button>
+                  </SwipeableShiftCard>
                 );
               })}
             </div>

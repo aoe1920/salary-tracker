@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
+import { X } from 'lucide-react';
 import appLogo from '@/assets/logo.png';
 import { SheetModal } from '@/components/ui/primitives';
 import { formatBytes } from '@/lib/updater';
@@ -30,11 +31,19 @@ export function UpdateModal({
   const updateLabel = isEn ? 'Update' : isJa ? '更新' : 'Cập nhật';
 
   const versionLabel = String(update?.tag || update?.version || '').trim().replace(/^v/i, '');
+  const effectiveTotal = totalBytes > 0 ? totalBytes : update?.sizeBytes || 0;
+  const downloadedLabel = downloadedBytes > 0 ? formatBytes(downloadedBytes) : '0 KB';
+  const progressLabel = effectiveTotal > 0
+    ? `${downloadedLabel} / ${formatBytes(effectiveTotal)}`
+    : downloadedBytes > 0
+      ? downloadedLabel
+      : '...';
+  const pct = progress >= 0 ? Math.min(100, Math.max(0, progress)) : 45;
 
   return (
     <SheetModal open={Boolean(update)} onClose={downloading ? () => {} : onLater} align="bottom">
       {update && (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           <div className="flex items-center gap-3">
             <img src={appLogo} alt="Salary Tracker" className="w-11 h-11 rounded-[12px] shrink-0 object-cover" />
             <div className="min-w-0">
@@ -56,43 +65,52 @@ export function UpdateModal({
             ))}
           </ul>
 
-          {downloading && (
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-[12px] text-on-surface-variant">
-                <span>{isEn ? 'Downloading update' : isJa ? 'アップデートをダウンロード中' : 'Đang tải bản cập nhật'}</span>
-                <span className="font-mono font-semibold text-on-surface tabular-nums">
-                  {(() => {
-                    const effectiveTotal = totalBytes > 0 ? totalBytes : update.sizeBytes || 0;
-                    const downloadedLabel = downloadedBytes > 0 ? formatBytes(downloadedBytes) : '0 KB';
-                    if (effectiveTotal > 0) return `${downloadedLabel} / ${formatBytes(effectiveTotal)}`;
-                    return downloadedBytes > 0 ? downloadedLabel : '...';
-                  })()}
-                </span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-surface-container overflow-hidden">
-                <motion.div
-                  initial={false}
-                  animate={{ width: `${progress >= 0 ? progress : 45}%` }}
-                  transition={{ duration: 0.16, ease: 'easeOut' }}
-                  className="h-full rounded-full bg-primary"
-                />
-              </div>
-            </div>
-          )}
-
           {error && (
             <p className="text-[12px] text-error bg-error-container/50 rounded-[10px] px-3 py-2">{error}</p>
           )}
 
           {downloading ? (
             <footer className="pt-1">
-              <button
-                type="button"
-                onClick={onCancel}
-                className="w-full min-h-[44px] px-5 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-              >
-                {cancelLabel}
-              </button>
+              <div className="relative h-[44px] w-full rounded-full bg-primary-container/60 border border-primary/25 overflow-hidden select-none">
+                <motion.div
+                  initial={false}
+                  animate={{ width: `${pct}%` }}
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
+                  className="absolute inset-y-0 left-0 bg-primary"
+                />
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-11">
+                  <span className="font-mono text-[13px] font-semibold tabular-nums text-on-primary-container truncate">
+                    {progressLabel}
+                  </span>
+                </div>
+                <motion.div
+                  initial={false}
+                  animate={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}
+                  transition={{ duration: 0.16, ease: 'easeOut' }}
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center px-11"
+                  aria-hidden="true"
+                >
+                  <span className="font-mono text-[13px] font-semibold tabular-nums text-on-primary truncate">
+                    {progressLabel}
+                  </span>
+                </motion.div>
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  aria-label={cancelLabel}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full inline-flex items-center justify-center cursor-pointer active:scale-90 transition-transform"
+                >
+                  <span
+                    className={`w-7 h-7 rounded-full inline-flex items-center justify-center ${
+                      pct >= 88
+                        ? 'bg-on-primary/20 text-on-primary'
+                        : 'bg-surface/85 text-on-surface border border-outline-variant/60'
+                    }`}
+                  >
+                    <X size={15} strokeWidth={2.4} />
+                  </span>
+                </button>
+              </div>
             </footer>
           ) : (
             <footer className="grid grid-cols-2 gap-3 pt-1">

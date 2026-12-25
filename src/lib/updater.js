@@ -111,6 +111,20 @@ async function fetchFallbackUpdate(signal) {
   };
 }
 
+function mergeReleaseNotes(releases) {
+  const seen = new Set();
+  const merged = [];
+  for (const rel of releases) {
+    const items = parseReleaseNotes(rel?.body);
+    for (const item of items) {
+      if (seen.has(item)) continue;
+      seen.add(item);
+      merged.push(item);
+    }
+  }
+  return merged;
+}
+
 export async function checkForAppUpdate({ force = false } = {}) {
   if (!navigator.onLine) {
     if (force) throw new Error('offline');
@@ -122,23 +136,33 @@ export async function checkForAppUpdate({ force = false } = {}) {
     let update = null;
     let usedFallback = false;
     try {
-      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`, {
         signal: controller.signal,
         cache: 'no-store',
         headers: { Accept: 'application/vnd.github+json' }
       });
       if (res.ok) {
-        const data = await res.json();
-        const latestVersion = normalizeVersion(data.tag_name);
-        if (!latestVersion || compareVersions(latestVersion, APP_VERSION) <= 0) return null;
-        const apkAsset = Array.isArray(data.assets)
-          ? data.assets.find((a) => String(a.name || '').toLowerCase().endsWith('.apk'))
+        const list = await res.json();
+        const newer = (Array.isArray(list) ? list : [])
+          .filter((r) => r && !r.draft && !r.prerelease)
+          .filter((r) => {
+            const ver = normalizeVersion(r.tag_name);
+            return ver && compareVersions(ver, APP_VERSION) > 0;
+          })
+          .sort((a, b) => compareVersions(normalizeVersion(b.tag_name), normalizeVersion(a.tag_name)));
+
+        if (newer.length === 0) return null;
+
+        const latest = newer[0];
+        const latestVersion = normalizeVersion(latest.tag_name);
+        const apkAsset = Array.isArray(latest.assets)
+          ? latest.assets.find((a) => String(a.name || '').toLowerCase().endsWith('.apk'))
           : null;
         update = {
           version: latestVersion,
-          tag: data.tag_name || `v${latestVersion}`,
-          notes: parseReleaseNotes(data.body),
-          releaseUrl: data.html_url || `https://github.com/${REPO}/releases/latest`,
+          tag: latest.tag_name || `v${latestVersion}`,
+          notes: mergeReleaseNotes(newer),
+          releaseUrl: latest.html_url || `https://github.com/${REPO}/releases/latest`,
           apkUrl: apkAsset?.browser_download_url || '',
           sizeBytes: apkAsset?.size || 0,
           sizeLabel: formatBytes(apkAsset?.size || 0)

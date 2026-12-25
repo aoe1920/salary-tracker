@@ -118,7 +118,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
 
   return (
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 gap-3">
-        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar touch-pan-y overscroll-contain flex flex-col gap-3 pb-1">
+        <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar touch-pan-y overscroll-contain flex flex-col gap-3">
           <section className="shrink-0 p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
           <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
 
@@ -251,7 +251,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
               type="button"
               onClick={() => setExtrasOpen((v) => !v)}
               aria-expanded={extrasOpen}
-              className="w-full p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low transition-colors"
+              className="w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low transition-colors"
             >
               <div>
                 <span className="text-[13px] font-semibold">{txt.extras}</span>
@@ -269,7 +269,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="px-4 pb-4 pt-3 border-t border-outline-variant/50 flex flex-col gap-3">
+                  <div className="px-3.5 pb-3.5 pt-3 border-t border-outline-variant/50 flex flex-col gap-3">
                     <div className="flex flex-col gap-1.5">
                       <span className="text-[12px] font-semibold text-on-surface-variant">{txt.otRate}</span>
                       <GliderTabs

@@ -6,7 +6,7 @@ import { DevToolsModal } from '@/components/DevToolsModal';
 import { LegalModal } from '@/components/LegalModal';
 import { SplashIntro } from '@/components/SplashIntro';
 import { UpdateModal } from '@/components/UpdateModal';
-import { BottomBar, INPUT_CLASS, PasswordField, SelectField, SheetModal, TabHeader, ToastBar, ensureKeyboardTracker } from '@/components/ui/primitives';
+import { BottomBar, HoldConfirmButton, INPUT_CLASS, PasswordField, SelectField, SheetModal, TabHeader, ToastBar, ensureKeyboardTracker } from '@/components/ui/primitives';
 import {
   GOAL_DAY_OPTIONS,
   WORKPLACE_PALETTES,
@@ -190,11 +190,12 @@ export function App() {
   const cur = state.settings.currency;
 
   const showToast = useCallback((message, actionLabel = '', onAction = null, tone = 'default') => {
+    const duration = actionLabel ? 4200 : 2200;
     clearTimeout(toastTimerRef.current);
-    setToast({ id: Date.now() + Math.random(), message, actionLabel, onAction, tone });
+    setToast({ id: Date.now() + Math.random(), message, actionLabel, onAction, tone, duration });
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
-    }, actionLabel ? 4200 : 2200);
+    }, duration);
   }, []);
 
   const closeAllOverlays = useCallback(() => {
@@ -839,6 +840,7 @@ export function App() {
                 setEditingShift(s);
                 setShiftSheetOpen(true);
               }}
+              onDeleteShift={handleDeleteShift}
             />
           )}
 
@@ -974,8 +976,9 @@ export function App() {
                 setDialog({
                   title: txt.deleteAccount,
                   message: txt.confirmDeleteAccount,
-                  confirmLabel: txt.delete,
+                  confirmLabel: lang === 'en' ? 'Hold to delete' : lang === 'ja' ? '長押しして削除' : 'Giữ để xóa',
                   danger: true,
+                  holdToConfirm: true,
                   onConfirm: () => {
                     const uid = userRef.current?.id;
                     setDialog(null);
@@ -1158,13 +1161,20 @@ export function App() {
         >
           <p className="text-[14px] text-on-surface-variant">{dialog?.message}</p>
           <footer className="flex items-center pt-2">
-            <button
-              type="button"
-              onClick={() => dialog?.onConfirm?.()}
-              className={`w-full min-h-[44px] px-5 py-2 rounded-full text-[13px] font-semibold cursor-pointer hover:opacity-90 ${dialog?.danger ? 'bg-error text-surface' : 'bg-primary text-on-primary'}`}
-            >
-              {dialog?.confirmLabel || txt.save}
-            </button>
+            {dialog?.holdToConfirm ? (
+              <HoldConfirmButton
+                label={dialog?.confirmLabel || txt.delete}
+                onConfirm={() => dialog?.onConfirm?.()}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => dialog?.onConfirm?.()}
+                className={`w-full min-h-[44px] px-5 py-2 rounded-full text-[13px] font-semibold cursor-pointer hover:opacity-90 ${dialog?.danger ? 'bg-error text-surface' : 'bg-primary text-on-primary'}`}
+              >
+                {dialog?.confirmLabel || txt.save}
+              </button>
+            )}
           </footer>
         </SheetModal>
 

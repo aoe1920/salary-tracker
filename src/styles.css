@@ -133,9 +133,21 @@ textarea {
 }
 
 .password-input.is-masked {
-  color: transparent;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
   caret-color: var(--on-surface);
   text-shadow: none;
+}
+
+.password-input.is-masked::selection {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  background: transparent !important;
+}
+
+.password-input.is-masked::-moz-selection {
+  color: transparent !important;
+  background: transparent !important;
 }
 
 .password-input::placeholder {
