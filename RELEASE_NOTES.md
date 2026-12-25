@@ -1,4 +1,2 @@
-- Đồng bộ màu sắc bảng phiếu lương (và ảnh xuất PNG) theo màu chủ đề xanh của ứng dụng
-- Chuyển mũi tên tăng/giảm phần trăm sang hiệu ứng biến hình mượt mà khi đổi tuần hoặc năm
-- Hỗ trợ nhấn giữ nút mũi tên trái/phải để lướt nhanh qua các tuần
-- Đổi mật khẩu ẩn sang dãy chấm tròn kèm hiệu ứng sóng lật chấm thành chữ khi bấm hiện/ẩn
+- Khắc phục lỗi lệch vị trí con trỏ nhấp nháy khi nhập mật khẩu
+- Làm mượt hiệu ứng chuyển chấm sang chữ khi bấm hiện/ẩn mật khẩu, không còn bị chồng ký tự
