@@ -1,5 +1,6 @@
-- Đổi vị trí nút Xóa tài khoản (trái) và Đăng xuất (phải) ở trang Hồ sơ
-- Khắc phục lỗi không cuộn được xuống dưới khi mở rộng Phụ cấp và OT trong hộp thoại thêm/sửa ca
-- Thêm hiệu ứng nhún dẻo (slime) khi chạm lại vào mục đang chọn trên thanh trượt glider
-- Cải thiện hiệu ứng trượt chuyển tab theo đúng hướng vị trí trang
-- Căn khít lớp mật khẩu với ô nhập để không bị lệch chữ khi hiện/ẩn
+- Vuốt sang trái trên thẻ ca để lộ nút xóa màu đỏ (bấm vào icon thùng rác để xóa, tránh xóa nhầm)
+- Thêm thanh đếm ngược trên thông báo Hoàn tác và hiệu ứng Liquid Glider khi chuyển mục
+- Áp dụng nhấn giữ 1.3 giây để xác nhận Xóa tài khoản vĩnh viễn
+- Gộp đầy đủ ghi chú cập nhật qua các phiên bản bị bỏ lỡ và gộp nút tải thành thanh tiến trình kèm icon X hủy
+- Thêm thanh gạch kéo xuống để đóng cho mọi bottom sheet và sửa lỗi lộ mật khẩu khi bôi đen
+- Làm mới easter egg trên icon ví header sinh động hơn (thở, mở mắt, chớp mắt, nhảy tung xu)
