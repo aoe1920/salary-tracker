@@ -1,2 +1,6 @@
-- Khắc phục lỗi lệch vị trí con trỏ nhấp nháy khi nhập mật khẩu
-- Làm mượt hiệu ứng chuyển chấm sang chữ khi bấm hiện/ẩn mật khẩu, không còn bị chồng ký tự
+- Căn đều 2 nút Để sau và Cập nhật, tự đổi thành nút Hủy lớn khi đang tải bản cập nhật (có hỗ trợ hủy tải thật)
+- Cố định chiều cao hộp thoại thêm/sửa ca khi mở rộng mục Phụ cấp và khấu trừ
+- Thêm hiệu ứng con lăn số mượt mà khi chuyển giữa các năm ở trang Thống kê
+- Chạm vào từng tháng ở trang Thống kê để mở bảng chi tiết các tuần và nơi làm việc trong tháng đó
+- Chuyển Sao lưu và Khôi phục sang thẻ Dữ liệu và sao lưu ở trang Hồ sơ, bỏ nút xuất CSV
+- Xếp nút Đăng xuất và Xóa tài khoản cùng một hàng, đồng bộ lại khoảng cách và tiêu đề toàn ứng dụng
