@@ -183,7 +183,7 @@ export function AnalyticsView({
           {avgLinePct > 0 && (
             <div className="pointer-events-none absolute inset-x-0 top-4 bottom-[25px] z-10">
               <div
-                className="absolute inset-x-0 border-t border-dashed border-on-surface/45"
+                className="absolute inset-x-0 border-t border-dashed border-surface-high"
                 style={{ bottom: `${avgLinePct}%` }}
               />
             </div>
@@ -201,14 +201,17 @@ export function AnalyticsView({
                   onClick={() => !m.isEmpty && setSelectedMonthKey(m.monthKey)}
                   className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer disabled:cursor-default"
                 >
-                  <div className="relative w-full flex-1 flex items-end overflow-hidden rounded-[4px]">
+                  <div className="relative w-full flex-1 flex items-end">
+                    <div className="absolute inset-x-0 bottom-0 h-[4px] rounded-full bg-surface-high" />
                     <motion.div
                       initial={false}
-                      animate={{ scaleY: m.salary > 0 ? pct / 100 : 0.03 }}
+                      animate={{
+                        clipPath: m.salary > 0
+                          ? `inset(${100 - pct}% 0 0 0 round 6px)`
+                          : 'inset(100% 0 0 0 round 6px)'
+                      }}
                       transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
-                      className={`w-full h-full origin-bottom rounded-[4px] transition-colors duration-200 will-change-transform ${
-                        m.salary > 0 ? 'bg-primary' : 'bg-surface-high'
-                      }`}
+                      className="relative w-full h-full bg-primary rounded-[6px] will-change-[clip-path]"
                     />
                   </div>
                   <span className={`font-mono text-[10px] ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>

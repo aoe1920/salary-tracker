@@ -806,8 +806,8 @@ export function App() {
     if (contentRef.current) {
       animateContent(
         contentRef.current,
-        { opacity: [0.68, 1], scale: [0.992, 1] },
-        { duration: 0.2, ease: [0.22, 1, 0.36, 1] }
+        { opacity: [0.45, 1] },
+        { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
       );
     }
   }, [prefKey, ready, animateContent, contentRef]);
@@ -819,14 +819,15 @@ export function App() {
   const todayStr = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
     weekday: 'short',
     day: '2-digit',
-    month: 'short'
+    month: 'short',
+    year: 'numeric'
   });
   const headerMeta =
     view === 'dashboard'
       ? { title: txt.appName, subtitle: todayStr }
       : view === 'analytics'
-        ? { title: txt.analytics, subtitle: '' }
-        : { title: txt.profile, subtitle: '' };
+        ? { title: txt.analytics, subtitle: txt.analyticsSub }
+        : { title: txt.profile, subtitle: txt.profileSub };
 
   return (
     <MotionConfig reducedMotion="user">

@@ -168,7 +168,9 @@ export function RollingText({ value, className }) {
 function HeaderLogoButton() {
   const [logoRef, animateLogo] = useAnimate();
   const [sheenRef, animateSheen] = useAnimate();
-  const [ringRef, animateRing] = useAnimate();
+  const [auraGlowRef, animateAuraGlow] = useAnimate();
+  const [auraInnerRef, animateAuraInner] = useAnimate();
+  const [auraOuterRef, animateAuraOuter] = useAnimate();
   const tapCountRef = useRef(0);
   const lastTapRef = useRef(0);
   const flipSignRef = useRef(1);
@@ -203,11 +205,25 @@ function HeaderLogoButton() {
           { duration: 0.62, ease: [0.22, 1, 0.36, 1] }
         );
       }
-      if (ringRef.current) {
-        animateRing(
-          ringRef.current,
-          { scale: [1, 1.55], opacity: [0.7, 0] },
-          { duration: 0.58, ease: [0.22, 1, 0.36, 1] }
+      if (auraGlowRef.current) {
+        animateAuraGlow(
+          auraGlowRef.current,
+          { scale: [0.72, 1.9], opacity: [0, 0.34, 0] },
+          { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
+        );
+      }
+      if (auraInnerRef.current) {
+        animateAuraInner(
+          auraInnerRef.current,
+          { scale: [0.96, 1.56], opacity: [0, 0.65, 0] },
+          { duration: 0.44, delay: 0.04, ease: [0.22, 1, 0.36, 1] }
+        );
+      }
+      if (auraOuterRef.current) {
+        animateAuraOuter(
+          auraOuterRef.current,
+          { scale: [0.96, 1.88], opacity: [0, 0.32, 0] },
+          { duration: 0.5, delay: 0.11, ease: [0.22, 1, 0.36, 1] }
         );
       }
       return;
@@ -239,9 +255,19 @@ function HeaderLogoButton() {
       className="relative w-9 h-9 shrink-0 cursor-pointer focus:outline-none select-none overflow-visible"
     >
       <span
-        ref={ringRef}
+        ref={auraGlowRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[10px] border-2 border-primary/70 opacity-0 will-change-transform"
+        className="pointer-events-none absolute inset-0 rounded-full bg-primary/35 blur-[8px] opacity-0 will-change-transform"
+      />
+      <span
+        ref={auraInnerRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[10px] border border-primary/80 opacity-0 will-change-transform"
+      />
+      <span
+        ref={auraOuterRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[12px] border border-primary/55 opacity-0 will-change-transform"
       />
       <motion.span
         ref={logoRef}
@@ -653,9 +679,12 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
             role="dialog"
             aria-modal="true"
             className={cn(
-              'relative z-10 w-full bg-surface border border-outline-variant shadow-xl p-5 flex flex-col gap-3 overscroll-contain will-change-transform transform-gpu',
-              align === 'bottom' ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] pb-safe max-h-[88dvh] overflow-y-auto touch-pan-y no-scrollbar' : `${maxWidth} rounded-[24px]`,
-              className
+              'relative z-10 w-full bg-surface border border-outline-variant shadow-xl flex flex-col gap-3 overscroll-contain will-change-transform transform-gpu',
+              align === 'bottom'
+                ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] px-5 pt-0 pb-safe max-h-[88dvh] overflow-y-auto touch-pan-y no-scrollbar'
+                : `${maxWidth} rounded-[24px] p-5`,
+              className,
+              align === 'bottom' && 'pt-0'
             )}
           >
             {align === 'bottom' && (
@@ -664,7 +693,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
                 onPointerMove={handleDragMove}
                 onPointerUp={handleDragEnd}
                 onPointerCancel={handleDragEnd}
-                className="shrink-0 -mx-3 -mt-2 pt-2 pb-1 flex items-center justify-center cursor-grab active:cursor-grabbing touch-none"
+                className="shrink-0 w-full pt-3 pb-1 flex items-center justify-center cursor-grab active:cursor-grabbing touch-none"
                 aria-hidden="true"
               >
                 <span className="w-10 h-1 rounded-full bg-outline-variant/80" />
