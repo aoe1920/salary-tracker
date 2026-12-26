@@ -1,4 +1,2 @@
-- Nút Quay lại trên Android luôn đóng bottom sheet đang mở trước thay vì thoát về Trang chủ
-- Chạm vào một tuần trong Chi tiết tháng sẽ nhảy thẳng đến tuần đó ở Trang chủ
-- Sửa khoảng cách giữa Tùy chọn thêm và Dự tính thu nhập trong Thêm/Sửa ca luôn đồng đều (kể cả khi chưa mở rộng)
-- Tối ưu bỏ khựng lag khi mở bottom sheet Thêm/Sửa ca lần đầu tiên
+- Tối ưu lại toàn bộ hiệu ứng mở, đóng và kéo tắt của mọi bottom sheet và hộp thoại mượt mà, đồng bộ trên GPU
+- Dọn dẹp các thuộc tính/import dư thừa trong mã nguồn và sửa lỗi chính tả tiếng Anh
