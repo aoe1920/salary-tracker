@@ -42,8 +42,9 @@ export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' 
   );
 }
 
-export function GliderTabs({ options, value, onChange, layoutId, className, size = 'md' }) {
+export function GliderTabs({ options, value, onChange, className, size = 'md' }) {
   const [thumbRef, animateThumb] = useAnimate();
+  const activeIndex = Math.max(0, options.findIndex((opt) => opt.value === value));
 
   const playSlime = (isSameTab) => {
     const el = thumbRef.current;
@@ -72,6 +73,19 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
       )}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
+      <motion.span
+        aria-hidden="true"
+        initial={false}
+        animate={{ x: `${activeIndex * 100}%` }}
+        transition={{ type: 'spring', stiffness: 520, damping: 36, mass: 0.58 }}
+        style={{ width: `calc((100% - 8px) / ${options.length})` }}
+        className="pointer-events-none absolute top-1 bottom-1 left-1 will-change-transform transform-gpu"
+      >
+        <span
+          ref={thumbRef}
+          className="block w-full h-full rounded-full bg-primary glider-thumb-primary will-change-transform transform-gpu"
+        />
+      </motion.span>
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -87,7 +101,7 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
                 return;
               }
               onChange(opt.value);
-              requestAnimationFrame(() => playSlime(false));
+              playSlime(false);
             }}
             className={cn(
               'relative z-10 rounded-full font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150 select-none text-[12px]',
@@ -97,18 +111,6 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
                 : 'text-on-surface-variant hover:text-on-surface'
             )}
           >
-            {active && (
-              <motion.span
-                ref={thumbRef}
-                layoutId={layoutId}
-                layoutDependency={value}
-                style={{ borderRadius: 9999 }}
-                transition={{
-                  layout: { type: 'spring', stiffness: 540, damping: 36, mass: 0.58 }
-                }}
-                className="absolute inset-0 -z-10 bg-primary glider-thumb-primary transform-gpu will-change-transform"
-              />
-            )}
             {opt.label}
           </button>
         );
@@ -542,19 +544,27 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
   useEffect(() => {
     if (!open) return;
     activeSheetCount += 1;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
+    const onTouchMove = (e) => {
+      const sheetEl = sheetRef.current;
+      if (sheetEl && sheetEl.contains(e.target)) return;
+      e.preventDefault();
+    };
+    const onWheel = (e) => {
+      const sheetEl = sheetRef.current;
+      if (sheetEl && sheetEl.contains(e.target)) return;
+      e.preventDefault();
+    };
     window.addEventListener('keydown', onKey);
+    document.addEventListener('touchmove', onTouchMove, { passive: false });
+    document.addEventListener('wheel', onWheel, { passive: false });
     return () => {
       window.removeEventListener('keydown', onKey);
+      document.removeEventListener('touchmove', onTouchMove);
+      document.removeEventListener('wheel', onWheel);
       activeSheetCount = Math.max(0, activeSheetCount - 1);
-      if (activeSheetCount === 0) {
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-      }
     };
   }, [open, onClose]);
 

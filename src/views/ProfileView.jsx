@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  CalendarDays,
   Pencil,
   Plus,
   ShieldCheck,
   Star,
+  Store,
+  Timer,
   Trash2,
   User
 } from 'lucide-react';
@@ -356,16 +359,25 @@ export function ProfileView({
         </section>
 
         <section aria-label={txt.accountStats} className="grid grid-cols-3 gap-3">
-          <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-0.5">
-            <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weeks}</span>
+          <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant truncate">{txt.weeks}</span>
+              <CalendarDays size={15} className="text-on-surface-variant shrink-0" />
+            </div>
             <span className="font-display text-[18px] font-semibold tabular-nums">{state.weeks.length}</span>
           </article>
-          <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-0.5">
-            <span className="text-[12px] font-semibold text-on-surface-variant">{txt.shifts}</span>
+          <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant truncate">{txt.shifts}</span>
+              <Store size={15} className="text-on-surface-variant shrink-0" />
+            </div>
             <span className="font-display text-[18px] font-semibold tabular-nums">{totalsAll.shifts}</span>
           </article>
-          <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-0.5">
-            <span className="text-[12px] font-semibold text-on-surface-variant">{txt.hours}</span>
+          <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant truncate">{txt.hours}</span>
+              <Timer size={15} className="text-on-surface-variant shrink-0" />
+            </div>
             <span className="font-display text-[18px] font-semibold tabular-nums">{Math.round(totalsAll.hours)}h</span>
           </article>
         </section>

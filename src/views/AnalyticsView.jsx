@@ -181,7 +181,7 @@ export function AnalyticsView({
         </header>
         <div className="relative pt-4 pb-1">
           {avgLinePct > 0 && (
-            <div className="pointer-events-none absolute inset-x-0 top-4 bottom-[25px] z-10">
+            <div className="pointer-events-none absolute inset-x-0 top-4 bottom-[25px] z-20">
               <div
                 className="absolute inset-x-0 border-t border-dashed border-surface-high"
                 style={{ bottom: `${avgLinePct}%` }}
