@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { Store, Timer } from 'lucide-react';
-import { TrendingDown, TrendingUp } from 'lucide';
+import { ArrowDown, ArrowUp } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import { GliderTabs, RollingText, SheetModal } from '@/components/ui/primitives';
 import {
@@ -142,7 +142,7 @@ export function AnalyticsView({
                 : 'bg-error-container text-on-error-container'
             }`}
           >
-            <MorphIcon icon={yearDeltaPct >= 0 ? TrendingUp : TrendingDown} size={13} strokeWidth={2.2} />
+            <MorphIcon icon={yearDeltaPct >= 0 ? ArrowUp : ArrowDown} size={13} strokeWidth={2.4} />
             <RollingText value={`${Math.abs(yearDeltaPct)}%`} />
           </span>
         </header>
@@ -202,7 +202,11 @@ export function AnalyticsView({
                   className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer disabled:cursor-default"
                 >
                   <div className="relative w-full flex-1 flex items-end">
-                    <div className="absolute inset-x-0 bottom-0 h-[4px] rounded-full bg-surface-high" />
+                    <div
+                      className={`absolute inset-x-0 bottom-0 h-[4px] rounded-full bg-surface-high transition-opacity duration-150 ${
+                        m.salary > 0 ? 'opacity-0' : 'opacity-100'
+                      }`}
+                    />
                     <motion.div
                       initial={false}
                       animate={{
@@ -211,7 +215,7 @@ export function AnalyticsView({
                           : 'inset(100% 0 0 0 round 6px)'
                       }}
                       transition={{ type: 'tween', duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                      className="relative w-full h-full bg-primary rounded-[6px] will-change-[clip-path]"
+                      className="relative z-10 w-full h-full bg-primary rounded-[6px] will-change-[clip-path]"
                     />
                   </div>
                   <span className={`font-mono text-[10px] ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>

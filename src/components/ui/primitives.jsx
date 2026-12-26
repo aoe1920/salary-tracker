@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
@@ -516,18 +516,24 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     ensureKeyboardTracker();
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (align !== 'bottom') return;
     if (open) {
       dismissedByDragRef.current = false;
-      const startOffset = Math.max(window.innerHeight * 0.72, 480);
+      const startOffset = (sheetRef.current?.offsetHeight || 360) + 24;
       dragY.set(startOffset);
-      const anim = animate(dragY, 0, { duration: 0.22, ease: [0.32, 0.72, 0, 1] });
-      return () => anim.stop();
+      let anim;
+      const raf = requestAnimationFrame(() => {
+        anim = animate(dragY, 0, { duration: 0.26, ease: [0.22, 1, 0.36, 1] });
+      });
+      return () => {
+        cancelAnimationFrame(raf);
+        anim?.stop();
+      };
     }
     if (!dismissedByDragRef.current) {
-      const targetOffset = (sheetRef.current?.offsetHeight || window.innerHeight) + 24;
-      const anim = animate(dragY, targetOffset, { duration: 0.16, ease: [0.4, 0, 1, 1] });
+      const targetOffset = (sheetRef.current?.offsetHeight || 360) + 24;
+      const anim = animate(dragY, targetOffset, { duration: 0.18, ease: [0.4, 0, 1, 1] });
       return () => anim.stop();
     }
     return undefined;

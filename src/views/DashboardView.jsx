@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer, Trash2 } from 'lucide-react';
-import { TrendingDown, TrendingUp } from 'lucide';
+import { ArrowDown, ArrowUp } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import { RollingText } from '@/components/ui/primitives';
 import {
@@ -260,7 +260,7 @@ export function DashboardView({
               {...prevHold}
               disabled={!canPrev}
               aria-label="Previous week"
-              className="w-10 h-10 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 disabled:opacity-40 disabled:pointer-events-none touch-none"
+              className="w-10 h-10 rounded-full bg-surface border border-outline/65 flex items-center justify-center text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 disabled:opacity-40 disabled:pointer-events-none touch-none"
             >
               <ChevronLeft size={19} />
             </button>
@@ -282,7 +282,7 @@ export function DashboardView({
               {...nextHold}
               disabled={!canNext}
               aria-label="Next week"
-              className="w-10 h-10 rounded-full bg-surface-low border border-outline-variant/70 flex items-center justify-center text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 disabled:opacity-40 disabled:pointer-events-none touch-none"
+              className="w-10 h-10 rounded-full bg-surface border border-outline/65 flex items-center justify-center text-on-surface shrink-0 cursor-pointer hover:bg-surface-container active:scale-95 disabled:opacity-40 disabled:pointer-events-none touch-none"
             >
               <ChevronRight size={19} />
             </button>
@@ -325,7 +325,7 @@ export function DashboardView({
                     : 'bg-error-container text-on-error-container'
                 }`}
               >
-                <MorphIcon icon={deltaPct >= 0 ? TrendingUp : TrendingDown} size={13} strokeWidth={2.2} />
+                <MorphIcon icon={deltaPct >= 0 ? ArrowUp : ArrowDown} size={13} strokeWidth={2.4} />
                 <RollingText value={`${Math.abs(deltaPct)}%`} />
               </span>
             </header>
@@ -391,7 +391,11 @@ export function DashboardView({
                 return (
                   <div key={d.day} className="flex flex-col items-center gap-1.5 h-full justify-end">
                     <div className="relative w-full flex-1 flex items-end">
-                      <div className="absolute inset-x-0 bottom-0 h-[4px] rounded-full bg-surface-high" />
+                      <div
+                        className={`absolute inset-x-0 bottom-0 h-[4px] rounded-full bg-surface-high transition-opacity duration-150 ${
+                          hasData ? 'opacity-0' : 'opacity-100'
+                        }`}
+                      />
                       <motion.div
                         initial={false}
                         animate={{
@@ -400,7 +404,7 @@ export function DashboardView({
                             : 'inset(100% 0 0 0 round 8px)'
                         }}
                         transition={{ type: 'tween', duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative w-full h-full bg-primary rounded-[8px] will-change-[clip-path]"
+                        className="relative z-10 w-full h-full bg-primary rounded-[8px] will-change-[clip-path]"
                       />
                     </div>
                     <span className={`font-mono text-[12px] ${isPeak ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
