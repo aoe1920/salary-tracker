@@ -1,6 +1,3 @@
-- Đồng bộ vị trí thanh gạch kéo xuống trên mọi bottom sheet
-- Đồng bộ hình dạng và bo góc các cột biểu đồ có và chưa có dữ liệu; đường trung bình cùng màu cột trống
-- Đồng bộ hiệu ứng aura khi lật icon header giống lúc icon đáp từ giữa màn hình
-- Bỏ icon ở nút Sao chép ảnh phiếu lương để 3 nút đồng đều hơn
-- Làm mượt hiệu ứng chuyển ngôn ngữ và đơn vị tiền tệ (chỉ mờ nhẹ, không giựt)
-- Cập nhật mô tả header: ngày tháng năm đầy đủ ở Trang chủ, Báo cáo số liệu ở Thống kê, Cài đặt và sao lưu ở Hồ sơ
+- Đổi hiệu ứng hợp nhất 2 nút Để sau và Cập nhật sang dạng liquid nước dính liền nhau khi tải bản mới
+- Làm dịu aura lúc icon đáp xuống ở màn hình chờ và bỏ aura khi lật icon header
+- Rút gọn thời lượng và tối ưu chuyển động mượt hơn trên toàn bộ app
