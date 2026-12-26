@@ -1,5 +1,1 @@
-- Sửa lỗi vạch xám lòi dưới đáy các cột biểu đồ đã có số liệu
-- Sửa giựt lag khi mở bottom sheet từ dưới lên trên
-- Thêm viền rõ nét hơn cho 2 nút chuyển tuần ở Trang chủ
-- Bỏ hiệu ứng làm mờ toàn trang khi đổi ngôn ngữ hoặc đơn vị tiền tệ
-- Đổi biểu tượng tăng giảm % sang mũi tên lên xuống gọn gàng hơn
+- Đổi định dạng hiển thị ca làm trong phiếu lương và ảnh xuất ra sang Thứ - Buổi
