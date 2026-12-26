@@ -34,7 +34,7 @@ export function renderPaySlipTableCanvas(state, week, opts) {
   mctx.font = '600 13px sans-serif';
   let maxShiftTextW = mctx.measureText(txt.shifts).width;
   rows.forEach((s) => {
-    const labelW = mctx.measureText(`${DAY_LABELS[lang][s.day]} · ${SHIFT_TYPE_LABELS[lang][s.type]}`).width;
+    const labelW = mctx.measureText(`${DAY_LABELS[lang][s.day]} - ${SHIFT_TYPE_LABELS[lang][s.type]}`).width;
     if (labelW > maxShiftTextW) maxShiftTextW = labelW;
   });
   mctx.font = '500 13px monospace';
@@ -156,7 +156,7 @@ export function renderPaySlipTableCanvas(state, week, opts) {
       ctx.fillStyle = fg;
       ctx.font = '600 13px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`${DAY_LABELS[lang][s.day]} · ${SHIFT_TYPE_LABELS[lang][s.type]}`, x0 + 34, y + 28);
+      ctx.fillText(`${DAY_LABELS[lang][s.day]} - ${SHIFT_TYPE_LABELS[lang][s.type]}`, x0 + 34, y + 28);
       ctx.fillStyle = muted;
       ctx.textAlign = 'center';
       ctx.font = '500 13px monospace';
@@ -366,7 +366,7 @@ export function renderPaySlipCanvas(state, week, opts) {
       ctx.fill();
       ctx.fillStyle = fg;
       ctx.font = '600 13px sans-serif';
-      ctx.fillText(`${DAY_LABELS[lang][s.day]} · ${SHIFT_TYPE_LABELS[lang][s.type]}`, tx + 30, y + 27);
+      ctx.fillText(`${DAY_LABELS[lang][s.day]} - ${SHIFT_TYPE_LABELS[lang][s.type]}`, tx + 30, y + 27);
       ctx.fillStyle = muted;
       ctx.textAlign = 'center';
       ctx.font = '500 12px monospace';
@@ -481,7 +481,7 @@ export function PaySlipSheet({ open, onClose, state, currentWeek, onCopy, onDown
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: c.hex }} />
                             <span className="text-[12px] truncate">
-                              {DAY_LABELS[lang][s.day]} · {SHIFT_TYPE_LABELS[lang][s.type]}
+                              {DAY_LABELS[lang][s.day]} - {SHIFT_TYPE_LABELS[lang][s.type]}
                             </span>
                           </div>
                         </td>
