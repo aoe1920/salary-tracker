@@ -1,4 +1,3 @@
-- Sửa đường trung bình trong biểu đồ Thống kê bị cột xanh đè lên
-- Thêm icon đồng bộ cho 3 thẻ Số tuần, Số ca và Số giờ ở trang Hồ sơ
-- Sửa giựt lag khi mở thẻ Thêm/Sửa ca bằng cách tối ưu thanh trượt GliderTabs chạy mượt trên GPU
-- Sửa lỗi mất/nhảy header khi mở các bottom sheet trong lúc trang đang cuộn
+- Giữ nguyên header Salary Tracker và thứ, ngày tháng năm đầy đủ (không viết tắt) trên mọi tab
+- Tối ưu trượt bottom sheet và thanh trượt GliderTabs mượt hơn trên Android (bỏ mờ nền header/bottom bar)
+- Chuyển mục mở rộng Tùy chọn thêm trong Thêm/Sửa ca sang hiệu ứng đóng mở mượt mà và rút gọn tiêu đề
