@@ -21,7 +21,8 @@ import { t } from '@/lib/i18n';
 
 export function AnalyticsView({
   direction = 0,
-  state
+  state,
+  onOpenWeek
 }) {
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(currentYear);
@@ -325,7 +326,15 @@ export function AnalyticsView({
                   [...detailMonthWeeks].reverse().map((w) => {
                     const wt = getWeekTotals(w, state.settings);
                     return (
-                      <div key={w.id} className="p-3 flex items-center justify-between gap-2">
+                      <button
+                        key={w.id}
+                        type="button"
+                        onClick={() => {
+                          setDetailMonthKey('');
+                          onOpenWeek?.(w.id);
+                        }}
+                        className="w-full p-3 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-container active:bg-surface-high transition-colors"
+                      >
                         <div className="min-w-0">
                           <p className="text-[13px] font-semibold truncate">{formatWeekName(w, lang, state.weeks)}</p>
                           <p className="font-mono text-[11px] text-on-surface-variant tabular-nums truncate">
@@ -335,7 +344,7 @@ export function AnalyticsView({
                         <span className="font-mono text-[13px] font-semibold tabular-nums text-secondary shrink-0">
                           {formatMoney(wt.salary, cur)}
                         </span>
-                      </div>
+                      </button>
                     );
                   })
                 )}

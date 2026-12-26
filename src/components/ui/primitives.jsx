@@ -403,6 +403,14 @@ export function PasswordField({ className, value, autoComplete, onScroll, onCopy
 }
 
 let activeSheetCount = 0;
+const openSheetClosers = [];
+
+export function closeTopSheet() {
+  if (openSheetClosers.length === 0) return false;
+  const top = openSheetClosers[openSheetClosers.length - 1];
+  top.close();
+  return true;
+}
 let keyboardVisible = false;
 let lastKeyboardDismissAt = 0;
 let swallowNextClickUntil = 0;
@@ -511,6 +519,8 @@ function useKeyboardOpen() {
 export function SheetModal({ open, onClose, title, align = 'center', hideClose = false, children, maxWidth = 'max-w-[390px]', className }) {
   const sheetRef = useRef(null);
   const backdropRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const dragStateRef = useRef({ active: false, pointerId: null, startY: 0, lastY: 0, lastTime: 0, velocity: 0 });
   const dismissedByDragRef = useRef(false);
 
@@ -527,13 +537,18 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
       el.style.transition = 'none';
       el.style.transform = 'translate3d(0, 100%, 0)';
       if (backdropRef.current) backdropRef.current.style.opacity = '1';
-      void el.getBoundingClientRect();
-      const raf = requestAnimationFrame(() => {
-        if (!sheetRef.current) return;
-        sheetRef.current.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
-        sheetRef.current.style.transform = 'translate3d(0, 0, 0)';
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          if (!sheetRef.current) return;
+          sheetRef.current.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+          sheetRef.current.style.transform = 'translate3d(0, 0, 0)';
+        });
       });
-      return () => cancelAnimationFrame(raf);
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+      };
     }
     if (!dismissedByDragRef.current) {
       el.style.transition = 'transform 190ms cubic-bezier(0.4, 0, 1, 1)';
@@ -545,8 +560,12 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
   useEffect(() => {
     if (!open) return;
     activeSheetCount += 1;
+    const entry = { close: () => onCloseRef.current?.() };
+    openSheetClosers.push(entry);
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && openSheetClosers[openSheetClosers.length - 1] === entry) {
+        onCloseRef.current?.();
+      }
     };
     const onTouchMove = (e) => {
       const sheetEl = sheetRef.current;
@@ -565,9 +584,11 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('touchmove', onTouchMove);
       document.removeEventListener('wheel', onWheel);
+      const idx = openSheetClosers.indexOf(entry);
+      if (idx !== -1) openSheetClosers.splice(idx, 1);
       activeSheetCount = Math.max(0, activeSheetCount - 1);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   const handleDragStart = (e) => {
     if (align !== 'bottom') return;

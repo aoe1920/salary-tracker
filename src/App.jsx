@@ -6,7 +6,7 @@ import { DevToolsModal } from '@/components/DevToolsModal';
 import { LegalModal } from '@/components/LegalModal';
 import { SplashIntro } from '@/components/SplashIntro';
 import { UpdateModal } from '@/components/UpdateModal';
-import { BottomBar, HoldConfirmButton, INPUT_CLASS, PasswordField, SelectField, SheetModal, TabHeader, ToastBar, ensureKeyboardTracker } from '@/components/ui/primitives';
+import { BottomBar, HoldConfirmButton, INPUT_CLASS, PasswordField, SelectField, SheetModal, TabHeader, ToastBar, closeTopSheet, ensureKeyboardTracker } from '@/components/ui/primitives';
 import {
   GOAL_DAY_OPTIONS,
   WORKPLACE_PALETTES,
@@ -380,6 +380,9 @@ export function App() {
           setUpdateDownloadedBytes(0);
           setUpdateTotalBytes(0);
         }
+        return true;
+      }
+      if (closeTopSheet()) {
         return true;
       }
       if (dialog) {
@@ -844,6 +847,7 @@ export function App() {
               key={`analytics-${viewKey}`}
               direction={navDir}
               state={state}
+              onOpenWeek={handleSelectWeek}
             />
           )}
 
