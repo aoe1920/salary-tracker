@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
-import { AnimatePresence, animate, motion, useAnimate, useMotionValue, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useAnimate } from 'motion/react';
 import { AlertCircle, BarChart3, Check, ChevronDown, Home, User, X } from 'lucide-react';
 import { Eye, EyeOff, Moon, Sun } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
@@ -73,19 +73,20 @@ export function GliderTabs({ options, value, onChange, className, size = 'md' })
       )}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
-      <motion.span
+      <span
         aria-hidden="true"
-        initial={false}
-        animate={{ x: `${activeIndex * 100}%` }}
-        transition={{ type: 'spring', stiffness: 520, damping: 36, mass: 0.58 }}
-        style={{ width: `calc((100% - 8px) / ${options.length})` }}
+        style={{
+          width: `calc((100% - 8px) / ${options.length})`,
+          transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)'
+        }}
         className="pointer-events-none absolute top-1 bottom-1 left-1 will-change-transform transform-gpu"
       >
         <span
           ref={thumbRef}
           className="block w-full h-full rounded-full bg-primary glider-thumb-primary will-change-transform transform-gpu"
         />
-      </motion.span>
+      </span>
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -249,7 +250,7 @@ function HeaderLogoButton() {
 
 export function TabHeader({ title, subtitle, theme, onToggleTheme, logoHidden = false }) {
   return (
-    <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/90 backdrop-blur-md border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/95 border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         {logoHidden ? (
           <div data-app-logo="header" className="w-9 h-9 rounded-[10px] shrink-0" aria-hidden="true" />
@@ -509,10 +510,9 @@ function useKeyboardOpen() {
 
 export function SheetModal({ open, onClose, title, align = 'center', hideClose = false, children, maxWidth = 'max-w-[390px]', className }) {
   const sheetRef = useRef(null);
+  const backdropRef = useRef(null);
   const dragStateRef = useRef({ active: false, pointerId: null, startY: 0, lastY: 0, lastTime: 0, velocity: 0 });
   const dismissedByDragRef = useRef(false);
-  const dragY = useMotionValue(0);
-  const dragBackdropFade = useTransform(dragY, [0, 420], [1, 0.35]);
 
   useEffect(() => {
     ensureKeyboardTracker();
@@ -520,26 +520,27 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
 
   useLayoutEffect(() => {
     if (align !== 'bottom') return;
+    const el = sheetRef.current;
+    if (!el) return;
     if (open) {
       dismissedByDragRef.current = false;
-      const startOffset = (sheetRef.current?.offsetHeight || 360) + 24;
-      dragY.set(startOffset);
-      let anim;
+      el.style.transition = 'none';
+      el.style.transform = 'translate3d(0, 100%, 0)';
+      if (backdropRef.current) backdropRef.current.style.opacity = '1';
+      void el.getBoundingClientRect();
       const raf = requestAnimationFrame(() => {
-        anim = animate(dragY, 0, { duration: 0.26, ease: [0.22, 1, 0.36, 1] });
+        if (!sheetRef.current) return;
+        sheetRef.current.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+        sheetRef.current.style.transform = 'translate3d(0, 0, 0)';
       });
-      return () => {
-        cancelAnimationFrame(raf);
-        anim?.stop();
-      };
+      return () => cancelAnimationFrame(raf);
     }
     if (!dismissedByDragRef.current) {
-      const targetOffset = (sheetRef.current?.offsetHeight || 360) + 24;
-      const anim = animate(dragY, targetOffset, { duration: 0.18, ease: [0.4, 0, 1, 1] });
-      return () => anim.stop();
+      el.style.transition = 'transform 190ms cubic-bezier(0.4, 0, 1, 1)';
+      el.style.transform = 'translate3d(0, 100%, 0)';
     }
     return undefined;
-  }, [open, align, dragY]);
+  }, [open, align]);
 
   useEffect(() => {
     if (!open) return;
@@ -572,6 +573,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     if (align !== 'bottom') return;
     if (e.button !== undefined && e.button !== 0) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    if (sheetRef.current) sheetRef.current.style.transition = 'none';
     dragStateRef.current = {
       active: true,
       pointerId: e.pointerId,
@@ -591,7 +593,10 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     st.lastY = e.clientY;
     st.lastTime = now;
     const dy = Math.max(0, e.clientY - st.startY);
-    dragY.set(dy);
+    if (sheetRef.current) sheetRef.current.style.transform = `translate3d(0, ${dy}px, 0)`;
+    if (backdropRef.current) {
+      backdropRef.current.style.opacity = String(Math.max(0.35, 1 - dy / 420));
+    }
   };
 
   const handleDragEnd = (e) => {
@@ -599,19 +604,27 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     if (!st.active || st.pointerId !== e.pointerId) return;
     dragStateRef.current.active = false;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
+    const el = sheetRef.current;
     const dy = Math.max(0, e.clientY - st.startY);
     const shouldClose = dy > 96 || (dy > 40 && st.velocity > 0.55);
     if (shouldClose) {
       dismissedByDragRef.current = true;
-      const targetOffset = (sheetRef.current?.offsetHeight || window.innerHeight) + 24;
-      const remaining = Math.max(1, targetOffset - dy);
-      const speed = Math.max(0.85, st.velocity);
-      const duration = Math.min(0.2, Math.max(0.11, remaining / (speed * 1800)));
-      animate(dragY, targetOffset, { duration, ease: [0.32, 0.72, 0, 1] });
+      if (el) {
+        const targetOffset = (el.offsetHeight || window.innerHeight) + 24;
+        const remaining = Math.max(1, targetOffset - dy);
+        const speed = Math.max(0.85, st.velocity);
+        const ms = Math.round(Math.min(200, Math.max(110, remaining / (speed * 1.8))));
+        el.style.transition = `transform ${ms}ms cubic-bezier(0.32, 0.72, 0, 1)`;
+        el.style.transform = `translate3d(0, ${targetOffset}px, 0)`;
+      }
       onClose();
       return;
     }
-    animate(dragY, 0, { type: 'spring', stiffness: 460, damping: 36, mass: 0.7 });
+    if (el) {
+      el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.transform = 'translate3d(0, 0, 0)';
+    }
+    if (backdropRef.current) backdropRef.current.style.opacity = '1';
   };
 
   const modalNode = (
@@ -632,15 +645,14 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
           )}
         >
           {align === 'bottom' && (
-            <motion.div
+            <div
+              ref={backdropRef}
               aria-hidden="true"
-              style={{ opacity: dragBackdropFade }}
               className="pointer-events-none absolute inset-0 bg-[var(--scrim)]"
             />
           )}
           <motion.div
             ref={sheetRef}
-            style={align === 'bottom' ? { y: dragY } : undefined}
             initial={align === 'bottom' ? false : { scale: 0.94, opacity: 0 }}
             animate={
               align === 'bottom'
@@ -656,7 +668,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
             role="dialog"
             aria-modal="true"
             className={cn(
-              'relative z-10 w-full bg-surface border border-outline-variant shadow-xl flex flex-col gap-3 overscroll-contain will-change-transform transform-gpu',
+              'relative z-10 w-full bg-surface border border-outline-variant shadow-lg flex flex-col gap-3 overscroll-contain will-change-transform transform-gpu',
               align === 'bottom'
                 ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] px-5 pt-0 pb-safe max-h-[88dvh] overflow-y-auto touch-pan-y no-scrollbar'
                 : `${maxWidth} rounded-[24px] p-5`,
@@ -716,7 +728,7 @@ export function BottomBar({ view, onNavigate, labels }) {
       aria-label="Primary navigation"
       aria-hidden={keyboardOpen || undefined}
       className={cn(
-        'fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-outline-variant pb-safe transition-all duration-150',
+        'fixed bottom-0 left-0 right-0 z-30 bg-surface border-t border-outline-variant pb-safe transition-all duration-150',
         keyboardOpen ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
       )}
     >

@@ -797,24 +797,18 @@ export function App() {
   }
 
   const todayStr = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'ja' ? 'ja-JP' : 'vi-VN', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
     year: 'numeric'
   });
-  const headerMeta =
-    view === 'dashboard'
-      ? { title: txt.appName, subtitle: todayStr }
-      : view === 'analytics'
-        ? { title: txt.analytics, subtitle: txt.analyticsSub }
-        : { title: txt.profile, subtitle: txt.profileSub };
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-[100dvh] bg-bg text-on-surface flex flex-col overflow-x-clip">
         <TabHeader
-          title={headerMeta.title}
-          subtitle={headerMeta.subtitle}
+          title={txt.appName}
+          subtitle={todayStr}
           theme={theme}
           onToggleTheme={handleToggleTheme}
           logoHidden={showSplash}
