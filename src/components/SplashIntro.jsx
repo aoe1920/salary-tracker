@@ -108,22 +108,22 @@ export function SplashIntro({ onDone }) {
       {phase === 'dock' && (
         <>
           <motion.div
-            initial={{ x: target.dx, y: target.dy, scale: 0.72, opacity: 0 }}
-            animate={{ x: target.dx, y: target.dy, scale: [0.72, 1.9], opacity: [0, 0.34, 0] }}
-            transition={{ duration: 0.5, delay: 0.74, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute w-9 h-9 rounded-full bg-primary/35 blur-[8px]"
+            initial={{ x: target.dx, y: target.dy, scale: 0.76, opacity: 0 }}
+            animate={{ x: target.dx, y: target.dy, scale: [0.76, 1.48], opacity: [0, 0.2, 0] }}
+            transition={{ duration: 0.42, delay: 0.76, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute w-9 h-9 rounded-full bg-primary/30 blur-[6px]"
           />
           <motion.div
             initial={{ x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }}
-            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.56], opacity: [0, 0.65, 0] }}
-            transition={{ duration: 0.44, delay: 0.78, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute w-9 h-9 rounded-[10px] border border-primary/80"
+            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.32], opacity: [0, 0.42, 0] }}
+            transition={{ duration: 0.38, delay: 0.78, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute w-9 h-9 rounded-[10px] border border-primary/70"
           />
           <motion.div
             initial={{ x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }}
-            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.88], opacity: [0, 0.32, 0] }}
-            transition={{ duration: 0.5, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute w-9 h-9 rounded-[12px] border border-primary/55"
+            animate={{ x: target.dx, y: target.dy, scale: [0.96, 1.52], opacity: [0, 0.2, 0] }}
+            transition={{ duration: 0.44, delay: 0.84, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute w-9 h-9 rounded-[12px] border border-primary/45"
           />
         </>
       )}

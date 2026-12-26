@@ -807,7 +807,7 @@ export function App() {
       animateContent(
         contentRef.current,
         { opacity: [0.45, 1] },
-        { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+        { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
       );
     }
   }, [prefKey, ready, animateContent, contentRef]);

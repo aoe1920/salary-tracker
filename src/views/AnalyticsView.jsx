@@ -112,9 +112,9 @@ export function AnalyticsView({
     <motion.main
       custom={direction}
       variants={{
-        enter: (d) => ({ opacity: 0, x: d * 24 }),
-        center: { opacity: 1, x: 0, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } },
-        exit: (d) => ({ opacity: 0, x: d * -18, transition: { duration: 0.13, ease: [0.4, 0, 1, 1] } })
+        enter: (d) => ({ opacity: 0, x: d * 16 }),
+        center: { opacity: 1, x: 0, transition: { duration: 0.17, ease: [0.22, 1, 0.36, 1] } },
+        exit: (d) => ({ opacity: 0, x: d * -12, transition: { duration: 0.1, ease: [0.4, 0, 1, 1] } })
       }}
       initial="enter"
       animate="center"
@@ -210,7 +210,7 @@ export function AnalyticsView({
                           ? `inset(${100 - pct}% 0 0 0 round 6px)`
                           : 'inset(100% 0 0 0 round 6px)'
                       }}
-                      transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                      transition={{ type: 'tween', duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                       className="relative w-full h-full bg-primary rounded-[6px] will-change-[clip-path]"
                     />
                   </div>
@@ -248,7 +248,7 @@ export function AnalyticsView({
                     <motion.div
                       initial={false}
                       animate={{ scaleX: Math.max(0.04, pct / 100) }}
-                      transition={{ type: 'tween', duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                      transition={{ type: 'tween', duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                       className="h-full w-full rounded-full origin-left will-change-transform"
                       style={{ background: c.hex }}
                     />

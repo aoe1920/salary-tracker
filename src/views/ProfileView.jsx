@@ -122,9 +122,9 @@ export function ProfileView({
     <motion.main
       custom={direction}
       variants={{
-        enter: (d) => ({ opacity: 0, x: d * 24 }),
-        center: { opacity: 1, x: 0, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } },
-        exit: (d) => ({ opacity: 0, x: d * -18, transition: { duration: 0.13, ease: [0.4, 0, 1, 1] } })
+        enter: (d) => ({ opacity: 0, x: d * 16 }),
+        center: { opacity: 1, x: 0, transition: { duration: 0.17, ease: [0.22, 1, 0.36, 1] } },
+        exit: (d) => ({ opacity: 0, x: d * -12, transition: { duration: 0.1, ease: [0.4, 0, 1, 1] } })
       }}
       initial="enter"
       animate="center"

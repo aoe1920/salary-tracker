@@ -51,15 +51,15 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
     if (isSameTab) {
       animateThumb(
         el,
-        { scaleX: [1, 1.11, 0.94, 1.03, 1], scaleY: [1, 0.84, 1.09, 0.97, 1] },
-        { duration: 0.36, ease: [0.22, 1, 0.36, 1] }
+        { scaleX: [1, 1.09, 0.95, 1], scaleY: [1, 0.86, 1.07, 1] },
+        { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
       );
       return;
     }
     animateThumb(
       el,
-      { scaleX: [1, 1.18, 0.96, 1], scaleY: [1, 0.86, 1.05, 1] },
-      { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+      { scaleX: [1, 1.14, 0.97, 1], scaleY: [1, 0.88, 1.04, 1] },
+      { duration: 0.26, ease: [0.22, 1, 0.36, 1] }
     );
   };
 
@@ -104,7 +104,7 @@ export function GliderTabs({ options, value, onChange, layoutId, className, size
                 layoutDependency={value}
                 style={{ borderRadius: 9999 }}
                 transition={{
-                  layout: { type: 'spring', stiffness: 480, damping: 34, mass: 0.65 }
+                  layout: { type: 'spring', stiffness: 540, damping: 36, mass: 0.58 }
                 }}
                 className="absolute inset-0 -z-10 bg-primary glider-thumb-primary transform-gpu will-change-transform"
               />
@@ -148,7 +148,7 @@ export function RollingText({ value, className }) {
               aria-hidden="true"
               initial={false}
               animate={{ y: `-${digit * 10}%` }}
-              transition={{ type: 'spring', stiffness: 320, damping: 32, mass: 0.65 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.6 }}
               className="absolute left-0 top-0 flex flex-col items-center w-full will-change-transform"
             >
               {DIGIT_REEL.map((n) => (
@@ -168,9 +168,6 @@ export function RollingText({ value, className }) {
 function HeaderLogoButton() {
   const [logoRef, animateLogo] = useAnimate();
   const [sheenRef, animateSheen] = useAnimate();
-  const [auraGlowRef, animateAuraGlow] = useAnimate();
-  const [auraInnerRef, animateAuraInner] = useAnimate();
-  const [auraOuterRef, animateAuraOuter] = useAnimate();
   const tapCountRef = useRef(0);
   const lastTapRef = useRef(0);
   const flipSignRef = useRef(1);
@@ -191,39 +188,18 @@ function HeaderLogoButton() {
       if (logoRef.current) {
         animateLogo(
           logoRef.current,
-          { rotateY: spinDegRef.current, y: [0, -5, 0] },
+          { rotateY: spinDegRef.current, y: [0, -4, 0] },
           {
-            rotateY: { duration: 0.62, ease: [0.22, 1, 0.36, 1] },
-            y: { duration: 0.56, ease: [0.22, 1, 0.36, 1] }
+            rotateY: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+            y: { duration: 0.44, ease: [0.22, 1, 0.36, 1] }
           }
         );
       }
       if (sheenRef.current) {
         animateSheen(
           sheenRef.current,
-          { x: ['-130%', '140%'], opacity: [0, 0.9, 0] },
-          { duration: 0.62, ease: [0.22, 1, 0.36, 1] }
-        );
-      }
-      if (auraGlowRef.current) {
-        animateAuraGlow(
-          auraGlowRef.current,
-          { scale: [0.72, 1.9], opacity: [0, 0.34, 0] },
+          { x: ['-130%', '140%'], opacity: [0, 0.85, 0] },
           { duration: 0.5, ease: [0.22, 1, 0.36, 1] }
-        );
-      }
-      if (auraInnerRef.current) {
-        animateAuraInner(
-          auraInnerRef.current,
-          { scale: [0.96, 1.56], opacity: [0, 0.65, 0] },
-          { duration: 0.44, delay: 0.04, ease: [0.22, 1, 0.36, 1] }
-        );
-      }
-      if (auraOuterRef.current) {
-        animateAuraOuter(
-          auraOuterRef.current,
-          { scale: [0.96, 1.88], opacity: [0, 0.32, 0] },
-          { duration: 0.5, delay: 0.11, ease: [0.22, 1, 0.36, 1] }
         );
       }
       return;
@@ -233,14 +209,14 @@ function HeaderLogoButton() {
       animateLogo(
         logoRef.current,
         { rotateY: [spinDegRef.current, spinDegRef.current + 18 * sign, spinDegRef.current] },
-        { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+        { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
       );
     }
     if (sheenRef.current) {
       animateSheen(
         sheenRef.current,
-        { x: ['-130%', '140%'], opacity: [0, 0.65, 0] },
-        { duration: 0.42, ease: [0.22, 1, 0.36, 1] }
+        { x: ['-130%', '140%'], opacity: [0, 0.6, 0] },
+        { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
       );
     }
   };
@@ -254,21 +230,6 @@ function HeaderLogoButton() {
       style={{ perspective: 420 }}
       className="relative w-9 h-9 shrink-0 cursor-pointer focus:outline-none select-none overflow-visible"
     >
-      <span
-        ref={auraGlowRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full bg-primary/35 blur-[8px] opacity-0 will-change-transform"
-      />
-      <span
-        ref={auraInnerRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[10px] border border-primary/80 opacity-0 will-change-transform"
-      />
-      <span
-        ref={auraOuterRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-[12px] border border-primary/55 opacity-0 will-change-transform"
-      />
       <motion.span
         ref={logoRef}
         className="relative block w-9 h-9 rounded-[10px] overflow-hidden will-change-transform transform-gpu"
@@ -561,12 +522,12 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
       dismissedByDragRef.current = false;
       const startOffset = Math.max(window.innerHeight * 0.72, 480);
       dragY.set(startOffset);
-      const anim = animate(dragY, 0, { duration: 0.28, ease: [0.32, 0.72, 0, 1] });
+      const anim = animate(dragY, 0, { duration: 0.22, ease: [0.32, 0.72, 0, 1] });
       return () => anim.stop();
     }
     if (!dismissedByDragRef.current) {
       const targetOffset = (sheetRef.current?.offsetHeight || window.innerHeight) + 24;
-      const anim = animate(dragY, targetOffset, { duration: 0.2, ease: [0.4, 0, 1, 1] });
+      const anim = animate(dragY, targetOffset, { duration: 0.16, ease: [0.4, 0, 1, 1] });
       return () => anim.stop();
     }
     return undefined;
