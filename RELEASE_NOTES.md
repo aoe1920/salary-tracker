@@ -1,1 +1,4 @@
-- Đổi định dạng hiển thị ca làm trong phiếu lương và ảnh xuất ra sang Thứ - Buổi
+- Sửa đường trung bình trong biểu đồ Thống kê bị cột xanh đè lên
+- Thêm icon đồng bộ cho 3 thẻ Số tuần, Số ca và Số giờ ở trang Hồ sơ
+- Sửa giựt lag khi mở thẻ Thêm/Sửa ca bằng cách tối ưu thanh trượt GliderTabs chạy mượt trên GPU
+- Sửa lỗi mất/nhảy header khi mở các bottom sheet trong lúc trang đang cuộn
