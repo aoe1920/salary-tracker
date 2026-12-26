@@ -68,7 +68,6 @@ export function LegalModal({ open, onClose }) {
       align="bottom"
     >
       <GliderTabs
-        layoutId="legal-tab-glider"
         value={tab}
         onChange={setTab}
         className="w-full shrink-0"

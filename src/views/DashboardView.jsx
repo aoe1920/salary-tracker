@@ -9,7 +9,6 @@ import {
   formatMoney,
   formatRate,
   formatShiftShortDate,
-  formatShortMoney,
   formatWeekName,
   getDailySeries,
   getShiftEarnings,

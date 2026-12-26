@@ -35,7 +35,6 @@ export function AuthView({
     <SheetModal open={open} onClose={onClose} align="bottom" className="max-h-[90dvh] p-4 gap-3">
       <div className="flex flex-col gap-4 pb-2">
         <GliderTabs
-          layoutId="auth-tab-glider"
           value={tab}
           onChange={handleTabChange}
           className="w-full"

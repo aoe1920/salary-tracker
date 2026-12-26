@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Capacitor } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
@@ -517,45 +517,55 @@ function useKeyboardOpen() {
 }
 
 export function SheetModal({ open, onClose, title, align = 'center', hideClose = false, children, maxWidth = 'max-w-[390px]', className }) {
+  const [mounted, setMounted] = useState(open);
+  const [shown, setShown] = useState(false);
   const sheetRef = useRef(null);
   const backdropRef = useRef(null);
+  const exitTimerRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const dragStateRef = useRef({ active: false, pointerId: null, startY: 0, lastY: 0, lastTime: 0, velocity: 0 });
   const dismissedByDragRef = useRef(false);
+  const isBottom = align === 'bottom';
 
   useEffect(() => {
     ensureKeyboardTracker();
+    return () => clearTimeout(exitTimerRef.current);
   }, []);
 
-  useLayoutEffect(() => {
-    if (align !== 'bottom') return;
-    const el = sheetRef.current;
-    if (!el) return;
+  useEffect(() => {
+    clearTimeout(exitTimerRef.current);
     if (open) {
       dismissedByDragRef.current = false;
-      el.style.transition = 'none';
-      el.style.transform = 'translate3d(0, 100%, 0)';
-      if (backdropRef.current) backdropRef.current.style.opacity = '1';
-      let raf2 = 0;
-      const raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(() => {
-          if (!sheetRef.current) return;
-          sheetRef.current.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
-          sheetRef.current.style.transform = 'translate3d(0, 0, 0)';
-        });
+      setMounted(true);
+      const raf = requestAnimationFrame(() => {
+        if (sheetRef.current) {
+          sheetRef.current.style.transition = '';
+          sheetRef.current.style.transform = '';
+        }
+        if (backdropRef.current) {
+          backdropRef.current.style.transition = '';
+          backdropRef.current.style.opacity = '';
+        }
+        setShown(true);
       });
-      return () => {
-        cancelAnimationFrame(raf1);
-        cancelAnimationFrame(raf2);
-      };
+      return () => cancelAnimationFrame(raf);
     }
-    if (!dismissedByDragRef.current) {
-      el.style.transition = 'transform 190ms cubic-bezier(0.4, 0, 1, 1)';
-      el.style.transform = 'translate3d(0, 100%, 0)';
+    setShown(false);
+    if (!dismissedByDragRef.current && sheetRef.current) {
+      sheetRef.current.style.transition = '';
+      sheetRef.current.style.transform = '';
     }
+    if (!dismissedByDragRef.current && backdropRef.current) {
+      backdropRef.current.style.transition = '';
+      backdropRef.current.style.opacity = '';
+    }
+    exitTimerRef.current = setTimeout(() => {
+      dismissedByDragRef.current = false;
+      setMounted(false);
+    }, 200);
     return undefined;
-  }, [open, align]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -591,10 +601,11 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
   }, [open]);
 
   const handleDragStart = (e) => {
-    if (align !== 'bottom') return;
+    if (!isBottom) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
     if (sheetRef.current) sheetRef.current.style.transition = 'none';
+    if (backdropRef.current) backdropRef.current.style.transition = 'none';
     dragStateRef.current = {
       active: true,
       pointerId: e.pointerId,
@@ -616,7 +627,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     const dy = Math.max(0, e.clientY - st.startY);
     if (sheetRef.current) sheetRef.current.style.transform = `translate3d(0, ${dy}px, 0)`;
     if (backdropRef.current) {
-      backdropRef.current.style.opacity = String(Math.max(0.35, 1 - dy / 420));
+      backdropRef.current.style.opacity = String(Math.max(0.25, 1 - dy / 420));
     }
   };
 
@@ -626,17 +637,22 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     dragStateRef.current.active = false;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
     const el = sheetRef.current;
+    const bd = backdropRef.current;
     const dy = Math.max(0, e.clientY - st.startY);
     const shouldClose = dy > 96 || (dy > 40 && st.velocity > 0.55);
     if (shouldClose) {
       dismissedByDragRef.current = true;
+      const targetOffset = (el?.offsetHeight || window.innerHeight) + 24;
+      const remaining = Math.max(1, targetOffset - dy);
+      const speed = Math.max(0.85, st.velocity);
+      const ms = Math.round(Math.min(190, Math.max(110, remaining / (speed * 1.8))));
       if (el) {
-        const targetOffset = (el.offsetHeight || window.innerHeight) + 24;
-        const remaining = Math.max(1, targetOffset - dy);
-        const speed = Math.max(0.85, st.velocity);
-        const ms = Math.round(Math.min(200, Math.max(110, remaining / (speed * 1.8))));
         el.style.transition = `transform ${ms}ms cubic-bezier(0.32, 0.72, 0, 1)`;
         el.style.transform = `translate3d(0, ${targetOffset}px, 0)`;
+      }
+      if (bd) {
+        bd.style.transition = `opacity ${ms}ms cubic-bezier(0.4, 0, 1, 1)`;
+        bd.style.opacity = '0';
       }
       onClose();
       return;
@@ -645,92 +661,99 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
       el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
       el.style.transform = 'translate3d(0, 0, 0)';
     }
-    if (backdropRef.current) backdropRef.current.style.opacity = '1';
+    if (bd) {
+      bd.style.transition = 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      bd.style.opacity = '1';
+    }
   };
 
+  if (!mounted) return null;
+
   const modalNode = (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: 0.2, ease: [0.32, 0.72, 0, 1] } }}
-          exit={{ opacity: 0, transition: { duration: 0.19, ease: [0.4, 0, 1, 1] } }}
-          onClick={(e) => {
-            if (e.target !== e.currentTarget) return;
-            if (dismissKeyboardIfOpen() || Date.now() - lastKeyboardDismissAt < 350) return;
-            onClose();
-          }}
-          className={cn(
-            'fixed inset-0 z-[55] flex justify-center overscroll-none',
-            align === 'bottom' ? 'items-end sm:items-center' : 'items-center px-4 bg-[var(--scrim)]'
-          )}
-        >
-          {align === 'bottom' && (
-            <div
-              ref={backdropRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[var(--scrim)]"
-            />
-          )}
-          <motion.div
-            ref={sheetRef}
-            initial={align === 'bottom' ? false : { scale: 0.94, opacity: 0 }}
-            animate={
-              align === 'bottom'
-                ? undefined
-                : { scale: 1, opacity: 1, transition: { type: 'spring', stiffness: 420, damping: 32, mass: 0.72 } }
-            }
-            exit={
-              align === 'bottom'
-                ? { transition: { duration: 0.2 } }
-                : { scale: 0.95, opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }
-            }
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            className={cn(
-              'relative z-10 w-full bg-surface border border-outline-variant shadow-lg flex flex-col gap-3 overscroll-contain will-change-transform transform-gpu',
-              align === 'bottom'
-                ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] px-5 pt-0 pb-safe max-h-[88dvh] overflow-y-auto touch-pan-y no-scrollbar'
-                : `${maxWidth} rounded-[24px] p-5`,
-              className,
-              align === 'bottom' && 'pt-0'
-            )}
-          >
-            {align === 'bottom' && (
-              <div
-                onPointerDown={handleDragStart}
-                onPointerMove={handleDragMove}
-                onPointerUp={handleDragEnd}
-                onPointerCancel={handleDragEnd}
-                className="shrink-0 w-full pt-3 pb-1 flex items-center justify-center cursor-grab active:cursor-grabbing touch-none"
-                aria-hidden="true"
-              >
-                <span className="w-10 h-1 rounded-full bg-outline-variant/80" />
-              </div>
-            )}
-            {title && align !== 'bottom' && (
-              <header className="shrink-0 flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <h2 className="font-display text-[18px] font-semibold leading-tight">{title}</h2>
-                </div>
-                {!hideClose && (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Close"
-                    className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer shrink-0"
-                  >
-                    <X size={18} strokeWidth={1.9} />
-                  </button>
-                )}
-              </header>
-            )}
-            {children}
-          </motion.div>
-        </motion.div>
+    <div
+      onClick={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (dismissKeyboardIfOpen() || Date.now() - lastKeyboardDismissAt < 350) return;
+        onClose();
+      }}
+      className={cn(
+        'fixed inset-0 z-[55] flex justify-center overscroll-none',
+        isBottom ? 'items-end sm:items-center' : 'items-center px-4'
       )}
-    </AnimatePresence>
+    >
+      <div
+        ref={backdropRef}
+        aria-hidden="true"
+        style={{
+          opacity: shown ? 1 : 0,
+          transition: shown
+            ? 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)'
+            : 'opacity 180ms cubic-bezier(0.4, 0, 1, 1)'
+        }}
+        className="pointer-events-none absolute inset-0 bg-[var(--scrim)] will-change-[opacity]"
+      />
+      <div
+        ref={sheetRef}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        style={
+          isBottom
+            ? {
+                transform: shown ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
+                transition: shown
+                  ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
+                  : 'transform 180ms cubic-bezier(0.4, 0, 1, 1)'
+              }
+            : {
+                transform: shown ? 'scale(1)' : 'scale(0.95)',
+                opacity: shown ? 1 : 0,
+                transition: shown
+                  ? 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out'
+                  : 'transform 140ms cubic-bezier(0.4, 0, 1, 1), opacity 140ms ease-in'
+              }
+        }
+        className={cn(
+          'relative z-10 w-full bg-surface border border-outline-variant shadow-lg flex flex-col gap-3 overscroll-contain will-change-transform transform-gpu',
+          isBottom
+            ? 'max-w-[430px] rounded-t-[24px] sm:rounded-[24px] px-5 pt-0 pb-safe max-h-[88dvh] overflow-y-auto touch-pan-y no-scrollbar'
+            : `${maxWidth} rounded-[24px] p-5`,
+          className,
+          isBottom && 'pt-0'
+        )}
+      >
+        {isBottom && (
+          <div
+            onPointerDown={handleDragStart}
+            onPointerMove={handleDragMove}
+            onPointerUp={handleDragEnd}
+            onPointerCancel={handleDragEnd}
+            className="shrink-0 w-full pt-3 pb-1 flex items-center justify-center cursor-grab active:cursor-grabbing touch-none"
+            aria-hidden="true"
+          >
+            <span className="w-10 h-1 rounded-full bg-outline-variant/80" />
+          </div>
+        )}
+        {title && !isBottom && (
+          <header className="shrink-0 flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h2 className="font-display text-[18px] font-semibold leading-tight">{title}</h2>
+            </div>
+            {!hideClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="w-8 h-8 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer shrink-0"
+              >
+                <X size={18} strokeWidth={1.9} />
+              </button>
+            )}
+          </header>
+        )}
+        {children}
+      </div>
+    </div>
   );
 
   return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;

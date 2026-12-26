@@ -175,8 +175,6 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold">{txt.day}</span>
               <GliderTabs
-                layoutId="shift-day-glider"
-                variant="primary"
                 size="sm"
                 value={day}
                 onChange={setDay}
@@ -188,8 +186,6 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold">{txt.shiftType}</span>
               <GliderTabs
-                layoutId="shift-type-glider"
-                variant="primary"
                 size="sm"
                 value={type}
                 onChange={setType}
@@ -278,8 +274,6 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
                     <div className="flex flex-col gap-1.5">
                       <span className="text-[12px] font-semibold text-on-surface-variant">{txt.otRate}</span>
                       <GliderTabs
-                        layoutId="shift-ot-glider"
-                        variant="primary"
                         size="sm"
                         value={otRate}
                         onChange={setOtRate}

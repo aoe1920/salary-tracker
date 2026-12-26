@@ -124,8 +124,6 @@ export function AnalyticsView({
     >
       <div>
         <GliderTabs
-          layoutId="analytics-year-glider"
-          variant="primary"
           size="sm"
           value={activeYear}
           onChange={setSelectedYear}

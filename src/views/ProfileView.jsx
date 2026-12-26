@@ -430,7 +430,6 @@ export function ProfileView({
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[15px] font-semibold">{txt.language}</h2>
             <GliderTabs
-              layoutId="profile-lang-glider"
               size="sm"
               className="w-[132px]"
               value={lang}
@@ -445,7 +444,6 @@ export function ProfileView({
           <div className="pt-3 border-t border-outline-variant/50 flex items-center justify-between gap-3">
             <h2 className="text-[15px] font-semibold">{txt.currency}</h2>
             <GliderTabs
-              layoutId="profile-cur-glider"
               size="sm"
               className="w-[132px]"
               value={cur}
