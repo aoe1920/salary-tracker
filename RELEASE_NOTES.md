@@ -1,3 +1,4 @@
-- Giữ nguyên header Salary Tracker và thứ, ngày tháng năm đầy đủ (không viết tắt) trên mọi tab
-- Tối ưu trượt bottom sheet và thanh trượt GliderTabs mượt hơn trên Android (bỏ mờ nền header/bottom bar)
-- Chuyển mục mở rộng Tùy chọn thêm trong Thêm/Sửa ca sang hiệu ứng đóng mở mượt mà và rút gọn tiêu đề
+- Nút Quay lại trên Android luôn đóng bottom sheet đang mở trước thay vì thoát về Trang chủ
+- Chạm vào một tuần trong Chi tiết tháng sẽ nhảy thẳng đến tuần đó ở Trang chủ
+- Sửa khoảng cách giữa Tùy chọn thêm và Dự tính thu nhập trong Thêm/Sửa ca luôn đồng đều (kể cả khi chưa mở rộng)
+- Tối ưu bỏ khựng lag khi mở bottom sheet Thêm/Sửa ca lần đầu tiên
