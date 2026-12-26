@@ -1,3 +1,5 @@
-- Đổi hiệu ứng hợp nhất 2 nút Để sau và Cập nhật sang dạng liquid nước dính liền nhau khi tải bản mới
-- Làm dịu aura lúc icon đáp xuống ở màn hình chờ và bỏ aura khi lật icon header
-- Rút gọn thời lượng và tối ưu chuyển động mượt hơn trên toàn bộ app
+- Sửa lỗi vạch xám lòi dưới đáy các cột biểu đồ đã có số liệu
+- Sửa giựt lag khi mở bottom sheet từ dưới lên trên
+- Thêm viền rõ nét hơn cho 2 nút chuyển tuần ở Trang chủ
+- Bỏ hiệu ứng làm mờ toàn trang khi đổi ngôn ngữ hoặc đơn vị tiền tệ
+- Đổi biểu tượng tăng giảm % sang mũi tên lên xuống gọn gàng hơn
