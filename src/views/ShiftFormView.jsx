@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import { GliderTabs, INPUT_CLASS, SelectField, SheetModal } from '@/components/ui/primitives';
@@ -27,6 +27,12 @@ export function ShiftFormView({
   onSave,
   onDelete
 }) {
+  const activeShiftRef = useRef(editingShift);
+  if (open) {
+    activeShiftRef.current = editingShift;
+  }
+  const activeShift = open ? editingShift : activeShiftRef.current;
+
   return (
     <SheetModal
       open={open}
@@ -35,9 +41,9 @@ export function ShiftFormView({
       className="h-[88dvh] max-h-[88dvh] flex flex-col overflow-hidden p-3 gap-3"
     >
       <ShiftFormBody
-        key={editingShift?.id || 'new'}
+        key={activeShift?.id || 'new'}
         state={state}
-        editingShift={editingShift}
+        editingShift={activeShift}
         onSave={onSave}
         onDelete={onDelete}
       />

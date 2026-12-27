@@ -202,19 +202,10 @@ export function AnalyticsView({
                 >
                   <div className="relative w-full flex-1 flex items-end">
                     <div
-                      className={`absolute inset-x-0 bottom-0 h-[4px] rounded-full bg-surface-high transition-opacity duration-150 ${
-                        m.salary > 0 ? 'opacity-0' : 'opacity-100'
+                      style={{ height: m.salary > 0 ? `${pct}%` : '4px' }}
+                      className={`relative z-10 w-full rounded-[6px] transition-[height,background-color] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        m.salary > 0 ? 'bg-primary' : 'bg-surface-high'
                       }`}
-                    />
-                    <motion.div
-                      initial={false}
-                      animate={{
-                        clipPath: m.salary > 0
-                          ? `inset(${100 - pct}% 0 0 0 round 6px)`
-                          : 'inset(100% 0 0 0 round 6px)'
-                      }}
-                      transition={{ type: 'tween', duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                      className="relative z-10 w-full h-full bg-primary rounded-[6px] will-change-[clip-path]"
                     />
                   </div>
                   <span className={`font-mono text-[10px] ${active ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>

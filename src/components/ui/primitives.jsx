@@ -538,18 +538,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     if (open) {
       dismissedByDragRef.current = false;
       setMounted(true);
-      const raf = requestAnimationFrame(() => {
-        if (sheetRef.current) {
-          sheetRef.current.style.transition = '';
-          sheetRef.current.style.transform = '';
-        }
-        if (backdropRef.current) {
-          backdropRef.current.style.transition = '';
-          backdropRef.current.style.opacity = '';
-        }
-        setShown(true);
-      });
-      return () => cancelAnimationFrame(raf);
+      return undefined;
     }
     setShown(false);
     if (!dismissedByDragRef.current && sheetRef.current) {
@@ -563,9 +552,31 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     exitTimerRef.current = setTimeout(() => {
       dismissedByDragRef.current = false;
       setMounted(false);
-    }, 200);
+    }, 220);
     return undefined;
   }, [open]);
+
+  useEffect(() => {
+    if (!open || !mounted) return undefined;
+    if (sheetRef.current) {
+      sheetRef.current.style.transition = '';
+      sheetRef.current.style.transform = '';
+    }
+    if (backdropRef.current) {
+      backdropRef.current.style.transition = '';
+      backdropRef.current.style.opacity = '';
+    }
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setShown(true);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [open, mounted]);
 
   useEffect(() => {
     if (!open) return;

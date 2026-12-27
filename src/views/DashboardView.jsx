@@ -391,19 +391,10 @@ export function DashboardView({
                   <div key={d.day} className="flex flex-col items-center gap-1.5 h-full justify-end">
                     <div className="relative w-full flex-1 flex items-end">
                       <div
-                        className={`absolute inset-x-0 bottom-0 h-[4px] rounded-full bg-surface-high transition-opacity duration-150 ${
-                          hasData ? 'opacity-0' : 'opacity-100'
+                        style={{ height: hasData ? `${pct}%` : '4px' }}
+                        className={`w-full rounded-[8px] transition-[height,background-color] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          hasData ? 'bg-primary' : 'bg-surface-high'
                         }`}
-                      />
-                      <motion.div
-                        initial={false}
-                        animate={{
-                          clipPath: hasData
-                            ? `inset(${100 - pct}% 0 0 0 round 8px)`
-                            : 'inset(100% 0 0 0 round 8px)'
-                        }}
-                        transition={{ type: 'tween', duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                        className="relative z-10 w-full h-full bg-primary rounded-[8px] will-change-[clip-path]"
                       />
                     </div>
                     <span className={`font-mono text-[12px] ${isPeak ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
