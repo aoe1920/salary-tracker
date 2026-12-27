@@ -306,13 +306,13 @@ export const ProfileView = memo(function ProfileView({
             <h2 className="text-[15px] font-semibold">{txt.currency}</h2>
             <GliderTabs
               size="sm"
-              className="w-[132px]"
+              className="w-[168px]"
               value={cur}
               onChange={onSetCurrency}
               options={[
-                { value: 'VND', label: 'đ' },
-                { value: 'USD', label: '$' },
-                { value: 'JPY', label: '¥' }
+                { value: 'VND', label: 'VND' },
+                { value: 'USD', label: 'USD' },
+                { value: 'JPY', label: 'JPY' }
               ]}
             />
           </div>
