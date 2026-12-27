@@ -552,7 +552,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
     exitTimerRef.current = setTimeout(() => {
       dismissedByDragRef.current = false;
       setMounted(false);
-    }, 220);
+    }, 280);
     return undefined;
   }, [open]);
 
@@ -669,11 +669,11 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
       return;
     }
     if (el) {
-      el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.transition = 'transform 260ms cubic-bezier(0.4, 0, 0.2, 1)';
       el.style.transform = 'translate3d(0, 0, 0)';
     }
     if (bd) {
-      bd.style.transition = 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      bd.style.transition = 'opacity 260ms cubic-bezier(0.4, 0, 0.2, 1)';
       bd.style.opacity = '1';
     }
   };
@@ -697,9 +697,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
         aria-hidden="true"
         style={{
           opacity: shown ? 1 : 0,
-          transition: shown
-            ? 'opacity 220ms cubic-bezier(0.22, 1, 0.36, 1)'
-            : 'opacity 180ms cubic-bezier(0.4, 0, 1, 1)'
+          transition: 'opacity 260ms cubic-bezier(0.4, 0, 0.2, 1)'
         }}
         className="pointer-events-none absolute inset-0 bg-[var(--scrim)] will-change-[opacity]"
       />
@@ -712,16 +710,12 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
           isBottom
             ? {
                 transform: shown ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
-                transition: shown
-                  ? 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
-                  : 'transform 180ms cubic-bezier(0.4, 0, 1, 1)'
+                transition: 'transform 260ms cubic-bezier(0.4, 0, 0.2, 1)'
               }
             : {
                 transform: shown ? 'scale(1)' : 'scale(0.95)',
                 opacity: shown ? 1 : 0,
-                transition: shown
-                  ? 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out'
-                  : 'transform 140ms cubic-bezier(0.4, 0, 1, 1), opacity 140ms ease-in'
+                transition: 'transform 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 220ms cubic-bezier(0.4, 0, 0.2, 1)'
               }
         }
         className={cn(
