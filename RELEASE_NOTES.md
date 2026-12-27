@@ -1,6 +1,1 @@
-- Sắp xếp lại Hồ sơ: Kiểm tra cập nhật nằm dưới Đổi mật khẩu; 2 nút Sao lưu / Khôi phục đặt ngay trên Xóa tài khoản / Đăng xuất
-- Cố định khoảng cách từ Dự tính thu nhập tới 2 nút Xóa / Lưu ca khi thu gọn và mở rộng
-- Chạm vào cột tháng có dữ liệu ở Thống kê để mở chi tiết tháng đó
-- Khi chưa có mục tiêu, ngày bắt đầu mặc định là ngày hiện tại
-- Hiển thị nhãn VND / USD / JPY trong thanh chọn tiền tệ ở Cài đặt
-- Tài khoản mới luôn có nơi làm Mặc định (chấm xanh dương) và khóa nút xóa khi chỉ còn 1 nơi làm việc
+- Đồng bộ độ rộng thanh chọn Ngôn ngữ bằng thanh chọn Tiền tệ trong Cài đặt
