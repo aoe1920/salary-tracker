@@ -541,31 +541,15 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
       return undefined;
     }
     setShown(false);
-    if (!dismissedByDragRef.current && sheetRef.current) {
-      sheetRef.current.style.transition = '';
-      sheetRef.current.style.transform = '';
-    }
-    if (!dismissedByDragRef.current && backdropRef.current) {
-      backdropRef.current.style.transition = '';
-      backdropRef.current.style.opacity = '';
-    }
     exitTimerRef.current = setTimeout(() => {
       dismissedByDragRef.current = false;
       setMounted(false);
-    }, 280);
+    }, 300);
     return undefined;
   }, [open]);
 
   useEffect(() => {
     if (!open || !mounted) return undefined;
-    if (sheetRef.current) {
-      sheetRef.current.style.transition = '';
-      sheetRef.current.style.transform = '';
-    }
-    if (backdropRef.current) {
-      backdropRef.current.style.transition = '';
-      backdropRef.current.style.opacity = '';
-    }
     let raf2 = 0;
     const raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
@@ -669,11 +653,11 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
       return;
     }
     if (el) {
-      el.style.transition = 'transform 260ms cubic-bezier(0.4, 0, 0.2, 1)';
+      el.style.transition = 'transform 280ms cubic-bezier(0.4, 0, 0.2, 1)';
       el.style.transform = 'translate3d(0, 0, 0)';
     }
     if (bd) {
-      bd.style.transition = 'opacity 260ms cubic-bezier(0.4, 0, 0.2, 1)';
+      bd.style.transition = 'opacity 280ms cubic-bezier(0.4, 0, 0.2, 1)';
       bd.style.opacity = '1';
     }
   };
@@ -697,7 +681,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
         aria-hidden="true"
         style={{
           opacity: shown ? 1 : 0,
-          transition: 'opacity 260ms cubic-bezier(0.4, 0, 0.2, 1)'
+          transition: 'opacity 280ms cubic-bezier(0.4, 0, 0.2, 1)'
         }}
         className="pointer-events-none absolute inset-0 bg-[var(--scrim)] will-change-[opacity]"
       />
@@ -710,7 +694,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
           isBottom
             ? {
                 transform: shown ? 'translate3d(0, 0, 0)' : 'translate3d(0, 100%, 0)',
-                transition: 'transform 260ms cubic-bezier(0.4, 0, 0.2, 1)'
+                transition: 'transform 280ms cubic-bezier(0.4, 0, 0.2, 1)'
               }
             : {
                 transform: shown ? 'scale(1)' : 'scale(0.95)',
