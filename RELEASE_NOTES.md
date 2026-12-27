@@ -1,2 +1,2 @@
-- Sửa lỗi mất hiệu ứng trượt khi mở và đóng bottom sheet trên Android
-- Đồng bộ hiệu ứng trượt lên/xuống mượt mà 280ms giống nhau ở hai chiều
+- Chuyển hiệu ứng cuộn số sang CSS GPU mượt mà hơn, giảm tải CPU khi chuyển tuần và năm
+- Tối ưu bộ nhớ đồ họa và giảm render thừa khi mở bottom sheet và cuộn danh sách ca
