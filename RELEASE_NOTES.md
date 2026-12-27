@@ -1,1 +1,2 @@
-- Đồng bộ tốc độ và đường cong trượt mượt mà khi mở và đóng mọi bottom sheet (260ms, cân đối hai chiều)
+- Sửa lỗi mất hiệu ứng trượt khi mở và đóng bottom sheet trên Android
+- Đồng bộ hiệu ứng trượt lên/xuống mượt mà 280ms giống nhau ở hai chiều
