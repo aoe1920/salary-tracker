@@ -1,2 +1,3 @@
-- Tối ưu lại toàn bộ hiệu ứng mở, đóng và kéo tắt của mọi bottom sheet và hộp thoại mượt mà, đồng bộ trên GPU
-- Dọn dẹp các thuộc tính/import dư thừa trong mã nguồn và sửa lỗi chính tả tiếng Anh
+- Bottom sheet giờ trượt mượt từ dưới lên khi mở
+- Sửa lỗi chớp giao diện thêm ca khi đóng bottom sheet sửa ca
+- Đồng bộ cột xanh và cột xám thành một cột liền mạch trên biểu đồ tuần và năm
