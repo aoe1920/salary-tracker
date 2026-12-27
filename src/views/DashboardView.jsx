@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer, Trash2 } from 'lucide-react';
 import { ArrowDown, ArrowUp } from 'lucide';
@@ -75,7 +75,7 @@ function useHoldRepeat(action, enabled) {
   };
 }
 
-function SwipeableShiftCard({ shift, isOpen, onOpenChange, onEdit, onDelete, deleteLabel, children }) {
+const SwipeableShiftCard = memo(function SwipeableShiftCard({ shift, isOpen, onOpenChange, onEdit, onDelete, deleteLabel, children }) {
   const cardRef = useRef(null);
   const dragRef = useRef({
     active: false,
@@ -153,7 +153,7 @@ function SwipeableShiftCard({ shift, isOpen, onOpenChange, onEdit, onDelete, del
   };
 
   return (
-    <div className="relative rounded-[16px] overflow-hidden bg-error">
+    <div style={{ contain: 'layout style paint' }} className="relative rounded-[16px] overflow-hidden bg-error">
       <button
         type="button"
         onClick={() => {
@@ -183,15 +183,15 @@ function SwipeableShiftCard({ shift, isOpen, onOpenChange, onEdit, onDelete, del
           }
           onEdit(shift);
         }}
-        className="relative z-10 w-full text-left p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-2 cursor-pointer hover:bg-surface-low transition-colors touch-pan-y will-change-transform"
+        className="relative z-10 w-full text-left p-3.5 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-2 cursor-pointer hover:bg-surface-low transition-colors touch-pan-y"
       >
         {children}
       </button>
     </div>
   );
-}
+});
 
-export function DashboardView({
+export const DashboardView = memo(function DashboardView({
   direction = 0,
   state,
   currentWeek,
@@ -208,9 +208,9 @@ export function DashboardView({
   const lang = state.settings.language;
   const cur = state.settings.currency;
   const txt = t(lang);
-  const totals = getWeekTotals(currentWeek, state.settings);
-  const daily = getDailySeries(currentWeek, state.settings);
-  const peakSalary = Math.max(0, ...daily.map((d) => d.salary));
+  const totals = useMemo(() => getWeekTotals(currentWeek, state.settings), [currentWeek, state.settings]);
+  const daily = useMemo(() => getDailySeries(currentWeek, state.settings), [currentWeek, state.settings]);
+  const peakSalary = useMemo(() => Math.max(0, ...daily.map((d) => d.salary)), [daily]);
   const maxDaily = Math.max(1, peakSalary);
   const currentIdx = state.weeks.findIndex((w) => w.id === currentWeek.id);
   const latestIdx = state.weeks.length - 1;
@@ -220,7 +220,10 @@ export function DashboardView({
   const prevHold = useHoldRepeat(() => onStepWeek(-1), canPrev);
   const nextHold = useHoldRepeat(() => onStepWeek(1), canNext);
   const prevWeek = canPrev ? state.weeks[currentIdx - 1] : null;
-  const prevTotals = prevWeek ? getWeekTotals(prevWeek, state.settings) : null;
+  const prevTotals = useMemo(
+    () => (prevWeek ? getWeekTotals(prevWeek, state.settings) : null),
+    [prevWeek, state.settings]
+  );
   const deltaPct =
     prevTotals && prevTotals.salary > 0
       ? Math.round(((totals.salary - prevTotals.salary) / prevTotals.salary) * 1000) / 10
@@ -476,4 +479,4 @@ export function DashboardView({
         </section>
     </motion.main>
   );
-}
+});

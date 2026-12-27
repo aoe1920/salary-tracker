@@ -73,20 +73,20 @@ export function GliderTabs({ options, value, onChange, className, size = 'md' })
       )}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
-      <span
-        aria-hidden="true"
-        style={{
-          width: `calc((100% - 8px) / ${options.length})`,
-          transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
-          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)'
-        }}
-        className="pointer-events-none absolute top-1 bottom-1 left-1 will-change-transform transform-gpu"
-      >
         <span
-          ref={thumbRef}
-          className="block w-full h-full rounded-full bg-primary glider-thumb-primary will-change-transform transform-gpu"
-        />
-      </span>
+          aria-hidden="true"
+          style={{
+            width: `calc((100% - 8px) / ${options.length})`,
+            transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+            transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)'
+          }}
+          className="pointer-events-none absolute top-1 bottom-1 left-1 transform-gpu"
+        >
+          <span
+            ref={thumbRef}
+            className="block w-full h-full rounded-full bg-primary glider-thumb-primary transform-gpu"
+          />
+        </span>
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -147,19 +147,20 @@ export function RollingText({ value, className }) {
             <span aria-hidden="true" className="invisible inline-block select-none">
               8
             </span>
-            <motion.span
+            <span
               aria-hidden="true"
-              initial={false}
-              animate={{ y: `-${digit * 10}%` }}
-              transition={{ type: 'spring', stiffness: 380, damping: 34, mass: 0.6 }}
-              className="absolute left-0 top-0 flex flex-col items-center w-full will-change-transform"
+              style={{
+                transform: `translate3d(0, -${digit * 10}%, 0)`,
+                transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
+              }}
+              className="absolute left-0 top-0 flex flex-col items-center w-full"
             >
               {DIGIT_REEL.map((n) => (
                 <span key={n} className="block h-[1.15em] leading-[1.15em]">
                   {n}
                 </span>
               ))}
-            </motion.span>
+            </span>
             <span className="sr-only">{ch}</span>
           </span>
         );
@@ -683,7 +684,7 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
           opacity: shown ? 1 : 0,
           transition: 'opacity 280ms cubic-bezier(0.4, 0, 0.2, 1)'
         }}
-        className="pointer-events-none absolute inset-0 bg-[var(--scrim)] will-change-[opacity]"
+        className="pointer-events-none absolute inset-0 bg-[var(--scrim)]"
       />
       <div
         ref={sheetRef}

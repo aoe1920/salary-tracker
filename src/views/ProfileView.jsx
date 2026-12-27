@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   CalendarDays,
@@ -24,7 +24,7 @@ import {
 } from '@/lib/core';
 import { t } from '@/lib/i18n';
 
-export function ProfileView({
+export const ProfileView = memo(function ProfileView({
   direction = 0,
   state,
   user,
@@ -647,4 +647,4 @@ export function ProfileView({
         </footer>
     </motion.main>
   );
-}
+});

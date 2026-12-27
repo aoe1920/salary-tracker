@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { memo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import { GliderTabs, INPUT_CLASS, SelectField, SheetModal } from '@/components/ui/primitives';
@@ -19,7 +19,7 @@ import {
 } from '@/lib/core';
 import { DAY_LABELS, SHIFT_TYPE_LABELS, t } from '@/lib/i18n';
 
-export function ShiftFormView({
+export const ShiftFormView = memo(function ShiftFormView({
   open,
   state,
   editingShift,
@@ -49,7 +49,7 @@ export function ShiftFormView({
       />
     </SheetModal>
   );
-}
+});
 
 function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
   const lang = state.settings.language;

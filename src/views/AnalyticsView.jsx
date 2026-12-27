@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Store, Timer } from 'lucide-react';
 import { ArrowDown, ArrowUp } from 'lucide';
@@ -19,7 +19,7 @@ import {
 } from '@/lib/core';
 import { t } from '@/lib/i18n';
 
-export function AnalyticsView({
+export const AnalyticsView = memo(function AnalyticsView({
   direction = 0,
   state,
   onOpenWeek
@@ -33,29 +33,38 @@ export function AnalyticsView({
   const cur = state.settings.currency;
   const txt = t(lang);
 
-  const rawMonths = getMonthlySeries(state);
-  const yearSet = new Set([currentYear]);
-  for (const m of rawMonths) {
-    const y = Number(m.monthKey.slice(0, 4));
-    if (Number.isFinite(y) && y > 0) yearSet.add(y);
-  }
-  const years = Array.from(yearSet).sort((a, b) => a - b);
+  const rawMonths = useMemo(() => getMonthlySeries(state), [state]);
+  const years = useMemo(() => {
+    const yearSet = new Set([currentYear]);
+    for (const m of rawMonths) {
+      const y = Number(m.monthKey.slice(0, 4));
+      if (Number.isFinite(y) && y > 0) yearSet.add(y);
+    }
+    return Array.from(yearSet).sort((a, b) => a - b);
+  }, [rawMonths, currentYear]);
   const activeYear = years.includes(selectedYear) ? selectedYear : currentYear;
 
-  const monthMap = new Map(rawMonths.map((m) => [m.monthKey, m]));
-  const chartMonths = Array.from({ length: 12 }, (_, i) => {
-    const monthNum = i + 1;
-    const key = `${activeYear}-${String(monthNum).padStart(2, '0')}`;
-    return monthMap.get(key) || {
-      monthKey: key,
-      label: `T${monthNum}`,
-      salary: 0,
-      hours: 0,
-      shifts: 0,
-      isEmpty: true
-    };
-  });
-  const yearActiveMonths = rawMonths.filter((m) => m.monthKey.startsWith(`${activeYear}-`));
+  const monthMap = useMemo(() => new Map(rawMonths.map((m) => [m.monthKey, m])), [rawMonths]);
+  const chartMonths = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, i) => {
+        const monthNum = i + 1;
+        const key = `${activeYear}-${String(monthNum).padStart(2, '0')}`;
+        return monthMap.get(key) || {
+          monthKey: key,
+          label: `T${monthNum}`,
+          salary: 0,
+          hours: 0,
+          shifts: 0,
+          isEmpty: true
+        };
+      }),
+    [activeYear, monthMap]
+  );
+  const yearActiveMonths = useMemo(
+    () => rawMonths.filter((m) => m.monthKey.startsWith(`${activeYear}-`)),
+    [rawMonths, activeYear]
+  );
 
   const totalYearSalary = chartMonths.reduce((s, m) => s + (m.salary || 0), 0);
   const totalYearHours = Math.round(chartMonths.reduce((s, m) => s + (m.hours || 0), 0) * 100) / 100;
@@ -82,17 +91,19 @@ export function AnalyticsView({
   const avgLinePct = avgMonthSalary > 0 ? Math.min(90, Math.max(10, Math.round((avgMonthSalary / maxMonthSalary) * 100))) : 0;
 
   const yearPrefix = `${activeYear}-`;
-  const yearWeeks = state.weeks
-    .map((w) => {
-      const baseIso = w.startDate || getMondayIso();
-      const shifts = w.shifts.filter((s) => {
-        const idx = Math.max(0, DAY_CODES.indexOf(s.day));
-        return addDaysIso(baseIso, idx).startsWith(yearPrefix);
-      });
-      return { ...w, shifts };
-    })
-    .filter((w) => w.shifts.length > 0);
-  const wpRows = getWorkplaceBreakdown(yearWeeks, state.settings);
+  const wpRows = useMemo(() => {
+    const yearWeeks = state.weeks
+      .map((w) => {
+        const baseIso = w.startDate || getMondayIso();
+        const shifts = w.shifts.filter((s) => {
+          const idx = Math.max(0, DAY_CODES.indexOf(s.day));
+          return addDaysIso(baseIso, idx).startsWith(yearPrefix);
+        });
+        return { ...w, shifts };
+      })
+      .filter((w) => w.shifts.length > 0);
+    return getWorkplaceBreakdown(yearWeeks, state.settings);
+  }, [state.weeks, state.settings, yearPrefix]);
 
   const detailMonth = detailMonthKey ? monthMap.get(detailMonthKey) || null : null;
   const detailMonthWeeks = detailMonth
@@ -381,4 +392,4 @@ export function AnalyticsView({
       </SheetModal>
     </motion.main>
   );
-}
+});
