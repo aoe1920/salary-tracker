@@ -1,3 +1,1 @@
-- Bottom sheet giờ trượt mượt từ dưới lên khi mở
-- Sửa lỗi chớp giao diện thêm ca khi đóng bottom sheet sửa ca
-- Đồng bộ cột xanh và cột xám thành một cột liền mạch trên biểu đồ tuần và năm
+- Đồng bộ tốc độ và đường cong trượt mượt mà khi mở và đóng mọi bottom sheet (260ms, cân đối hai chiều)
