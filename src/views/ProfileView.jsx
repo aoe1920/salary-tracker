@@ -219,145 +219,6 @@ export const ProfileView = memo(function ProfileView({
           </div>
         </section>
 
-        {appVersion && (
-          <section>
-            <button
-              type="button"
-              disabled={updateCheckStatus === 'checking'}
-              onContextMenu={(e) => e.preventDefault()}
-              onPointerDown={() => {
-                if (updateCheckStatus === 'checking') return;
-                clearDevHold();
-                devHoldRef.current.triggered = false;
-                devHoldRef.current.timer = setInterval(() => {
-                  devHoldRef.current.elapsed += 1;
-                  const remaining = 7 - devHoldRef.current.elapsed;
-                  if (remaining > 0 && remaining <= 3) {
-                    onDevTapHint?.(remaining);
-                  }
-                  if (remaining <= 0) {
-                    clearDevHold();
-                    devHoldRef.current.triggered = true;
-                    onOpenDevTools?.();
-                  }
-                }, 1000);
-              }}
-              onPointerUp={clearDevHold}
-              onPointerLeave={clearDevHold}
-              onPointerCancel={clearDevHold}
-              onClick={() => {
-                if (devHoldRef.current.triggered) {
-                  devHoldRef.current.triggered = false;
-                  return;
-                }
-                if (updateCheckStatus === 'checking') return;
-                clearTimeout(updateResetRef.current);
-                if (!navigator.onLine) {
-                  setUpdateCheckStatus('offline');
-                  updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
-                  return;
-                }
-                setUpdateCheckStatus('checking');
-                onCheckUpdate()
-                  .then((found) => {
-                    setUpdateCheckStatus(found ? 'available' : 'up-to-date');
-                  })
-                  .catch((err) => {
-                    setUpdateCheckStatus(err?.message === 'offline' ? 'offline' : 'error');
-                    updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
-                  });
-              }}
-              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99] disabled:cursor-wait disabled:pointer-events-none ${
-                updateCheckStatus === 'up-to-date'
-                  ? 'bg-secondary-container/30 border-secondary/40 text-secondary'
-                  : updateCheckStatus === 'available'
-                    ? 'bg-primary-container/35 border-primary/45 text-primary'
-                    : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
-                      ? 'bg-error-container/30 border-error/40 text-error'
-                      : updateCheckStatus === 'checking'
-                        ? 'bg-surface border-primary/40 text-on-surface'
-                        : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-low'
-              }`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <span
-                  className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 ${
-                    updateCheckStatus === 'up-to-date'
-                      ? 'bg-secondary/15 text-secondary'
-                      : updateCheckStatus === 'available'
-                        ? 'bg-primary/15 text-primary'
-                        : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
-                          ? 'bg-error/15 text-error'
-                          : 'bg-surface-container text-on-surface'
-                  }`}
-                >
-                  <MorphIcon
-                    icon={
-                      updateCheckStatus === 'up-to-date'
-                        ? Check
-                        : updateCheckStatus === 'offline'
-                          ? WifiOff
-                          : updateCheckStatus === 'error'
-                            ? AlertCircle
-                            : RefreshCwData
-                    }
-                    size={16}
-                    strokeWidth={updateCheckStatus === 'up-to-date' ? 2.4 : 2.1}
-                    className={updateCheckStatus === 'checking' ? 'animate-spin text-primary' : ''}
-                  />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[14px] font-semibold leading-tight truncate">{txt.checkUpdates}</p>
-                  <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">v{appVersion}</p>
-                </div>
-              </div>
-              <span className="text-[12px] font-semibold shrink-0">
-                {updateCheckStatus === 'checking'
-                  ? txt.checkingUpdate
-                  : updateCheckStatus === 'up-to-date'
-                    ? txt.upToDate
-                    : updateCheckStatus === 'available'
-                      ? lang === 'en'
-                        ? 'Update'
-                        : lang === 'ja'
-                          ? '更新あり'
-                          : 'Có bản mới'
-                      : updateCheckStatus === 'offline'
-                        ? txt.offline
-                        : updateCheckStatus === 'error'
-                          ? txt.updateCheckFailed
-                          : ''}
-              </span>
-            </button>
-          </section>
-        )}
-
-        <section aria-label={txt.dataAndBackup} className="p-4 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-3">
-          <h2 className="text-[15px] font-semibold">{txt.dataAndBackup}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={onExportJson}
-              className="w-full min-h-[44px] px-3 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] whitespace-nowrap"
-            >
-              {txt.exportJson}
-            </button>
-            <label className="w-full min-h-[44px] px-3 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] inline-flex items-center justify-center text-center whitespace-nowrap">
-              <span>{txt.importJson}</span>
-              <input
-                type="file"
-                accept="application/json,.json"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = '';
-                  if (file) onImportJson(file);
-                }}
-              />
-            </label>
-          </div>
-        </section>
-
         <section aria-label={txt.accountStats} className="grid grid-cols-3 gap-3">
           <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1">
             <div className="flex items-center justify-between gap-1">
@@ -536,106 +397,242 @@ export const ProfileView = memo(function ProfileView({
         </section>
 
         {user && (
-          <>
-            <section className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
-              <button
-                type="button"
-                onClick={() => {
-                  setPwOpen((v) => !v);
-                  setPwCur('');
-                  setPw1('');
-                  setPw2('');
-                }}
-                aria-expanded={pwOpen}
-                className="w-full p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low"
-              >
-                <div>
-                  <h2 className="text-[15px] font-semibold">
-                    {user.hasPassword ? txt.changePassword : txt.addPassword}
-                  </h2>
-                  <p className="text-[12px] text-on-surface-variant">
-                    {user.hasPassword ? txt.pwSub : txt.addPwSub}
-                  </p>
-                </div>
-                <span className="text-on-surface-variant shrink-0">
-                  <MorphIcon icon={pwOpen ? ChevronUp : ChevronDown} size={20} strokeWidth={2} />
-                </span>
-              </button>
-              <AnimatePresence initial={false}>
-                {pwOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.18 }}
-                    className="overflow-hidden"
+          <section className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setPwOpen((v) => !v);
+                setPwCur('');
+                setPw1('');
+                setPw2('');
+              }}
+              aria-expanded={pwOpen}
+              className="w-full p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low"
+            >
+              <div>
+                <h2 className="text-[15px] font-semibold">
+                  {user.hasPassword ? txt.changePassword : txt.addPassword}
+                </h2>
+                <p className="text-[12px] text-on-surface-variant">
+                  {user.hasPassword ? txt.pwSub : txt.addPwSub}
+                </p>
+              </div>
+              <span className="text-on-surface-variant shrink-0">
+                <MorphIcon icon={pwOpen ? ChevronUp : ChevronDown} size={20} strokeWidth={2} />
+              </span>
+            </button>
+            <AnimatePresence initial={false}>
+              {pwOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="overflow-hidden"
+                >
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      onChangePassword(user.hasPassword ? pwCur : '', pw1, pw2, () => {
+                        setPwOpen(false);
+                        setPwCur('');
+                        setPw1('');
+                        setPw2('');
+                      });
+                    }}
+                    className="px-4 pb-4 pt-3 border-t border-outline-variant/50 flex flex-col gap-2.5"
                   >
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        onChangePassword(user.hasPassword ? pwCur : '', pw1, pw2, () => {
-                          setPwOpen(false);
-                          setPwCur('');
-                          setPw1('');
-                          setPw2('');
-                        });
-                      }}
-                      className="px-4 pb-4 pt-3 border-t border-outline-variant/50 flex flex-col gap-2.5"
+                    {user.hasPassword && (
+                      <PasswordField
+                        required
+                        value={pwCur}
+                        onChange={(e) => setPwCur(e.target.value)}
+                        placeholder={txt.currentPw}
+                        autoComplete="current-password"
+                      />
+                    )}
+                    <PasswordField
+                      minLength={6}
+                      required
+                      value={pw1}
+                      onChange={(e) => setPw1(e.target.value)}
+                      placeholder={txt.newPw}
+                      autoComplete="new-password"
+                    />
+                    <PasswordField
+                      minLength={6}
+                      required
+                      value={pw2}
+                      onChange={(e) => setPw2(e.target.value)}
+                      placeholder={txt.confirmPw}
+                      autoComplete="new-password"
+                    />
+                    <button
+                      type="submit"
+                      className="min-h-[44px] px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
                     >
-                      {user.hasPassword && (
-                        <PasswordField
-                          required
-                          value={pwCur}
-                          onChange={(e) => setPwCur(e.target.value)}
-                          placeholder={txt.currentPw}
-                          autoComplete="current-password"
-                        />
-                      )}
-                      <PasswordField
-                        minLength={6}
-                        required
-                        value={pw1}
-                        onChange={(e) => setPw1(e.target.value)}
-                        placeholder={txt.newPw}
-                        autoComplete="new-password"
-                      />
-                      <PasswordField
-                        minLength={6}
-                        required
-                        value={pw2}
-                        onChange={(e) => setPw2(e.target.value)}
-                        placeholder={txt.confirmPw}
-                        autoComplete="new-password"
-                      />
-                      <button
-                        type="submit"
-                        className="min-h-[44px] px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
-                      >
-                        {txt.savePassword}
-                      </button>
-                    </form>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </section>
+                      {txt.savePassword}
+                    </button>
+                  </form>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </section>
+        )}
 
-            <section className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={onDeleteAccount}
-                className="w-full min-h-[44px] px-4 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-              >
-                {txt.deleteAccount}
-              </button>
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-              >
-                {txt.signOut}
-              </button>
-            </section>
-          </>
+        {appVersion && (
+          <section>
+            <button
+              type="button"
+              disabled={updateCheckStatus === 'checking'}
+              onContextMenu={(e) => e.preventDefault()}
+              onPointerDown={() => {
+                if (updateCheckStatus === 'checking') return;
+                clearDevHold();
+                devHoldRef.current.triggered = false;
+                devHoldRef.current.timer = setInterval(() => {
+                  devHoldRef.current.elapsed += 1;
+                  const remaining = 7 - devHoldRef.current.elapsed;
+                  if (remaining > 0 && remaining <= 3) {
+                    onDevTapHint?.(remaining);
+                  }
+                  if (remaining <= 0) {
+                    clearDevHold();
+                    devHoldRef.current.triggered = true;
+                    onOpenDevTools?.();
+                  }
+                }, 1000);
+              }}
+              onPointerUp={clearDevHold}
+              onPointerLeave={clearDevHold}
+              onPointerCancel={clearDevHold}
+              onClick={() => {
+                if (devHoldRef.current.triggered) {
+                  devHoldRef.current.triggered = false;
+                  return;
+                }
+                if (updateCheckStatus === 'checking') return;
+                clearTimeout(updateResetRef.current);
+                if (!navigator.onLine) {
+                  setUpdateCheckStatus('offline');
+                  updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
+                  return;
+                }
+                setUpdateCheckStatus('checking');
+                onCheckUpdate()
+                  .then((found) => {
+                    setUpdateCheckStatus(found ? 'available' : 'up-to-date');
+                  })
+                  .catch((err) => {
+                    setUpdateCheckStatus(err?.message === 'offline' ? 'offline' : 'error');
+                    updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
+                  });
+              }}
+              className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99] disabled:cursor-wait disabled:pointer-events-none ${
+                updateCheckStatus === 'up-to-date'
+                  ? 'bg-secondary-container/30 border-secondary/40 text-secondary'
+                  : updateCheckStatus === 'available'
+                    ? 'bg-primary-container/35 border-primary/45 text-primary'
+                    : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
+                      ? 'bg-error-container/30 border-error/40 text-error'
+                      : updateCheckStatus === 'checking'
+                        ? 'bg-surface border-primary/40 text-on-surface'
+                        : 'bg-surface border-outline-variant text-on-surface hover:bg-surface-low'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 ${
+                    updateCheckStatus === 'up-to-date'
+                      ? 'bg-secondary/15 text-secondary'
+                      : updateCheckStatus === 'available'
+                        ? 'bg-primary/15 text-primary'
+                        : updateCheckStatus === 'error' || updateCheckStatus === 'offline'
+                          ? 'bg-error/15 text-error'
+                          : 'bg-surface-container text-on-surface'
+                  }`}
+                >
+                  <MorphIcon
+                    icon={
+                      updateCheckStatus === 'up-to-date'
+                        ? Check
+                        : updateCheckStatus === 'offline'
+                          ? WifiOff
+                          : updateCheckStatus === 'error'
+                            ? AlertCircle
+                            : RefreshCwData
+                    }
+                    size={16}
+                    strokeWidth={updateCheckStatus === 'up-to-date' ? 2.4 : 2.1}
+                    className={updateCheckStatus === 'checking' ? 'animate-spin text-primary' : ''}
+                  />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold leading-tight truncate">{txt.checkUpdates}</p>
+                  <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">v{appVersion}</p>
+                </div>
+              </div>
+              <span className="text-[12px] font-semibold shrink-0">
+                {updateCheckStatus === 'checking'
+                  ? txt.checkingUpdate
+                  : updateCheckStatus === 'up-to-date'
+                    ? txt.upToDate
+                    : updateCheckStatus === 'available'
+                      ? lang === 'en'
+                        ? 'Update'
+                        : lang === 'ja'
+                          ? '更新あり'
+                          : 'Có bản mới'
+                      : updateCheckStatus === 'offline'
+                        ? txt.offline
+                        : updateCheckStatus === 'error'
+                          ? txt.updateCheckFailed
+                          : ''}
+              </span>
+            </button>
+          </section>
+        )}
+
+        <section aria-label={txt.dataAndBackup} className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={onExportJson}
+            className="w-full min-h-[44px] px-3 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] whitespace-nowrap"
+          >
+            {txt.exportJson}
+          </button>
+          <label className="w-full min-h-[44px] px-3 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] inline-flex items-center justify-center text-center whitespace-nowrap">
+            <span>{txt.importJson}</span>
+            <input
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) onImportJson(file);
+              }}
+            />
+          </label>
+        </section>
+
+        {user && (
+          <section className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={onDeleteAccount}
+              className="w-full min-h-[44px] px-4 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+            >
+              {txt.deleteAccount}
+            </button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+            >
+              {txt.signOut}
+            </button>
+          </section>
         )}
 
         <footer className="py-1 flex items-center justify-center gap-2 text-[12px] text-on-surface-variant">

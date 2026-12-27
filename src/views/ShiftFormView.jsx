@@ -326,16 +326,18 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
             </div>
           </section>
 
-          <article className="shrink-0 p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex items-center justify-between gap-3">
+        </div>
+
+        <div className="shrink-0 flex flex-col gap-3">
+          <article className="p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex items-center justify-between gap-3">
             <div className="flex flex-col gap-0.5">
               <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.estPay}</span>
               <span className="font-mono text-[13px] tabular-nums">{formatHoursLong(hours)}</span>
             </div>
             <p className="font-display text-[26px] font-bold leading-tight tabular-nums text-secondary">{formatMoney(previewEarned, cur)}</p>
           </article>
-        </div>
 
-        <div className={isEdit ? 'shrink-0 grid grid-cols-2 gap-3' : 'shrink-0'}>
+          <div className={isEdit ? 'grid grid-cols-2 gap-3' : ''}>
             {isEdit && (
               <button
                 type="button"
@@ -352,6 +354,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
               <span>{txt.saveShift}</span>
             </button>
           </div>
+        </div>
       </form>
   );
 }

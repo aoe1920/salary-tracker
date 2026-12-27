@@ -208,7 +208,11 @@ export const AnalyticsView = memo(function AnalyticsView({
                   key={m.monthKey}
                   type="button"
                   disabled={Boolean(m.isEmpty)}
-                  onClick={() => !m.isEmpty && setSelectedMonthKey(m.monthKey)}
+                  onClick={() => {
+                    if (m.isEmpty) return;
+                    setSelectedMonthKey(m.monthKey);
+                    setDetailMonthKey(m.monthKey);
+                  }}
                   className="flex flex-col items-center gap-1.5 h-full justify-end cursor-pointer disabled:cursor-default"
                 >
                   <div className="relative w-full flex-1 flex items-end">

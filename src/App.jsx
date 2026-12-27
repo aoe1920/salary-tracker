@@ -707,7 +707,8 @@ export function App() {
       ? Number(state.settings.goalDays)
       : 30;
     setGoalDays(savedDays);
-    setGoalStart(formatIsoToDisplay(state.settings.goalStartDate || getTodayIso()));
+    const hasGoal = Number(state.settings.goalAmount) > 0;
+    setGoalStart(formatIsoToDisplay(hasGoal ? state.settings.goalStartDate || getTodayIso() : getTodayIso()));
     setGoalAmount(formatNumberInput(state.settings.goalAmount || 0));
     setGoalModalOpen(true);
   };
