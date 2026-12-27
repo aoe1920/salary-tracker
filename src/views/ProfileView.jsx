@@ -292,7 +292,7 @@ export const ProfileView = memo(function ProfileView({
             <h2 className="text-[15px] font-semibold">{txt.language}</h2>
             <GliderTabs
               size="sm"
-              className="w-[132px]"
+              className="w-[168px]"
               value={lang}
               onChange={onSetLang}
               options={[
