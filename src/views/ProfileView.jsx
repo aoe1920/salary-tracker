@@ -382,9 +382,13 @@ export const ProfileView = memo(function ProfileView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onDeleteWp(wp)}
+                        disabled={state.settings.workplaces.length <= 1}
+                        onClick={() => {
+                          if (state.settings.workplaces.length <= 1) return;
+                          onDeleteWp(wp);
+                        }}
                         aria-label={txt.delete}
-                        className="w-9 h-9 rounded-full inline-flex items-center justify-center text-error hover:bg-surface-container cursor-pointer"
+                        className="w-9 h-9 rounded-full inline-flex items-center justify-center text-error hover:bg-surface-container cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:pointer-events-none"
                       >
                         <Trash2 size={16} />
                       </button>

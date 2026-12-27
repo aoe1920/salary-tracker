@@ -398,7 +398,15 @@ export function getWorkplaceColor(name, settings) {
   return WORKPLACE_PALETTES[Math.abs(hash) % WORKPLACE_PALETTES.length];
 }
 
+export function getDefaultWorkplaceName(language = 'vi') {
+  if (language === 'en') return 'Default';
+  if (language === 'ja') return 'デフォルト';
+  return 'Mặc định';
+}
+
 export function createEmptyState(language = 'vi') {
+  const safeLang = LANGUAGES.includes(language) ? language : 'vi';
+  const defWp = getDefaultWorkplaceName(safeLang);
   return {
     weeks: [
       {
@@ -409,16 +417,16 @@ export function createEmptyState(language = 'vi') {
       }
     ],
     settings: {
-      workplaces: [],
-      workplaceRates: {},
-      workplaceColors: {},
-      defaultWorkplace: '',
+      workplaces: [defWp],
+      workplaceRates: { [defWp]: 0 },
+      workplaceColors: { [defWp]: 'sky' },
+      defaultWorkplace: defWp,
       avatar: 'wallet',
       avatarDataUrl: '',
       goalDays: 30,
       goalStartDate: getTodayIso(),
       goalAmount: 0,
-      language: LANGUAGES.includes(language) ? language : 'vi',
+      language: safeLang,
       currency: 'VND'
     },
     updatedAt: Date.now()
@@ -430,6 +438,7 @@ export function normalizeState(raw, fallbackLang = 'vi') {
   if (!raw || typeof raw !== 'object') return fallback;
 
   const rs = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+  const safeLang = LANGUAGES.includes(rs.language) ? rs.language : fallbackLang;
   const workplaces = Array.from(
     new Set(
       (Array.isArray(rs.workplaces) ? rs.workplaces : [])
@@ -437,12 +446,20 @@ export function normalizeState(raw, fallbackLang = 'vi') {
         .filter(Boolean)
     )
   );
+  const workplaceColors = rs.workplaceColors && typeof rs.workplaceColors === 'object' ? { ...rs.workplaceColors } : {};
   const workplaceRates = {};
-  for (const wp of workplaces) {
-    const n = Number(rs.workplaceRates?.[wp]);
-    workplaceRates[wp] = Number.isFinite(n) && n >= 0 ? Math.min(n, 100_000_000) : 0;
+  if (workplaces.length === 0) {
+    const defWp = getDefaultWorkplaceName(safeLang);
+    workplaces.push(defWp);
+    workplaceRates[defWp] = 0;
+    workplaceColors[defWp] = 'sky';
+  } else {
+    for (const wp of workplaces) {
+      const n = Number(rs.workplaceRates?.[wp]);
+      workplaceRates[wp] = Number.isFinite(n) && n >= 0 ? Math.min(n, 100_000_000) : 0;
+    }
   }
-  const defaultWorkplace = workplaces.includes(rs.defaultWorkplace) ? rs.defaultWorkplace : workplaces[0] || '';
+  const defaultWorkplace = workplaces.includes(rs.defaultWorkplace) ? rs.defaultWorkplace : workplaces[0];
 
   const rw = Array.isArray(raw.weeks) ? raw.weeks : [];
   const weeks = rw.length > 0
@@ -482,7 +499,7 @@ export function normalizeState(raw, fallbackLang = 'vi') {
     settings: {
       workplaces,
       workplaceRates,
-      workplaceColors: rs.workplaceColors && typeof rs.workplaceColors === 'object' ? { ...rs.workplaceColors } : {},
+      workplaceColors,
       defaultWorkplace,
       avatar: typeof rs.avatar === 'string' && rs.avatar.trim() ? rs.avatar.trim() : 'wallet',
       avatarDataUrl: typeof rs.avatarDataUrl === 'string' && rs.avatarDataUrl.startsWith('data:image/') ? rs.avatarDataUrl : '',
@@ -495,7 +512,7 @@ export function normalizeState(raw, fallbackLang = 'vi') {
         ? rs.goalStartDate
         : getTodayIso(),
       goalAmount: Math.max(0, Math.min(1_000_000_000, Number(rs.goalAmount) || 0)),
-      language: LANGUAGES.includes(rs.language) ? rs.language : fallbackLang,
+      language: safeLang,
       currency: CURRENCIES.includes(rs.currency) ? rs.currency : 'VND'
     },
     updatedAt: Number(raw.updatedAt) || Date.now()

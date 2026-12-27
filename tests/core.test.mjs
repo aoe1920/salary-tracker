@@ -23,11 +23,16 @@ import {
   validateBackupJson
 } from '../src/lib/core.js';
 
-test('createEmptyState has zero sample data', () => {
+test('createEmptyState has default workplace and zero shifts', () => {
   const s = createEmptyState('vi');
   assert.equal(s.weeks.length, 1);
   assert.equal(s.weeks[0].shifts.length, 0);
-  assert.equal(s.settings.workplaces.length, 0);
+  assert.deepEqual(s.settings.workplaces, ['Mặc định']);
+  assert.equal(s.settings.defaultWorkplace, 'Mặc định');
+  assert.equal(s.settings.workplaceRates['Mặc định'], 0);
+  assert.equal(s.settings.workplaceColors['Mặc định'], 'sky');
+  const norm = normalizeState({ settings: { workplaces: [] }, weeks: [] }, 'vi');
+  assert.deepEqual(norm.settings.workplaces, ['Mặc định']);
 });
 
 test('parseSmartTime parses compact and shorthand inputs', () => {

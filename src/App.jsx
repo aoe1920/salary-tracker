@@ -896,6 +896,7 @@ export function App() {
                 void persistState({ ...state, settings: { ...state.settings, defaultWorkplace: wp } });
               }}
               onDeleteWp={(wp) => {
+                if (stateRef.current.settings.workplaces.length <= 1) return;
                 setDialog({
                   title: txt.delete,
                   message: txt.confirmDeleteWorkplace,
@@ -903,6 +904,10 @@ export function App() {
                   danger: true,
                   onConfirm: () => {
                     const curState = stateRef.current;
+                    if (curState.settings.workplaces.length <= 1) {
+                      setDialog(null);
+                      return;
+                    }
                     const prevSettings = {
                       workplaces: [...curState.settings.workplaces],
                       workplaceRates: { ...curState.settings.workplaceRates },
