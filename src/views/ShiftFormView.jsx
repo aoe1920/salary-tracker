@@ -127,8 +127,6 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
           className="flex-1 min-h-0 overflow-y-auto no-scrollbar touch-pan-y overscroll-contain flex flex-col gap-3"
         >
           <section className="shrink-0 p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
-          <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.sourceRate}</h2>
-
             <label className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold">{txt.workplace}</span>
               {workplaces.length > 0 ? (
@@ -174,8 +172,6 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
           </section>
 
           <section className="shrink-0 p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
-            <h2 className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider">{txt.schedule}</h2>
-
             <div className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold">{txt.day}</span>
               <GliderTabs
@@ -232,7 +228,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
                 value={otRate}
                 onChange={setOtRate}
                 className="w-full"
-                options={[1, 1.25, 1.5, 2].map((ot) => ({ value: ot, label: `${ot}x` }))}
+                options={[1, 1.25, 1.5, 2, 3].map((ot) => ({ value: ot, label: `x${ot}` }))}
               />
             </div>
 
