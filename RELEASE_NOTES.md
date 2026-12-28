@@ -1,1 +1,1 @@
-- Dọn gọn codebase: tách các hộp thoại phụ thành component riêng và xóa file, chuỗi không còn dùng
+- Gỡ màn hình chờ khi đăng nhập, đăng ký, đăng xuất và xóa tài khoản để chuyển trang tự nhiên hơn
