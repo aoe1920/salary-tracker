@@ -1,1 +1,2 @@
-- Đổi chọn Giờ vào / Giờ ra sang bộ cuộn 2 cột (giờ 00–23, phút 00–59 bước 1 phút)
+- Sửa lỗi không cuộn được trên bộ chọn giờ dạng wheel và bỏ phần tiêu đề dư
+- Làm mượt hiệu ứng chuyển giữa các tab chính
