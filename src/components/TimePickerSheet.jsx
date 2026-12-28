@@ -101,7 +101,7 @@ function WheelColumn({ items, initialValue, open, onChange, label }) {
 
   const startInertia = (initialVelocity) => {
     stopAnim();
-    velRef.current = Math.max(-0.048, Math.min(0.048, initialVelocity));
+    velRef.current = Math.max(-0.095, Math.min(0.095, initialVelocity * 1.35));
     lastFrameRef.current = performance.now();
     let settling = false;
     let target = Math.round(posRef.current);
@@ -112,10 +112,10 @@ function WheelColumn({ items, initialValue, open, onChange, label }) {
 
       if (!settling) {
         posRef.current += velRef.current * dt;
-        velRef.current *= Math.pow(0.992, dt);
-        if (Math.abs(velRef.current) < 0.0016) {
+        velRef.current *= Math.pow(0.9955, dt);
+        if (Math.abs(velRef.current) < 0.0011) {
           settling = true;
-          target = Math.round(posRef.current + velRef.current * 45);
+          target = Math.round(posRef.current + velRef.current * 60);
         }
       } else {
         const diff = target - posRef.current;
