@@ -1,4 +1,5 @@
 import React, { memo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Clock } from 'lucide-react';
 import { ChevronDown, ChevronUp } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
@@ -246,15 +247,15 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
               </span>
             </button>
 
-            <div
-              aria-hidden={!extrasOpen}
-              className="grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={{
-                gridTemplateRows: extrasOpen ? '1fr' : '0fr',
-                opacity: extrasOpen ? 1 : 0
-              }}
-            >
-              <div className="overflow-hidden min-h-0">
+            <AnimatePresence initial={false}>
+              {extrasOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="overflow-hidden"
+                >
                   <div className="px-3.5 pb-3.5 pt-3 border-t border-outline-variant/50 flex flex-col gap-3">
                     <div className="flex flex-col gap-1.5">
                       <span className="text-[12px] font-semibold text-on-surface-variant">{txt.otRate}</span>
@@ -301,8 +302,9 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
                       />
                     </label>
                   </div>
-              </div>
-            </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </section>
 
         </div>
