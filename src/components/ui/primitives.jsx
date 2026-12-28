@@ -910,33 +910,41 @@ export function ToastBar({ toast, onDismiss, onAction }) {
   const isError = toast?.tone === 'error';
   const durationSec = Math.max(0.4, (toast?.duration || 4200) / 1000);
   return (
-    <div className="fixed inset-x-0 bottom-[calc(68px+max(env(safe-area-inset-bottom),14px))] z-[70] flex justify-center px-4 pointer-events-none">
+    <div className="fixed inset-x-0 bottom-[calc(68px+max(env(safe-area-inset-bottom),14px))] z-[70] flex justify-center px-3 pointer-events-none">
       <AnimatePresence mode="wait">
         {toast && (
           <motion.div
             key={toast.id}
-            initial={{ opacity: 0, y: 16, scale: 0.94 }}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 80 }}
+            dragElastic={0.18}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 28 || info.velocity.y > 220) {
+                onDismiss?.();
+              }
+            }}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
+            exit={{ opacity: 0, y: 14, scale: 0.97, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
             transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.72 }}
             role="status"
             aria-live="polite"
             className={cn(
-              'relative overflow-hidden pointer-events-auto max-w-[398px] px-3.5 py-2.5 rounded-full border shadow-lg inline-flex items-center gap-2.5 text-[13px] font-medium backdrop-blur-md',
+              'relative overflow-hidden pointer-events-auto w-full max-w-[398px] px-3.5 py-3 rounded-[16px] border flex items-center gap-3 text-[13px] font-medium touch-pan-y',
               isError
-                ? 'bg-error-container/95 text-on-error-container border-error/30'
-                : 'bg-surface/95 text-on-surface border-outline-variant'
+                ? 'bg-error-container text-on-error-container border-error/40'
+                : 'bg-surface text-on-surface border-outline-variant'
             )}
           >
             <span
               className={cn(
-                'w-5 h-5 rounded-full flex items-center justify-center shrink-0',
-                isError ? 'bg-error text-on-primary' : 'bg-secondary-container text-on-secondary-container'
+                'w-6 h-6 rounded-full flex items-center justify-center shrink-0',
+                isError ? 'bg-error text-surface' : 'bg-secondary-container text-on-secondary-container'
               )}
             >
-              {isError ? <AlertCircle size={13} strokeWidth={2.4} /> : <Check size={13} strokeWidth={2.4} />}
+              {isError ? <AlertCircle size={14} strokeWidth={2.3} /> : <Check size={14} strokeWidth={2.3} />}
             </span>
-            <span className="truncate">{toast.message}</span>
+            <span className="flex-1 min-w-0 leading-snug line-clamp-2">{toast.message}</span>
             {toast.actionLabel && (
               <button
                 type="button"
@@ -944,7 +952,7 @@ export function ToastBar({ toast, onDismiss, onAction }) {
                   onAction?.();
                   onDismiss?.();
                 }}
-                className="px-2.5 py-0.5 rounded-full bg-surface-low border border-outline-variant/60 text-[12px] font-semibold text-primary shrink-0 cursor-pointer"
+                className="h-8 px-3 rounded-full bg-surface-low border border-outline-variant text-[12px] font-semibold text-primary shrink-0 cursor-pointer hover:bg-surface-container active:scale-95"
               >
                 {toast.actionLabel}
               </button>
@@ -955,7 +963,7 @@ export function ToastBar({ toast, onDismiss, onAction }) {
                 initial={{ scaleX: 1 }}
                 animate={{ scaleX: 0 }}
                 transition={{ duration: durationSec, ease: 'linear' }}
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-primary origin-left"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-primary origin-left"
               />
             )}
           </motion.div>
