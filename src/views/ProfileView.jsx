@@ -196,26 +196,26 @@ export const ProfileView = memo(function ProfileView({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-outline-variant/50 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <ShieldCheck size={18} className="text-on-surface-variant shrink-0" />
-              <span className="text-[12px] truncate">{user ? user.email || 'Cloud linked' : txt.guestLabel}</span>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="flex items-center gap-1.5">
+          <div className="pt-3 border-t border-outline-variant/50 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldCheck size={18} className="text-on-surface-variant shrink-0" />
+                <span className="text-[12px] truncate">{user ? user.email || 'Cloud linked' : txt.guestLabel}</span>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncDotColor}`} />
                 <p className="text-[12px] text-on-surface-variant whitespace-nowrap">{syncLabel}</p>
               </div>
-              {!user && (
-                <button
-                  type="button"
-                  onClick={onOpenAuth}
-                  className="h-9 px-3.5 rounded-full bg-primary text-on-primary text-[12px] font-semibold shrink-0 cursor-pointer"
-                >
-                  {txt.signIn}
-                </button>
-              )}
             </div>
+            {!user && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
+              >
+                {txt.signIn}
+              </button>
+            )}
           </div>
         </section>
 
@@ -247,9 +247,12 @@ export const ProfileView = memo(function ProfileView({
           <header className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[15px] font-semibold">{txt.incomeGoals}</h2>
-              {goalAmount > 0 && (
-                <p className="text-[12px] text-on-surface-variant tabular-nums">{goalRangeLabel}</p>
-              )}
+              <p
+                aria-hidden={goalAmount <= 0}
+                className={`text-[12px] text-on-surface-variant tabular-nums ${goalAmount > 0 ? '' : 'invisible select-none'}`}
+              >
+                {goalAmount > 0 ? goalRangeLabel : '\u00A0'}
+              </p>
             </div>
             <button
               type="button"
