@@ -1,5 +1,1 @@
-- Thêm hệ số OT x3 và đổi nhãn sang dạng x1, x1.25, x1.5, x2, x3
-- Bỏ tiêu đề Nguồn và đơn giá / Lịch ca trong form thêm/sửa ca
-- Giữ nguyên vị trí tiêu đề Mục tiêu thu nhập khi chưa đặt mục tiêu
-- Thu gọn độ rộng vùng xóa khi vuốt thẻ ca cho cân đối
-- Mở rộng nút Đăng nhập full-width bên dưới trạng thái Khách · Lưu cục bộ
+- Khóa nút xóa tuần khi chỉ còn 1 tuần duy nhất
