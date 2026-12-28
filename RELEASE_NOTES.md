@@ -1,1 +1,1 @@
-- Giữ nguyên bàn phím khi bấm ẩn/hiện mật khẩu
+- Giữ nguyên tại trang Hồ sơ sau khi đăng nhập, đăng ký, đăng xuất hoặc xóa tài khoản thay vì tự chuyển về Trang chủ
