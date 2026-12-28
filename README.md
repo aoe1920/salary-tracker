@@ -4,15 +4,15 @@
 
 # Salary Tracker
 
-[![Download APK](https://img.shields.io/badge/Download_APK-Latest_Release-1A73E8?style=for-the-badge&logo=android&logoColor=white)](https://github.com/aoe1920/salary-tracker/releases/latest)
+[![Download APK](docs/badges/download-apk.svg)](https://github.com/aoe1920/salary-tracker/releases/latest)
 
-[![Release](https://img.shields.io/github/v/release/aoe1920/salary-tracker?label=Release&color=1A73E8)](https://github.com/aoe1920/salary-tracker/releases/latest)
-[![Platform](https://img.shields.io/badge/Platform-Android-3DDC84?logo=android&logoColor=white)](https://github.com/aoe1920/salary-tracker/releases/latest)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Capacitor](https://img.shields.io/badge/Capacitor-7-119EFF?logo=capacitor&logoColor=white)](https://capacitorjs.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-Sync-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-F9AB00)](LICENSE)
+[![Release](docs/badges/release.svg)](https://github.com/aoe1920/salary-tracker/releases/latest)
+[![Platform](docs/badges/platform-android.svg)](https://github.com/aoe1920/salary-tracker/releases/latest)
+[![React](docs/badges/react.svg)](https://react.dev/)
+[![Capacitor](docs/badges/capacitor.svg)](https://capacitorjs.com/)
+[![Tailwind CSS](docs/badges/tailwind.svg)](https://tailwindcss.com/)
+[![Supabase](docs/badges/supabase.svg)](https://supabase.com/)
+[![License: MIT](docs/badges/license-mit.svg)](LICENSE)
 
 </div>
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="28" role="img" aria-label="DOWNLOAD APK: LATEST RELEASE">
+  <title>DOWNLOAD APK: LATEST RELEASE</title>
+  <g shape-rendering="crispEdges">
+    <rect width="128" height="28" fill="#555555"/>
+    <rect x="128" width="120" height="28" fill="#1A73E8"/>
+  </g>
+  <g transform="translate(10 7) scale(0.583)" fill="#FFFFFF">
+    <path d="M17.523 15.341a.744.744 0 0 1-.743-.743.744.744 0 0 1 .743-.743.744.744 0 0 1 .743.743.744.744 0 0 1-.743.743m-11.046 0a.744.744 0 0 1-.743-.743.744.744 0 0 1 .743-.743.744.744 0 0 1 .743.743.744.744 0 0 1-.743.743m11.39-4.513 1.49-2.58a.31.31 0 0 0-.114-.424.31.31 0 0 0-.424.113l-1.509 2.613a9.16 9.16 0 0 0-3.31-.612c-1.18 0-2.303.22-3.31.612L9.181 7.937a.31.31 0 0 0-.424-.113.31.31 0 0 0-.113.424l1.489 2.58C7.637 12.162 5.95 14.652 5.713 17.5h16.574c-.237-2.848-1.924-5.338-4.42-6.672" transform="translate(-2 -1)"/>
+  </g>
+  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="100">
+    <text transform="scale(.1)" x="720" y="175" textLength="960" font-weight="600">DOWNLOAD APK</text>
+    <text transform="scale(.1)" x="1880" y="175" textLength="980" font-weight="700">LATEST RELEASE</text>
+  </g>
+</svg>
