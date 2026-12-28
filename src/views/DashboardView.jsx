@@ -77,6 +77,7 @@ function useHoldRepeat(action, enabled) {
 
 const SwipeableShiftCard = memo(function SwipeableShiftCard({ shift, isOpen, onOpenChange, onEdit, onDelete, deleteLabel, children }) {
   const cardRef = useRef(null);
+  const deleteBgRef = useRef(null);
   const dragRef = useRef({
     active: false,
     locked: null,
@@ -91,9 +92,14 @@ const SwipeableShiftCard = memo(function SwipeableShiftCard({ shift, isOpen, onO
 
   useEffect(() => {
     const el = cardRef.current;
+    const bg = deleteBgRef.current;
     if (!el || dragRef.current.active) return;
     el.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
     el.style.transform = `translate3d(${isOpen ? -revealW : 0}px, 0, 0)`;
+    if (bg) {
+      bg.style.transition = isOpen ? 'none' : 'opacity 220ms ease';
+      bg.style.opacity = isOpen ? '1' : '0';
+    }
   }, [isOpen]);
 
   const handlePointerDown = (e) => {
@@ -136,6 +142,10 @@ const SwipeableShiftCard = memo(function SwipeableShiftCard({ shift, isOpen, onO
     if (cardRef.current) {
       cardRef.current.style.transform = `translate3d(${clamped}px, 0, 0)`;
     }
+    if (deleteBgRef.current) {
+      deleteBgRef.current.style.transition = 'none';
+      deleteBgRef.current.style.opacity = clamped < -1 ? '1' : '0';
+    }
   };
 
   const finishDrag = (e) => {
@@ -149,22 +159,32 @@ const SwipeableShiftCard = memo(function SwipeableShiftCard({ shift, isOpen, onO
       cardRef.current.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
       cardRef.current.style.transform = `translate3d(${shouldOpen ? -revealW : 0}px, 0, 0)`;
     }
+    if (deleteBgRef.current) {
+      deleteBgRef.current.style.transition = shouldOpen ? 'none' : 'opacity 220ms ease';
+      deleteBgRef.current.style.opacity = shouldOpen ? '1' : '0';
+    }
     onOpenChange(shouldOpen ? shift.id : null);
   };
 
   return (
-    <div style={{ contain: 'layout style paint' }} className="relative rounded-[16px] overflow-hidden bg-error">
-      <button
-        type="button"
-        onClick={() => {
-          onOpenChange(null);
-          onDelete(shift);
-        }}
-        aria-label={deleteLabel}
-        className="absolute inset-y-0 right-0 w-[76px] bg-error text-surface inline-flex items-center justify-center cursor-pointer active:opacity-80"
+    <div style={{ contain: 'layout style paint' }} className="relative rounded-[16px] overflow-hidden">
+      <div
+        ref={deleteBgRef}
+        style={{ opacity: isOpen ? 1 : 0 }}
+        className="absolute inset-y-[1px] inset-x-[1px] rounded-[15px] bg-error overflow-hidden flex justify-end"
       >
-        <Trash2 size={20} strokeWidth={2.2} />
-      </button>
+        <button
+          type="button"
+          onClick={() => {
+            onOpenChange(null);
+            onDelete(shift);
+          }}
+          aria-label={deleteLabel}
+          className="w-[76px] h-full text-surface inline-flex items-center justify-center cursor-pointer active:opacity-80"
+        >
+          <Trash2 size={20} strokeWidth={2.2} />
+        </button>
+      </div>
       <button
         ref={cardRef}
         type="button"
