@@ -1,11 +1,7 @@
-﻿import React, { useCallback, useEffect, useRef, useState } from 'react';
+﻿import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Check } from 'lucide-react';
-import { AvatarCropModal } from '@/components/AvatarCropModal';
-import { DevToolsModal } from '@/components/DevToolsModal';
-import { LegalModal } from '@/components/LegalModal';
 import { SplashIntro } from '@/components/SplashIntro';
-import { UpdateModal } from '@/components/UpdateModal';
 import { BottomBar, HoldConfirmButton, INPUT_CLASS, PasswordField, SelectField, SheetModal, TabHeader, ToastBar, closeTopSheet, ensureKeyboardTracker } from '@/components/ui/primitives';
 import {
   GOAL_DAY_OPTIONS,
@@ -78,12 +74,26 @@ import {
   checkForAppUpdate,
   installAppUpdate
 } from '@/lib/updater';
-import { AnalyticsView } from '@/views/AnalyticsView';
-import { AuthView } from '@/views/AuthView';
 import { DashboardView } from '@/views/DashboardView';
-import { PaySlipSheet, renderPaySlipCanvas, renderPaySlipTableCanvas } from '@/views/PaySlipView';
-import { ProfileView } from '@/views/ProfileView';
 import { ShiftFormView } from '@/views/ShiftFormView';
+
+const AnalyticsView = lazy(() => import('@/views/AnalyticsView').then((m) => ({ default: m.AnalyticsView })));
+const AuthView = lazy(() => import('@/views/AuthView').then((m) => ({ default: m.AuthView })));
+const PaySlipSheet = lazy(() => import('@/views/PaySlipView').then((m) => ({ default: m.PaySlipSheet })));
+const ProfileView = lazy(() => import('@/views/ProfileView').then((m) => ({ default: m.ProfileView })));
+const AvatarCropModal = lazy(() => import('@/components/AvatarCropModal').then((m) => ({ default: m.AvatarCropModal })));
+const DevToolsModal = lazy(() => import('@/components/DevToolsModal').then((m) => ({ default: m.DevToolsModal })));
+const LegalModal = lazy(() => import('@/components/LegalModal').then((m) => ({ default: m.LegalModal })));
+const UpdateModal = lazy(() => import('@/components/UpdateModal').then((m) => ({ default: m.UpdateModal })));
+
+function LazyMount({ active, children }) {
+  const [ever, setEver] = useState(active);
+  useEffect(() => {
+    if (active) setEver(true);
+  }, [active]);
+  if (!ever) return null;
+  return <Suspense fallback={null}>{children}</Suspense>;
+}
 
 const AVATAR_STORAGE_PREFIX = 'st_user_avatar_';
 
@@ -844,16 +854,19 @@ export function App() {
           )}
 
           {view === 'analytics' && (
-            <AnalyticsView
-              key={`analytics-${viewKey}`}
-              direction={navDir}
-              state={state}
-              onOpenWeek={handleSelectWeek}
-            />
+            <Suspense fallback={null}>
+              <AnalyticsView
+                key={`analytics-${viewKey}`}
+                direction={navDir}
+                state={state}
+                onOpenWeek={handleSelectWeek}
+              />
+            </Suspense>
           )}
 
           {view === 'profile' && (
-            <ProfileView
+            <Suspense fallback={null}>
+              <ProfileView
               key={`profile-${viewKey}`}
               direction={navDir}
               state={state}
@@ -1040,7 +1053,8 @@ export function App() {
               onOpenDevTools={() => {
                 setDevToolsOpen(true);
               }}
-            />
+              />
+            </Suspense>
           )}
         </AnimatePresence>
 
@@ -1056,54 +1070,61 @@ export function App() {
           }}
         />
 
-        <PaySlipSheet
-          open={paySlipOpen}
-          onClose={() => setPaySlipOpen(false)}
-          state={state}
-          currentWeek={currentWeek}
-          onCopy={(opts) => {
-            const canvas = renderPaySlipTableCanvas(state, currentWeek, {
-              ...opts,
-              theme
-            });
-            const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
-            const dataUrl = canvas.toDataURL('image/png');
-            void (async () => {
-              const ok = await copyPngDataUrl(fname, dataUrl);
-              if (ok) {
-                showToast(txt.copiedImage, '', null, 'success');
-              } else {
-                showToast(txt.copyFailed, '', null, 'error');
-              }
-            })();
-          }}
-          onDownload={(opts) => {
-            const canvas = renderPaySlipTableCanvas(state, currentWeek, {
-              ...opts,
-              theme
-            });
-            const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
-            const dataUrl = canvas.toDataURL('image/png');
-            void (async () => {
-              const ok = await downloadPngDataUrl(fname, dataUrl);
-              if (ok) {
-                showToast(txt.downloadedImage, '', null, 'success');
-              } else {
-                showToast(txt.downloadFailed, '', null, 'error');
-              }
-            })();
-          }}
-          onShare={(opts) => {
-            const canvas = renderPaySlipCanvas(state, currentWeek, {
-              ...opts,
-              theme,
-              username: user?.username || 'guest'
-            });
-            const fname = `PaySlip_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
-            void sharePngDataUrl(fname, canvas.toDataURL('image/png'));
-            showToast(fname, '', null, 'success');
-          }}
-        />
+        <LazyMount active={paySlipOpen}>
+          <PaySlipSheet
+            open={paySlipOpen}
+            onClose={() => setPaySlipOpen(false)}
+            state={state}
+            currentWeek={currentWeek}
+            onCopy={(opts) => {
+              void (async () => {
+                const { renderPaySlipTableCanvas } = await import('@/views/PaySlipView');
+                const canvas = renderPaySlipTableCanvas(state, currentWeek, {
+                  ...opts,
+                  theme
+                });
+                const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
+                const dataUrl = canvas.toDataURL('image/png');
+                const ok = await copyPngDataUrl(fname, dataUrl);
+                if (ok) {
+                  showToast(txt.copiedImage, '', null, 'success');
+                } else {
+                  showToast(txt.copyFailed, '', null, 'error');
+                }
+              })();
+            }}
+            onDownload={(opts) => {
+              void (async () => {
+                const { renderPaySlipTableCanvas } = await import('@/views/PaySlipView');
+                const canvas = renderPaySlipTableCanvas(state, currentWeek, {
+                  ...opts,
+                  theme
+                });
+                const fname = `ShiftTable_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
+                const dataUrl = canvas.toDataURL('image/png');
+                const ok = await downloadPngDataUrl(fname, dataUrl);
+                if (ok) {
+                  showToast(txt.downloadedImage, '', null, 'success');
+                } else {
+                  showToast(txt.downloadFailed, '', null, 'error');
+                }
+              })();
+            }}
+            onShare={(opts) => {
+              void (async () => {
+                const { renderPaySlipCanvas } = await import('@/views/PaySlipView');
+                const canvas = renderPaySlipCanvas(state, currentWeek, {
+                  ...opts,
+                  theme,
+                  username: user?.username || 'guest'
+                });
+                const fname = `PaySlip_${slugify(formatWeekName(currentWeek, lang, state.weeks))}.png`;
+                await sharePngDataUrl(fname, canvas.toDataURL('image/png'));
+                showToast(fname, '', null, 'success');
+              })();
+            }}
+          />
+        </LazyMount>
 
         <ShiftFormView
           open={shiftSheetOpen}
@@ -1117,7 +1138,8 @@ export function App() {
           onDelete={handleDeleteShift}
         />
 
-        <AuthView
+        <LazyMount active={authOpen}>
+          <AuthView
           open={authOpen}
           state={state}
           onClose={() => setAuthOpen(false)}
@@ -1156,7 +1178,8 @@ export function App() {
             setResetModalOpen(true);
           }}
           onOpenLegal={() => setLegalModalOpen(true)}
-        />
+          />
+        </LazyMount>
 
         <SheetModal
           open={Boolean(dialog)}
@@ -1710,55 +1733,62 @@ export function App() {
           )}
         </SheetModal>
 
-        <LegalModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
+        <LazyMount active={legalModalOpen}>
+          <LegalModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
+        </LazyMount>
 
-        <AvatarCropModal
-          src={cropSrc}
-          onClose={() => setCropSrc('')}
-          onSave={(url) => {
-            setAvatarDataUrl(url);
-            saveAvatarForUser(userRef.current?.id, url);
-            void persistState({
-              ...stateRef.current,
-              settings: { ...stateRef.current.settings, avatarDataUrl: url }
-            });
-            setCropSrc('');
-            showToast(txt.savedToast, '', null, 'success');
-          }}
-          title={txt.chooseAvatar}
-          saveLabel={txt.saveAvatar}
-        />
+        <LazyMount active={Boolean(cropSrc)}>
+          <AvatarCropModal
+            src={cropSrc}
+            onClose={() => setCropSrc('')}
+            onSave={(url) => {
+              setAvatarDataUrl(url);
+              saveAvatarForUser(userRef.current?.id, url);
+              void persistState({
+                ...stateRef.current,
+                settings: { ...stateRef.current.settings, avatarDataUrl: url }
+              });
+              setCropSrc('');
+              showToast(txt.savedToast, '', null, 'success');
+            }}
+            title={txt.chooseAvatar}
+            saveLabel={txt.saveAvatar}
+          />
+        </LazyMount>
 
-        <DevToolsModal
-          open={devToolsOpen}
-          onClose={() => setDevToolsOpen(false)}
-          appVersion={APP_VERSION}
-          lang={state.settings.language}
-          onClearTempCache={() => {
-            setDevToolsOpen(false);
-            setDialog({
-              title: txt.delete,
-              message: txt.confirmClearCache,
-              confirmLabel: txt.delete,
-              danger: true,
-              onConfirm: () => {
-                setDialog(null);
-                void (async () => {
-                  await clearTempCache();
-                  const msg =
-                    stateRef.current.settings.language === 'en'
-                      ? 'Temp cache cleared'
-                      : stateRef.current.settings.language === 'ja'
-                        ? '一時キャッシュを削除しました'
-                        : 'Đã xóa cache tạm';
-                  showToast(msg, '', null, 'success');
-                })();
-              }
-            });
-          }}
-        />
+        <LazyMount active={devToolsOpen}>
+          <DevToolsModal
+            open={devToolsOpen}
+            onClose={() => setDevToolsOpen(false)}
+            appVersion={APP_VERSION}
+            lang={state.settings.language}
+            onClearTempCache={() => {
+              setDevToolsOpen(false);
+              setDialog({
+                title: txt.delete,
+                message: txt.confirmClearCache,
+                confirmLabel: txt.delete,
+                danger: true,
+                onConfirm: () => {
+                  setDialog(null);
+                  void (async () => {
+                    await clearTempCache();
+                    const msg =
+                      stateRef.current.settings.language === 'en'
+                        ? 'Temp cache cleared'
+                        : stateRef.current.settings.language === 'ja'
+                          ? '一時キャッシュを削除しました'
+                          : 'Đã xóa cache tạm';
+                    showToast(msg, '', null, 'success');
+                  })();
+                }
+              });
+            }}
+          />
+        </LazyMount>
 
-        <UpdateModal
+        <LazyMount active={Boolean(updateInfo)}>
+          <UpdateModal
           update={updateInfo}
           lang={state.settings.language}
           downloading={updateDownloading}
@@ -1814,7 +1844,8 @@ export function App() {
               }
             })();
           }}
-        />
+          />
+        </LazyMount>
 
         <ToastBar
           toast={toast}
