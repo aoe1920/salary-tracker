@@ -20,20 +20,17 @@ function parseTimeParts(value) {
   };
 }
 
-function WheelColumn({ items, value, onChange, label }) {
+function WheelColumn({ items, value, initialValue, open, onChange, label }) {
   const listRef = useRef(null);
   const rafRef = useRef(0);
 
   useEffect(() => {
+    if (!open) return;
     const el = listRef.current;
     if (!el) return;
-    const idx = items.indexOf(value);
-    if (idx < 0) return;
-    const targetTop = idx * ITEM_HEIGHT;
-    if (Math.abs(el.scrollTop - targetTop) > 1) {
-      el.scrollTop = targetTop;
-    }
-  }, [items, value]);
+    const idx = Math.max(0, items.indexOf(initialValue));
+    el.scrollTop = idx * ITEM_HEIGHT;
+  }, [open, initialValue, items]);
 
   useEffect(() => () => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -57,8 +54,9 @@ function WheelColumn({ items, value, onChange, label }) {
         role="listbox"
         aria-label={label}
         onScroll={handleScroll}
-        className="h-[220px] overflow-y-auto snap-y snap-mandatory no-scrollbar touch-pan-y overscroll-contain py-[88px]"
+        className="h-[220px] overflow-y-auto snap-y snap-mandatory no-scrollbar touch-pan-y overscroll-contain flex flex-col"
       >
+        <div className="h-[88px] shrink-0" aria-hidden="true" />
         {items.map((item) => {
           const active = item === value;
           return (
@@ -75,7 +73,7 @@ function WheelColumn({ items, value, onChange, label }) {
                 }
                 if (item !== value) onChange(item);
               }}
-              className={`snap-center w-full h-[44px] flex items-center justify-center font-mono text-[22px] tabular-nums cursor-pointer select-none transition-colors duration-100 ${
+              className={`snap-center shrink-0 w-full h-[44px] flex items-center justify-center font-mono text-[22px] tabular-nums cursor-pointer select-none transition-colors duration-100 ${
                 active ? 'font-semibold text-on-surface' : 'font-normal text-on-surface-variant/45'
               }`}
             >
@@ -83,42 +81,52 @@ function WheelColumn({ items, value, onChange, label }) {
             </button>
           );
         })}
+        <div className="h-[88px] shrink-0" aria-hidden="true" />
       </div>
     </div>
   );
 }
 
 export function TimePickerSheet({ open, title, value, doneLabel, onClose, onConfirm }) {
-  const [hour, setHour] = useState(0);
-  const [minute, setMinute] = useState(0);
+  const [initParts, setInitParts] = useState(() => parseTimeParts(value));
+  const [hour, setHour] = useState(initParts.hour);
+  const [minute, setMinute] = useState(initParts.minute);
 
   useEffect(() => {
     if (!open) return;
     const parts = parseTimeParts(value);
+    setInitParts(parts);
     setHour(parts.hour);
     setMinute(parts.minute);
   }, [open, value]);
 
   return (
     <SheetModal open={open} onClose={onClose} align="bottom" className="gap-4">
-      <header className="flex items-center justify-between gap-3">
-        <span className="text-[14px] font-semibold text-on-surface-variant">{title}</span>
-        <span className="font-mono text-[22px] font-bold tabular-nums text-primary">
-          {pad2(hour)}:{pad2(minute)}
-        </span>
-      </header>
-
       <div className="relative rounded-[16px] bg-surface-low border border-outline-variant/60 overflow-hidden px-4">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 h-[44px] rounded-[12px] bg-surface-container border border-outline-variant/60"
         />
         <div className="relative z-10 flex items-center gap-2">
-          <WheelColumn items={HOURS} value={hour} onChange={setHour} label={title} />
+          <WheelColumn
+            items={HOURS}
+            value={hour}
+            initialValue={initParts.hour}
+            open={open}
+            onChange={setHour}
+            label={title}
+          />
           <span aria-hidden="true" className="font-mono text-[22px] font-semibold text-on-surface-variant pb-0.5 select-none">
             :
           </span>
-          <WheelColumn items={MINUTES} value={minute} onChange={setMinute} label={title} />
+          <WheelColumn
+            items={MINUTES}
+            value={minute}
+            initialValue={initParts.minute}
+            open={open}
+            onChange={setMinute}
+            label={title}
+          />
         </div>
         <div
           aria-hidden="true"
