@@ -413,6 +413,9 @@ export function PasswordField({ className, value, autoComplete, onScroll, onCopy
       )}
       <button
         type="button"
+        tabIndex={-1}
+        onMouseDown={(e) => e.preventDefault()}
+        onPointerDown={(e) => e.preventDefault()}
         onClick={handleToggle}
         aria-label="Toggle password visibility"
         className="absolute right-1.5 w-9 h-9 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer overflow-hidden"
