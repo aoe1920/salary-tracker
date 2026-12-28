@@ -1,3 +1,2 @@
-- Ẩn số ngày và khoảng thời gian khi chưa đặt mục tiêu thu nhập
-- Đổi cờ tiếng Anh từ cờ Anh sang cờ Mỹ
-- Sửa lỗi lộ viền đỏ nền xóa ở dưới thẻ ca
+- Tối ưu khởi động app nhanh hơn nhờ tách tải các màn hình và hộp thoại phụ
+- Thay badge README bằng ảnh SVG nội bộ để hiển thị ổn định
