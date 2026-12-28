@@ -74,13 +74,13 @@ import {
   checkForAppUpdate,
   installAppUpdate
 } from '@/lib/updater';
+import { AnalyticsView } from '@/views/AnalyticsView';
 import { DashboardView } from '@/views/DashboardView';
+import { ProfileView } from '@/views/ProfileView';
 import { ShiftFormView } from '@/views/ShiftFormView';
 
-const AnalyticsView = lazy(() => import('@/views/AnalyticsView').then((m) => ({ default: m.AnalyticsView })));
 const AuthView = lazy(() => import('@/views/AuthView').then((m) => ({ default: m.AuthView })));
 const PaySlipSheet = lazy(() => import('@/views/PaySlipView').then((m) => ({ default: m.PaySlipSheet })));
-const ProfileView = lazy(() => import('@/views/ProfileView').then((m) => ({ default: m.ProfileView })));
 const AvatarCropModal = lazy(() => import('@/components/AvatarCropModal').then((m) => ({ default: m.AvatarCropModal })));
 const DevToolsModal = lazy(() => import('@/components/DevToolsModal').then((m) => ({ default: m.DevToolsModal })));
 const LegalModal = lazy(() => import('@/components/LegalModal').then((m) => ({ default: m.LegalModal })));
@@ -854,19 +854,16 @@ export function App() {
           )}
 
           {view === 'analytics' && (
-            <Suspense fallback={null}>
-              <AnalyticsView
-                key={`analytics-${viewKey}`}
-                direction={navDir}
-                state={state}
-                onOpenWeek={handleSelectWeek}
-              />
-            </Suspense>
+            <AnalyticsView
+              key={`analytics-${viewKey}`}
+              direction={navDir}
+              state={state}
+              onOpenWeek={handleSelectWeek}
+            />
           )}
 
           {view === 'profile' && (
-            <Suspense fallback={null}>
-              <ProfileView
+            <ProfileView
               key={`profile-${viewKey}`}
               direction={navDir}
               state={state}
@@ -1053,8 +1050,7 @@ export function App() {
               onOpenDevTools={() => {
                 setDevToolsOpen(true);
               }}
-              />
-            </Suspense>
+            />
           )}
         </AnimatePresence>
 
