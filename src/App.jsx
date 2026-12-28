@@ -836,6 +836,7 @@ export function App() {
               currentWeek={currentWeek}
               onEditWeek={handleOpenEditWeek}
               onNewWeek={handleNewWeek}
+              onDeleteWeek={() => handleDeleteWeek(currentWeek.id)}
               onOpenAllWeeks={() => setAllWeeksOpen(true)}
               onStepWeek={handleStepWeek}
               onOpenPaySlip={() => {
@@ -1253,14 +1254,7 @@ export function App() {
                 className={INPUT_CLASS}
               />
             </label>
-            <footer className="grid grid-cols-2 gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => handleDeleteWeek(currentWeek.id)}
-                className="min-h-[44px] px-4 py-2.5 rounded-full bg-error text-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
-              >
-                {txt.delete}
-              </button>
+            <footer className="pt-1">
               <button
                 type="submit"
                 className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"

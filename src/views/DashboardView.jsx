@@ -1,6 +1,6 @@
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Store, Timer, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Store, Timer, Trash2 } from 'lucide-react';
 import { ArrowDown, ArrowUp } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
 import { RollingText } from '@/components/ui/primitives';
@@ -217,6 +217,7 @@ export const DashboardView = memo(function DashboardView({
   currentWeek,
   onEditWeek,
   onNewWeek,
+  onDeleteWeek,
   onOpenAllWeeks,
   onStepWeek,
   onOpenPaySlip,
@@ -292,9 +293,8 @@ export const DashboardView = memo(function DashboardView({
               onClick={onEditWeek}
               className="flex-1 min-w-0 text-center flex flex-col items-center gap-0.5 cursor-pointer"
             >
-              <div className="flex items-center justify-center gap-1.5 max-w-full">
+              <div className="flex items-center justify-center max-w-full">
                 <h2 className="font-display text-[18px] font-semibold leading-tight truncate">{formatWeekName(currentWeek, lang, state.weeks)}</h2>
-                <Pencil size={14} className="text-on-surface-variant shrink-0" />
               </div>
               <p className="font-mono text-[12px] text-on-surface-variant tabular-nums truncate">{getWeekDateRange(currentWeek)}</p>
             </button>
@@ -326,13 +326,26 @@ export const DashboardView = memo(function DashboardView({
             >
               <span>{txt.paySlip}</span>
             </button>
-            <button
-              type="button"
-              onClick={onNewWeek}
-              className="inline-flex items-center justify-center h-9 px-2 rounded-full bg-primary text-on-primary text-[12px] font-semibold cursor-pointer hover:opacity-90 active:scale-95 whitespace-nowrap"
-            >
-              <span>{txt.newShort}</span>
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={onNewWeek}
+                aria-label={txt.newShort}
+                title={txt.newShort}
+                className="inline-flex items-center justify-center h-9 rounded-full bg-primary text-on-primary cursor-pointer hover:opacity-90 active:scale-95"
+              >
+                <Plus size={16} strokeWidth={2.4} />
+              </button>
+              <button
+                type="button"
+                onClick={onDeleteWeek}
+                aria-label={txt.delete}
+                title={txt.delete}
+                className="inline-flex items-center justify-center h-9 rounded-full bg-error text-surface cursor-pointer hover:opacity-90 active:scale-95"
+              >
+                <Trash2 size={15} strokeWidth={2.2} />
+              </button>
+            </div>
           </div>
         </section>
 
