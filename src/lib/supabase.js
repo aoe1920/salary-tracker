@@ -272,8 +272,47 @@ export async function signOutAccount() {
   await saveSessionUser(null);
 }
 
+const AVATAR_BUCKET = 'avatars';
+
+function dataUrlToBlob(dataUrl) {
+  const parts = String(dataUrl || '').split(',');
+  if (parts.length !== 2) return null;
+  const mimeMatch = /^data:([^;]+);base64$/i.exec(parts[0]);
+  if (!mimeMatch) return null;
+  const binary = atob(parts[1]);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeMatch[1] || 'image/jpeg' });
+}
+
+export async function uploadAvatarImage(dataUrl, user) {
+  if (!supabase || !user?.id || !navigator.onLine) return '';
+  if (!String(dataUrl || '').startsWith('data:image/')) return '';
+  const blob = dataUrlToBlob(dataUrl);
+  if (!blob) return '';
+  const path = `${user.id}/avatar.jpg`;
+  const { error } = await supabase.storage.from(AVATAR_BUCKET).upload(path, blob, {
+    upsert: true,
+    contentType: blob.type || 'image/jpeg',
+    cacheControl: '3600'
+  });
+  if (error) return '';
+  const { data } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+  const publicUrl = data?.publicUrl || '';
+  return publicUrl ? `${publicUrl}?v=${Date.now()}` : '';
+}
+
+export async function deleteAvatarImage(userId) {
+  if (!supabase || !userId || !navigator.onLine) return false;
+  const { error } = await supabase.storage.from(AVATAR_BUCKET).remove([`${userId}/avatar.jpg`]);
+  return !error;
+}
+
 export async function deleteAccountAndData(userId) {
   if (!supabase || !userId) return;
+  await deleteAvatarImage(userId);
   const { error } = await supabase.rpc('delete_own_account');
   if (error) throw new Error(error.message);
   await clearUserStorage(userId);

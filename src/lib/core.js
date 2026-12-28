@@ -502,7 +502,7 @@ export function normalizeState(raw, fallbackLang = 'vi') {
       workplaceColors,
       defaultWorkplace,
       avatar: typeof rs.avatar === 'string' && rs.avatar.trim() ? rs.avatar.trim() : 'wallet',
-      avatarDataUrl: typeof rs.avatarDataUrl === 'string' && rs.avatarDataUrl.startsWith('data:image/') ? rs.avatarDataUrl : '',
+      avatarDataUrl: typeof rs.avatarDataUrl === 'string' && /^(data:image\/|https?:\/\/)/.test(rs.avatarDataUrl) ? rs.avatarDataUrl : '',
       goalDays: GOAL_DAY_OPTIONS.includes(Number(rs.goalDays))
         ? Number(rs.goalDays)
         : rs.goalPeriod === 'weekly'
