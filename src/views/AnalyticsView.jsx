@@ -193,7 +193,7 @@ export const AnalyticsView = memo(function AnalyticsView({
           {avgLinePct > 0 && (
             <div className="pointer-events-none absolute inset-x-0 top-4 bottom-[25px] z-20">
               <div
-                className="absolute inset-x-0 border-t border-dashed border-surface-high"
+                className="absolute inset-x-0 border-t border-dashed border-surface-high transition-[bottom] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{ bottom: `${avgLinePct}%` }}
               />
             </div>
@@ -205,7 +205,7 @@ export const AnalyticsView = memo(function AnalyticsView({
               const shortLabel = String(Number(m.monthKey.split('-')[1]));
               return (
                 <button
-                  key={m.monthKey}
+                  key={shortLabel}
                   type="button"
                   disabled={Boolean(m.isEmpty)}
                   onClick={() => {
