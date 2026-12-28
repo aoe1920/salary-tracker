@@ -88,7 +88,7 @@ const SwipeableShiftCard = memo(function SwipeableShiftCard({ shift, isOpen, onO
     currentOffset: 0,
     moved: false
   });
-  const revealW = 76;
+  const revealW = 60;
 
   useEffect(() => {
     const el = cardRef.current;
@@ -137,7 +137,7 @@ const SwipeableShiftCard = memo(function SwipeableShiftCard({ shift, isOpen, onO
       }
     }
     const raw = st.baseOffset + dx;
-    const clamped = raw > 0 ? 0 : raw < -revealW - 14 ? -revealW - 14 + (raw + revealW + 14) * 0.25 : raw;
+    const clamped = raw > 0 ? 0 : raw < -revealW - 10 ? -revealW - 10 + (raw + revealW + 10) * 0.25 : raw;
     st.currentOffset = clamped;
     if (cardRef.current) {
       cardRef.current.style.transform = `translate3d(${clamped}px, 0, 0)`;
@@ -180,9 +180,9 @@ const SwipeableShiftCard = memo(function SwipeableShiftCard({ shift, isOpen, onO
             onDelete(shift);
           }}
           aria-label={deleteLabel}
-          className="w-[76px] h-full text-surface inline-flex items-center justify-center cursor-pointer active:opacity-80"
+          className="w-[60px] h-full text-surface inline-flex items-center justify-center cursor-pointer active:opacity-80"
         >
-          <Trash2 size={20} strokeWidth={2.2} />
+          <Trash2 size={18} strokeWidth={2.2} />
         </button>
       </div>
       <button
@@ -467,7 +467,7 @@ export const DashboardView = memo(function DashboardView({
                 const earned = getShiftEarnings(s, state.settings);
                 const rate = getShiftRate(s, state.settings);
                 const meta = [formatRate(rate, cur)];
-                if (s.otRate !== 1) meta.push(`${s.otRate}x OT`);
+                if (s.otRate !== 1) meta.push(`x${s.otRate} OT`);
                 if (s.allowance > 0) meta.push(`+${formatMoney(s.allowance, cur)}`);
                 if (s.deduction > 0) meta.push(`-${formatMoney(s.deduction, cur)}`);
                 return (
