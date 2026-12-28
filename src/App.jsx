@@ -345,7 +345,7 @@ export function App() {
           setState(next);
           setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
           setSyncState(navigator.onLine ? 'synced' : 'offline');
-          navigate('dashboard');
+          setAuthOpen(false);
         } catch (err) {
           showToast(err.message || 'Auth error', '', null, 'error');
         }
@@ -775,7 +775,7 @@ export function App() {
           const loaded = await loadAppState(created.id, state.settings.language);
           setState(loaded);
           setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
-          navigate('dashboard');
+          setAuthOpen(false);
         } else {
           showToast('Kiểm tra email để xác nhận tài khoản', '', null, 'success');
         }
@@ -794,7 +794,7 @@ export function App() {
         if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
         setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
         setSyncState(navigator.onLine ? 'synced' : 'offline');
-        navigate('dashboard');
+        setAuthOpen(false);
       }
     } catch (err) {
       showToast(err.message || 'Auth error', '', null, 'error');
@@ -981,7 +981,6 @@ export function App() {
                   const guest = await loadAppState(null, state.settings.language);
                   setState(guest);
                   setCurrentWeekId((getLatestWeek(guest.weeks) || guest.weeks[0]).id);
-                  navigate('dashboard');
                 })();
               }}
               onDeleteAccount={() => {
@@ -1004,7 +1003,6 @@ export function App() {
                         const guest = await loadAppState(null, stateRef.current.settings.language);
                         setState(guest);
                         setCurrentWeekId((getLatestWeek(guest.weeks) || guest.weeks[0]).id);
-                        navigate('dashboard');
                       } catch (err) {
                         showToast(err.message || 'Error', '', null, 'error');
                       }
@@ -1154,7 +1152,7 @@ export function App() {
               if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
               setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
               setSyncState(navigator.onLine ? 'synced' : 'offline');
-              navigate('dashboard');
+              setAuthOpen(false);
             } catch (err) {
               if (err?.message === 'cancelled' || err?.code === 'CANCELLED') return;
               showToast(err.message || 'Error', '', null, 'error');
