@@ -1,8 +1,5 @@
 import React, { memo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { Clock } from 'lucide-react';
-import { ChevronDown, ChevronUp } from 'lucide';
-import { MorphIcon } from 'morphicons/react';
 import { TimePickerSheet } from '@/components/TimePickerSheet';
 import { GliderTabs, INPUT_CLASS, SelectField, SheetModal } from '@/components/ui/primitives';
 import {
@@ -75,10 +72,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
       otRate: Number(editingShift?.otRate) || 1,
       allowanceText: formatNumberInput(Number(editingShift?.allowance) || 0),
       deductionText: formatNumberInput(Number(editingShift?.deduction) || 0),
-      note: editingShift?.note || '',
-      extrasOpen: Boolean(
-        editingShift && (editingShift.otRate !== 1 || editingShift.allowance > 0 || editingShift.deduction > 0 || editingShift.note)
-      )
+      note: editingShift?.note || ''
     };
   });
 
@@ -92,7 +86,6 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
   const [allowanceText, setAllowanceText] = useState(init.allowanceText);
   const [deductionText, setDeductionText] = useState(init.deductionText);
   const [note, setNote] = useState(init.note);
-  const [extrasOpen, setExtrasOpen] = useState(init.extrasOpen);
   const [pickerField, setPickerField] = useState(null);
 
   const parsedStart = parseSmartTime(start) || '17:00';
@@ -231,80 +224,51 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
             </div>
           </section>
 
-          <section className="shrink-0 rounded-[16px] bg-surface-low border border-outline-variant/60 overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setExtrasOpen((v) => !v)}
-              aria-expanded={extrasOpen}
-              className="w-full p-3.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low transition-colors"
-            >
-              <div>
-                <span className="text-[13px] font-semibold">{txt.extras}</span>
-                <p className="text-[12px] text-on-surface-variant">{txt.extrasSub}</p>
-              </div>
-              <span className="text-on-surface-variant shrink-0">
-                <MorphIcon icon={extrasOpen ? ChevronUp : ChevronDown} size={20} strokeWidth={2} />
-              </span>
-            </button>
+          <section className="shrink-0 p-3.5 rounded-[16px] bg-surface-low border border-outline-variant/60 flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.otRate}</span>
+              <GliderTabs
+                size="sm"
+                value={otRate}
+                onChange={setOtRate}
+                className="w-full"
+                options={[1, 1.25, 1.5, 2].map((ot) => ({ value: ot, label: `${ot}x` }))}
+              />
+            </div>
 
-            <AnimatePresence initial={false}>
-              {extrasOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className="overflow-hidden"
-                >
-                  <div className="px-3.5 pb-3.5 pt-3 border-t border-outline-variant/50 flex flex-col gap-3">
-                    <div className="flex flex-col gap-1.5">
-                      <span className="text-[12px] font-semibold text-on-surface-variant">{txt.otRate}</span>
-                      <GliderTabs
-                        size="sm"
-                        value={otRate}
-                        onChange={setOtRate}
-                        className="w-full"
-                        options={[1, 1.25, 1.5, 2].map((ot) => ({ value: ot, label: `${ot}x` }))}
-                      />
-                    </div>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] font-semibold text-on-surface-variant">{txt.allowance}</span>
+                <input
+                  inputMode="numeric"
+                  value={allowanceText}
+                  onChange={(e) => setAllowanceText(formatNumberInput(parseNumericInput(e.target.value)))}
+                  placeholder="0"
+                  className={INPUT_CLASS}
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="text-[12px] font-semibold text-on-surface-variant">{txt.deduction}</span>
+                <input
+                  inputMode="numeric"
+                  value={deductionText}
+                  onChange={(e) => setDeductionText(formatNumberInput(parseNumericInput(e.target.value)))}
+                  placeholder="0"
+                  className={INPUT_CLASS}
+                />
+              </label>
+            </div>
 
-                    <div className="grid grid-cols-2 gap-3">
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[12px] font-semibold text-on-surface-variant">{txt.allowance}</span>
-                        <input
-                          inputMode="numeric"
-                          value={allowanceText}
-                          onChange={(e) => setAllowanceText(formatNumberInput(parseNumericInput(e.target.value)))}
-                          placeholder="0"
-                          className={INPUT_CLASS}
-                        />
-                      </label>
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[12px] font-semibold text-on-surface-variant">{txt.deduction}</span>
-                        <input
-                          inputMode="numeric"
-                          value={deductionText}
-                          onChange={(e) => setDeductionText(formatNumberInput(parseNumericInput(e.target.value)))}
-                          placeholder="0"
-                          className={INPUT_CLASS}
-                        />
-                      </label>
-                    </div>
-
-                    <label className="flex flex-col gap-1">
-                      <span className="text-[12px] font-semibold text-on-surface-variant">{txt.note}</span>
-                      <input
-                        type="text"
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        placeholder={txt.notePh}
-                        className={INPUT_CLASS}
-                      />
-                    </label>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <label className="flex flex-col gap-1">
+              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.note}</span>
+              <input
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder={txt.notePh}
+                className={INPUT_CLASS}
+              />
+            </label>
           </section>
 
         </div>
