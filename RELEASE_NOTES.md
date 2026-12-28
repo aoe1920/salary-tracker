@@ -1,4 +1,1 @@
-- Chuyển thẳng về Trang chủ kèm hiệu ứng mờ mượt khi đăng nhập, đăng xuất hoặc xóa tài khoản
-- Thiết kế lại toast dạng thẻ bo góc 16px, hiển thị tối đa 2 dòng và vuốt xuống để đóng
-- Lược bỏ các toast thành công dư thừa
-- Tách lưu ảnh đại diện sang Supabase Storage giúp đồng bộ nhẹ và nhanh hơn
+- Dọn gọn codebase: tách các hộp thoại phụ thành component riêng và xóa file, chuỗi không còn dùng
