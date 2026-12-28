@@ -7,16 +7,15 @@ A simple Android app for tracking work shifts and hourly earnings.
 <br />
 
 <a href="https://github.com/aoe1920/salary-tracker/releases/latest">
-  <img src="https://img.shields.io/badge/Download_APK-Latest_Release-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" height="44" />
+  <img src="https://img.shields.io/badge/Download_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" height="40" />
 </a>
 
 <br />
 <br />
 
-[![Release](https://img.shields.io/github/v/release/aoe1920/salary-tracker?style=flat-square)](https://github.com/aoe1920/salary-tracker/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/aoe1920/salary-tracker/total?style=flat-square)](https://github.com/aoe1920/salary-tracker/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white)](https://github.com/aoe1920/salary-tracker/releases/latest)
-[![License](https://img.shields.io/github/license/aoe1920/salary-tracker?style=flat-square)](LICENSE)
+[![release](https://img.shields.io/github/v/release/aoe1920/salary-tracker?style=flat-square&label=release&labelColor=18181b&color=2563eb)](https://github.com/aoe1920/salary-tracker/releases/latest)
+[![downloads](https://img.shields.io/github/downloads/aoe1920/salary-tracker/total?style=flat-square&label=downloads&labelColor=18181b&color=16a34a)](https://github.com/aoe1920/salary-tracker/releases/latest)
+[![license](https://img.shields.io/github/license/aoe1920/salary-tracker?style=flat-square&label=license&labelColor=18181b&color=52525b)](LICENSE)
 
 </div>
 
