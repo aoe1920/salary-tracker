@@ -1,1 +1,3 @@
-- Đồng bộ độ rộng thanh chọn Ngôn ngữ bằng thanh chọn Tiền tệ trong Cài đặt
+- Ẩn số ngày và khoảng thời gian khi chưa đặt mục tiêu thu nhập
+- Đổi cờ tiếng Anh từ cờ Anh sang cờ Mỹ
+- Sửa lỗi lộ viền đỏ nền xóa ở dưới thẻ ca
