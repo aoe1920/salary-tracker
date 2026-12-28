@@ -1,1 +1,1 @@
-- Gỡ màn hình chờ khi đăng nhập, đăng ký, đăng xuất và xóa tài khoản để chuyển trang tự nhiên hơn
+- Giữ nguyên bàn phím khi bấm ẩn/hiện mật khẩu
