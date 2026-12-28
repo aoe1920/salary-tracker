@@ -1,5 +1,10 @@
 # Salary Tracker
 
+[![Release](https://img.shields.io/github/v/release/aoe1920/salary-tracker?style=flat-square)](https://github.com/aoe1920/salary-tracker/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/aoe1920/salary-tracker/total?style=flat-square)](https://github.com/aoe1920/salary-tracker/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Android-3DDC84?style=flat-square&logo=android&logoColor=white)](https://github.com/aoe1920/salary-tracker/releases/latest)
+[![License](https://img.shields.io/github/license/aoe1920/salary-tracker?style=flat-square)](LICENSE)
+
 A simple Android app for tracking work shifts and hourly earnings.
 
 ## Features
