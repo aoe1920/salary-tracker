@@ -1,2 +1,5 @@
-- Sửa lỗi không cuộn được trên bộ chọn giờ dạng wheel và bỏ phần tiêu đề dư
-- Làm mượt hiệu ứng chuyển giữa các tab chính
+- Đổi nút Tuần mới thành 2 nút icon (Thêm tuần / Xóa tuần) và bỏ nút xóa trong hộp thoại sửa tuần
+- Bỏ icon bút chì cạnh tên tuần
+- Sửa lỗi không cuộn được trong các hộp thoại lồng nhau (bộ chọn giờ wheel)
+- Đồng bộ hiệu ứng chuyển cột khi đổi năm ở biểu đồ tháng giống biểu đồ tuần
+- Đồng bộ tốc độ và hiệu ứng mở rộng Tùy chọn thêm giống phần Đổi mật khẩu
