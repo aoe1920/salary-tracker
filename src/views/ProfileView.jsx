@@ -247,7 +247,9 @@ export const ProfileView = memo(function ProfileView({
           <header className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[15px] font-semibold">{txt.incomeGoals}</h2>
-              <p className="text-[12px] text-on-surface-variant tabular-nums">{goalRangeLabel}</p>
+              {goalAmount > 0 && (
+                <p className="text-[12px] text-on-surface-variant tabular-nums">{goalRangeLabel}</p>
+              )}
             </div>
             <button
               type="button"
