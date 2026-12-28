@@ -594,11 +594,13 @@ export function SheetModal({ open, onClose, title, align = 'center', hideClose =
       }
     };
     const onTouchMove = (e) => {
+      if (openSheetClosers[openSheetClosers.length - 1] !== entry) return;
       const sheetEl = sheetRef.current;
       if (sheetEl && sheetEl.contains(e.target)) return;
       e.preventDefault();
     };
     const onWheel = (e) => {
+      if (openSheetClosers[openSheetClosers.length - 1] !== entry) return;
       const sheetEl = sheetRef.current;
       if (sheetEl && sheetEl.contains(e.target)) return;
       e.preventDefault();
