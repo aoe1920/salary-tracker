@@ -1,5 +1,1 @@
-- Đổi nút Tuần mới thành 2 nút icon (Thêm tuần / Xóa tuần) và bỏ nút xóa trong hộp thoại sửa tuần
-- Bỏ icon bút chì cạnh tên tuần
-- Sửa lỗi không cuộn được trong các hộp thoại lồng nhau (bộ chọn giờ wheel)
-- Đồng bộ hiệu ứng chuyển cột khi đổi năm ở biểu đồ tháng giống biểu đồ tuần
-- Đồng bộ tốc độ và hiệu ứng mở rộng Tùy chọn thêm giống phần Đổi mật khẩu
+- Nâng cấp bộ chọn giờ sang vòng lặp vô hạn có quán tính mượt như đồng hồ báo thức Android
