@@ -1,2 +1,1 @@
-- Tối ưu khởi động app nhanh hơn nhờ tách tải các màn hình và hộp thoại phụ
-- Thay badge README bằng ảnh SVG nội bộ để hiển thị ổn định
+- Đổi chọn Giờ vào / Giờ ra sang bộ cuộn 2 cột (giờ 00–23, phút 00–59 bước 1 phút)
