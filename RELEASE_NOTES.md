@@ -1,1 +1,2 @@
-- Nâng cấp bộ chọn giờ sang vòng lặp vô hạn có quán tính mượt như đồng hồ báo thức Android
+- Bỏ mục thu gọn Tùy chọn thêm, hiển thị thẳng Hệ số OT, Phụ cấp, Khấu trừ và Ghi chú trong form thêm/sửa ca
+- Tăng quán tính trôi cho bộ chọn giờ dạng wheel
