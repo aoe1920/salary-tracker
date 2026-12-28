@@ -1,6 +1,6 @@
 ﻿import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'motion/react';
-import { Check } from 'lucide-react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { Check, Loader2 } from 'lucide-react';
 import { SplashIntro } from '@/components/SplashIntro';
 import { BottomBar, HoldConfirmButton, INPUT_CLASS, PasswordField, SelectField, SheetModal, TabHeader, ToastBar, closeTopSheet, ensureKeyboardTracker } from '@/components/ui/primitives';
 import {
@@ -53,6 +53,7 @@ import {
 import {
   changeUserPassword,
   deleteAccountAndData,
+  deleteAvatarImage,
   handleAuthCallbackUrl,
   isSupabaseReady,
   mapAuthUser,
@@ -66,6 +67,7 @@ import {
   signOutAccount,
   supabase,
   updateUsername,
+  uploadAvatarImage,
   verifyPasswordResetOtp
 } from '@/lib/supabase';
 import {
@@ -133,6 +135,7 @@ function readImageAsDataUrl(file) {
 export function App() {
   const [ready, setReady] = useState(false);
   const [showSplash, setShowSplash] = useState(true);
+  const [switchingAccount, setSwitchingAccount] = useState(false);
   const [view, setView] = useState('dashboard');
   const [viewKey, setViewKey] = useState(0);
   const [navDir, setNavDir] = useState(1);
@@ -247,6 +250,15 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [closeAllOverlays]);
 
+  const goHomeInstant = useCallback(() => {
+    closeAllOverlays();
+    setEditingShift(null);
+    setNavDir(0);
+    setView('dashboard');
+    setViewKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [closeAllOverlays]);
+
   const persistState = useCallback(async (nextState, overrideUser) => {
     const activeUser = overrideUser !== undefined ? overrideUser : userRef.current;
     setState(nextState);
@@ -343,7 +355,6 @@ export function App() {
           setState(next);
           setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
           setSyncState(navigator.onLine ? 'synced' : 'offline');
-          showToast(t(lang).synced, '', null, 'success');
           navigate('dashboard');
         } catch (err) {
           showToast(err.message || 'Auth error', '', null, 'error');
@@ -541,7 +552,6 @@ export function App() {
     setCurrentWeekId(w.id);
     void saveCurrentWeekId(w.id);
     void persistState(next);
-    showToast(formatWeekName(next.weeks.length, state.settings.language), '', null, 'success');
   };
 
   const handleOpenEditWeek = () => {
@@ -562,7 +572,6 @@ export function App() {
     };
     setEditWeekOpen(false);
     void persistState(next);
-    showToast(txt.savedToast, '', null, 'success');
   };
 
   const handleDeleteWeek = (wid) => {
@@ -616,7 +625,6 @@ export function App() {
       return { ...w, shifts: sortShifts(list) };
     });
     void persistState({ ...state, settings, weeks: nextWeeks });
-    showToast(txt.savedToast, '', null, 'success');
     setShiftSheetOpen(false);
     setEditingShift(null);
   };
@@ -710,7 +718,6 @@ export function App() {
     if (!settings.defaultWorkplace) settings.defaultWorkplace = clean;
     setWpModal(null);
     void persistState({ ...state, settings, weeks: nextWeeks });
-    showToast(txt.savedToast, '', null, 'success');
   };
 
   const handleOpenGoalModal = () => {
@@ -742,7 +749,6 @@ export function App() {
     };
     setGoalModalOpen(false);
     void persistState(next);
-    showToast(txt.savedToast, '', null, 'success');
   };
 
   const handleImportJson = async (file) => {
@@ -775,11 +781,16 @@ export function App() {
         }
         const created = await registerCredentials(email, password);
         if (created) {
-          setUser(created);
-          const loaded = await loadAppState(created.id, state.settings.language);
-          setState(loaded);
-          setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
-          navigate('dashboard');
+          setSwitchingAccount(true);
+          goHomeInstant();
+          try {
+            setUser(created);
+            const loaded = await loadAppState(created.id, state.settings.language);
+            setState(loaded);
+            setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
+          } finally {
+            setSwitchingAccount(false);
+          }
         } else {
           showToast('Kiểm tra email để xác nhận tài khoản', '', null, 'success');
         }
@@ -787,18 +798,23 @@ export function App() {
       }
       const signed = await signInCredentials(email, password);
       if (signed) {
-        setUser(signed);
-        const cloud = await pullCloudState(signed, state.settings.language, (syncedUser) => {
-          setUser(syncedUser);
-        });
-        const loaded = cloud || (await loadAppState(signed.id, state.settings.language));
-        setState(loaded);
-        const nextAvatar = loaded.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
-        setAvatarDataUrl(nextAvatar);
-        if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
-        setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
-        setSyncState(navigator.onLine ? 'synced' : 'offline');
-        navigate('dashboard');
+        setSwitchingAccount(true);
+        goHomeInstant();
+        try {
+          setUser(signed);
+          const cloud = await pullCloudState(signed, state.settings.language, (syncedUser) => {
+            setUser(syncedUser);
+          });
+          const loaded = cloud || (await loadAppState(signed.id, state.settings.language));
+          setState(loaded);
+          const nextAvatar = loaded.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
+          setAvatarDataUrl(nextAvatar);
+          if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
+          setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
+          setSyncState(navigator.onLine ? 'synced' : 'offline');
+        } finally {
+          setSwitchingAccount(false);
+        }
       }
     } catch (err) {
       showToast(err.message || 'Auth error', '', null, 'error');
@@ -887,7 +903,6 @@ export function App() {
                     const updated = await updateUsername(val, stateRef.current, user);
                     if (updated) setUser(updated);
                     setSyncState(navigator.onLine ? 'synced' : 'offline');
-                    showToast(txt.savedToast, '', null, 'success');
                   } catch (err) {
                     setSyncState(navigator.onLine ? 'pending' : 'offline');
                     showToast(err.message || 'Error', '', null, 'error');
@@ -978,15 +993,20 @@ export function App() {
                 }
               }}
               onSignOut={() => {
+                setSwitchingAccount(true);
+                goHomeInstant();
                 void (async () => {
-                  await signOutAccount();
-                  setUser(null);
-                  setSyncState('guest');
-                  setAvatarDataUrl(loadAvatarForUser(null));
-                  const guest = await loadAppState(null, state.settings.language);
-                  setState(guest);
-                  setCurrentWeekId((getLatestWeek(guest.weeks) || guest.weeks[0]).id);
-                  navigate('dashboard');
+                  try {
+                    await signOutAccount();
+                    setUser(null);
+                    setSyncState('guest');
+                    setAvatarDataUrl(loadAvatarForUser(null));
+                    const guest = await loadAppState(null, state.settings.language);
+                    setState(guest);
+                    setCurrentWeekId((getLatestWeek(guest.weeks) || guest.weeks[0]).id);
+                  } finally {
+                    setSwitchingAccount(false);
+                  }
                 })();
               }}
               onDeleteAccount={() => {
@@ -999,6 +1019,8 @@ export function App() {
                   onConfirm: () => {
                     const uid = userRef.current?.id;
                     setDialog(null);
+                    setSwitchingAccount(true);
+                    goHomeInstant();
                     void (async () => {
                       try {
                         await deleteAccountAndData(uid);
@@ -1009,9 +1031,10 @@ export function App() {
                         const guest = await loadAppState(null, stateRef.current.settings.language);
                         setState(guest);
                         setCurrentWeekId((getLatestWeek(guest.weeks) || guest.weeks[0]).id);
-                        navigate('dashboard');
                       } catch (err) {
                         showToast(err.message || 'Error', '', null, 'error');
+                      } finally {
+                        setSwitchingAccount(false);
                       }
                     })();
                   }
@@ -1146,21 +1169,25 @@ export function App() {
             try {
               const signed = await signInGoogle();
               if (!signed) return;
-              setUser(signed);
-              setSyncState(navigator.onLine ? 'syncing' : 'offline');
-              const lang = stateRef.current.settings.language;
-              const cloud = await pullCloudState(signed, lang, (syncedUser) => {
-                setUser(syncedUser);
-              });
-              const next = cloud || (await loadAppState(signed.id, lang));
-              setState(next);
-              const nextAvatar = next.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
-              setAvatarDataUrl(nextAvatar);
-              if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
-              setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
-              setSyncState(navigator.onLine ? 'synced' : 'offline');
-              showToast(t(lang).synced, '', null, 'success');
-              navigate('dashboard');
+              setSwitchingAccount(true);
+              goHomeInstant();
+              try {
+                setUser(signed);
+                setSyncState(navigator.onLine ? 'syncing' : 'offline');
+                const lang = stateRef.current.settings.language;
+                const cloud = await pullCloudState(signed, lang, (syncedUser) => {
+                  setUser(syncedUser);
+                });
+                const next = cloud || (await loadAppState(signed.id, lang));
+                setState(next);
+                const nextAvatar = next.settings?.avatarDataUrl || loadAvatarForUser(signed.id);
+                setAvatarDataUrl(nextAvatar);
+                if (nextAvatar) saveAvatarForUser(signed.id, nextAvatar);
+                setCurrentWeekId((getLatestWeek(next.weeks) || next.weeks[0]).id);
+                setSyncState(navigator.onLine ? 'synced' : 'offline');
+              } finally {
+                setSwitchingAccount(false);
+              }
             } catch (err) {
               if (err?.message === 'cancelled' || err?.code === 'CANCELLED') return;
               showToast(err.message || 'Error', '', null, 'error');
@@ -1327,6 +1354,7 @@ export function App() {
                       setDialog(null);
                       setAvatarDataUrl('');
                       saveAvatarForUser(uid, '');
+                      void deleteAvatarImage(uid);
                       void persistState({
                         ...stateRef.current,
                         settings: { ...stateRef.current.settings, avatarDataUrl: '' }
@@ -1334,10 +1362,21 @@ export function App() {
                       showToast(txt.deletedToast, txt.undo, () => {
                         setAvatarDataUrl(prevAvatar);
                         saveAvatarForUser(uid, prevAvatar);
-                        void persistState({
-                          ...stateRef.current,
-                          settings: { ...stateRef.current.settings, avatarDataUrl: prevAvatar }
-                        });
+                        void (async () => {
+                          let nextValue = prevAvatar;
+                          if (userRef.current?.id && prevAvatar.startsWith('data:image/')) {
+                            const uploaded = await uploadAvatarImage(prevAvatar, userRef.current);
+                            if (uploaded) {
+                              nextValue = uploaded;
+                              setAvatarDataUrl(uploaded);
+                              saveAvatarForUser(userRef.current.id, uploaded);
+                            }
+                          }
+                          await persistState({
+                            ...stateRef.current,
+                            settings: { ...stateRef.current.settings, avatarDataUrl: nextValue }
+                          });
+                        })();
                       });
                     }
                   });
@@ -1733,14 +1772,25 @@ export function App() {
             src={cropSrc}
             onClose={() => setCropSrc('')}
             onSave={(url) => {
+              const activeUser = userRef.current;
               setAvatarDataUrl(url);
-              saveAvatarForUser(userRef.current?.id, url);
-              void persistState({
-                ...stateRef.current,
-                settings: { ...stateRef.current.settings, avatarDataUrl: url }
-              });
+              saveAvatarForUser(activeUser?.id, url);
               setCropSrc('');
-              showToast(txt.savedToast, '', null, 'success');
+              void (async () => {
+                let storedAvatar = url;
+                if (activeUser?.id) {
+                  const uploadedUrl = await uploadAvatarImage(url, activeUser);
+                  if (uploadedUrl) {
+                    storedAvatar = uploadedUrl;
+                    setAvatarDataUrl(uploadedUrl);
+                    saveAvatarForUser(activeUser.id, uploadedUrl);
+                  }
+                }
+                await persistState({
+                  ...stateRef.current,
+                  settings: { ...stateRef.current.settings, avatarDataUrl: storedAvatar }
+                });
+              })();
             }}
             title={txt.chooseAvatar}
             saveLabel={txt.saveAvatar}
@@ -1843,6 +1893,21 @@ export function App() {
           onDismiss={() => setToast(null)}
           onAction={toast?.onAction}
         />
+
+        <AnimatePresence>
+          {switchingAccount && (
+            <motion.div
+              key="account-switch"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 z-[90] bg-bg/95 backdrop-blur-sm flex items-center justify-center"
+            >
+              <Loader2 size={28} className="text-primary animate-spin" />
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {showSplash && <SplashIntro onDone={() => setShowSplash(false)} />}
       </div>
