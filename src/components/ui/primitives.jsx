@@ -32,12 +32,32 @@ export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' 
     );
   }
   return (
-    <svg viewBox="0 0 30 20" className={className} aria-hidden="true">
-      <rect width="30" height="20" fill="#012169" />
-      <path d="M0,0 L30,20 M30,0 L0,20" stroke="#FFFFFF" strokeWidth="4" />
-      <path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" strokeWidth="2" />
-      <path d="M15,0 V20 M0,10 H30" stroke="#FFFFFF" strokeWidth="6" />
-      <path d="M15,0 V20 M0,10 H30" stroke="#C8102E" strokeWidth="3.5" />
+    <svg viewBox="0 0 30 20" className={cn(className, 'ring-1 ring-black/10 dark:ring-white/15')} aria-hidden="true">
+      <rect width="30" height="20" fill="#FFFFFF" />
+      <rect y="0" width="30" height="1.54" fill="#B22234" />
+      <rect y="3.08" width="30" height="1.54" fill="#B22234" />
+      <rect y="6.15" width="30" height="1.54" fill="#B22234" />
+      <rect y="9.23" width="30" height="1.54" fill="#B22234" />
+      <rect y="12.31" width="30" height="1.54" fill="#B22234" />
+      <rect y="15.38" width="30" height="1.54" fill="#B22234" />
+      <rect y="18.46" width="30" height="1.54" fill="#B22234" />
+      <rect width="12" height="10.77" fill="#3C3B6E" />
+      <g fill="#FFFFFF">
+        <circle cx="1.8" cy="1.9" r="0.52" />
+        <circle cx="4.6" cy="1.9" r="0.52" />
+        <circle cx="7.4" cy="1.9" r="0.52" />
+        <circle cx="10.2" cy="1.9" r="0.52" />
+        <circle cx="3.2" cy="4.2" r="0.52" />
+        <circle cx="6" cy="4.2" r="0.52" />
+        <circle cx="8.8" cy="4.2" r="0.52" />
+        <circle cx="1.8" cy="6.5" r="0.52" />
+        <circle cx="4.6" cy="6.5" r="0.52" />
+        <circle cx="7.4" cy="6.5" r="0.52" />
+        <circle cx="10.2" cy="6.5" r="0.52" />
+        <circle cx="3.2" cy="8.8" r="0.52" />
+        <circle cx="6" cy="8.8" r="0.52" />
+        <circle cx="8.8" cy="8.8" r="0.52" />
+      </g>
     </svg>
   );
 }
