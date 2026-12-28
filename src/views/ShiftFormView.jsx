@@ -1,6 +1,8 @@
 import React, { memo, useRef, useState } from 'react';
+import { Clock } from 'lucide-react';
 import { ChevronDown, ChevronUp } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
+import { TimePickerSheet } from '@/components/TimePickerSheet';
 import { GliderTabs, INPUT_CLASS, SelectField, SheetModal } from '@/components/ui/primitives';
 import {
   DAY_CODES,
@@ -90,6 +92,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
   const [deductionText, setDeductionText] = useState(init.deductionText);
   const [note, setNote] = useState(init.note);
   const [extrasOpen, setExtrasOpen] = useState(init.extrasOpen);
+  const [pickerField, setPickerField] = useState(null);
 
   const parsedStart = parseSmartTime(start) || '17:00';
   const parsedEnd = parseSmartTime(end) || '21:00';
@@ -123,6 +126,7 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
   };
 
   return (
+    <>
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 gap-3">
         <div
           style={{ contain: 'layout style' }}
@@ -201,53 +205,28 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <label className="flex flex-col gap-1.5">
+              <div className="flex flex-col gap-1.5">
                 <span className="text-[12px] font-semibold text-on-surface-variant">{txt.start}</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={start}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setStart(val);
-                    const p = parseSmartTime(val);
-                    if (p) setType(detectShiftType(p === '24:00' ? '00:00' : p, parseSmartTime(end)));
-                  }}
-                  onBlur={() => {
-                    const p = parseSmartTime(start) || editingShift?.start || '17:00';
-                    const normalized = p === '24:00' ? '00:00' : p;
-                    setStart(normalized);
-                    setType(detectShiftType(normalized, parseSmartTime(end) || editingShift?.end || '21:00'));
-                  }}
-                  placeholder="HH:MM"
-                  className={INPUT_CLASS}
-                />
-              </label>
-              <label className="flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPickerField('start')}
+                  className={`${INPUT_CLASS} flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-container/60 transition-colors`}
+                >
+                  <span className="font-mono tabular-nums">{parsedStart}</span>
+                  <Clock size={16} className="text-on-surface-variant shrink-0" />
+                </button>
+              </div>
+              <div className="flex flex-col gap-1.5">
                 <span className="text-[12px] font-semibold text-on-surface-variant">{txt.end}</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={end}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setEnd(val);
-                    const pEnd = parseSmartTime(val);
-                    const pStart = parseSmartTime(start);
-                    if (pStart && pEnd) {
-                      setType(detectShiftType(pStart === '24:00' ? '00:00' : pStart, pEnd));
-                    }
-                  }}
-                  onBlur={() => {
-                    const p = parseSmartTime(end) || editingShift?.end || '21:00';
-                    setEnd(p);
-                    const pStart = parseSmartTime(start) || editingShift?.start || '17:00';
-                    setType(detectShiftType(pStart === '24:00' ? '00:00' : pStart, p));
-                  }}
-                  placeholder="HH:MM"
-                  className={INPUT_CLASS}
-                />
-              </label>
+                <button
+                  type="button"
+                  onClick={() => setPickerField('end')}
+                  className={`${INPUT_CLASS} flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-container/60 transition-colors`}
+                >
+                  <span className="font-mono tabular-nums">{parsedEnd}</span>
+                  <Clock size={16} className="text-on-surface-variant shrink-0" />
+                </button>
+              </div>
             </div>
           </section>
 
@@ -356,5 +335,24 @@ function ShiftFormBody({ state, editingShift, onSave, onDelete }) {
           </div>
         </div>
       </form>
+
+      <TimePickerSheet
+        open={Boolean(pickerField)}
+        title={pickerField === 'end' ? txt.end : txt.start}
+        value={pickerField === 'end' ? parsedEnd : parsedStart}
+        doneLabel={txt.done}
+        onClose={() => setPickerField(null)}
+        onConfirm={(nextTime) => {
+          if (pickerField === 'start') {
+            setStart(nextTime);
+            setType(detectShiftType(nextTime, parsedEnd));
+          } else if (pickerField === 'end') {
+            setEnd(nextTime);
+            setType(detectShiftType(parsedStart, nextTime));
+          }
+          setPickerField(null);
+        }}
+      />
+    </>
   );
 }
