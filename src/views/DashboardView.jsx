@@ -338,10 +338,14 @@ export const DashboardView = memo(function DashboardView({
               </button>
               <button
                 type="button"
-                onClick={onDeleteWeek}
+                disabled={state.weeks.length <= 1}
+                onClick={() => {
+                  if (state.weeks.length <= 1) return;
+                  onDeleteWeek();
+                }}
                 aria-label={txt.delete}
                 title={txt.delete}
-                className="inline-flex items-center justify-center h-9 rounded-full bg-error text-surface cursor-pointer hover:opacity-90 active:scale-95"
+                className="inline-flex items-center justify-center h-9 rounded-full bg-error text-surface cursor-pointer hover:opacity-90 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed disabled:pointer-events-none"
               >
                 <Trash2 size={15} strokeWidth={2.2} />
               </button>

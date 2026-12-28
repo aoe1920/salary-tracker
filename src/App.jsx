@@ -566,6 +566,7 @@ export function App() {
   };
 
   const handleDeleteWeek = (wid) => {
+    if (state.weeks.length <= 1) return;
     const found = state.weeks.find((w) => w.id === wid);
     if (!found) return;
     setEditWeekOpen(false);
