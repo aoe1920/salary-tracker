@@ -1,1 +1,4 @@
-- Khóa nút xóa tuần khi chỉ còn 1 tuần duy nhất
+- Chuyển thẳng về Trang chủ kèm hiệu ứng mờ mượt khi đăng nhập, đăng xuất hoặc xóa tài khoản
+- Thiết kế lại toast dạng thẻ bo góc 16px, hiển thị tối đa 2 dòng và vuốt xuống để đóng
+- Lược bỏ các toast thành công dư thừa
+- Tách lưu ảnh đại diện sang Supabase Storage giúp đồng bộ nhẹ và nhanh hơn
