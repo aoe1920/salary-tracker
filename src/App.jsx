@@ -1,24 +1,25 @@
 ﻿import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
-import { Check, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { AvatarPickerModal } from '@/components/AvatarPickerModal';
+import { GoalModal } from '@/components/GoalModal';
+import { ResetPasswordModal } from '@/components/ResetPasswordModal';
 import { SplashIntro } from '@/components/SplashIntro';
-import { BottomBar, HoldConfirmButton, INPUT_CLASS, PasswordField, SelectField, SheetModal, TabHeader, ToastBar, closeTopSheet, ensureKeyboardTracker } from '@/components/ui/primitives';
+import { AllWeeksModal, EditWeekModal } from '@/components/WeekModals';
+import { WorkplaceModal } from '@/components/WorkplaceModal';
+import { BottomBar, HoldConfirmButton, SheetModal, TabHeader, ToastBar, closeTopSheet, ensureKeyboardTracker } from '@/components/ui/primitives';
 import {
   GOAL_DAY_OPTIONS,
   WORKPLACE_PALETTES,
   addDaysIso,
   createId,
-  formatDateDigitsInput,
-  formatHoursLong,
   formatIsoToDisplay,
-  formatMoney,
   formatNumberInput,
   formatWeekName,
   getFirstUnusedPaletteId,
   getLatestWeek,
   getMondayIso,
   getTodayIso,
-  getWeekTotals,
   getWorkplaceColor,
   normalizeState,
   parseNumericInput,
@@ -1231,336 +1232,142 @@ export function App() {
           </footer>
         </SheetModal>
 
-        <SheetModal
+        <AllWeeksModal
           open={allWeeksOpen}
           onClose={() => setAllWeeksOpen(false)}
-          align="bottom"
-        >
-          <div className="min-h-0 flex-1 overflow-y-auto touch-pan-y overscroll-contain flex flex-col gap-2 max-h-[60dvh] no-scrollbar">
-            {[...state.weeks].reverse().map((w) => {
-              const wt = getWeekTotals(w, state.settings);
-              const active = w.id === currentWeek.id;
-              return (
-                <button
-                  key={w.id}
-                  type="button"
-                  onClick={() => handleSelectWeek(w.id)}
-                  className={`w-full p-3.5 rounded-[14px] border flex items-center justify-between gap-2 text-left cursor-pointer ${active ? 'bg-primary-container/50 border-primary/50' : 'bg-surface-low border-outline-variant/60 hover:bg-surface-container'}`}
-                >
-                  <div className="min-w-0">
-                    <p className="text-[14px] font-semibold truncate">{formatWeekName(w, lang, state.weeks)}</p>
-                    <p className="font-mono text-[12px] text-on-surface-variant tabular-nums">
-                      {wt.shiftCount} {txt.shifts.toLowerCase()} · {formatHoursLong(wt.hours)}
-                    </p>
-                  </div>
-                  <span className="font-mono text-[13px] font-semibold tabular-nums shrink-0">{formatMoney(wt.salary, cur)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </SheetModal>
+          state={state}
+          currentWeekId={currentWeek.id}
+          lang={lang}
+          cur={cur}
+          txt={txt}
+          onSelectWeek={handleSelectWeek}
+        />
 
-        <SheetModal
+        <EditWeekModal
           open={editWeekOpen}
           onClose={() => setEditWeekOpen(false)}
-          align="bottom"
-        >
-          <form onSubmit={handleSaveEditWeek} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.weekStart}</span>
-              <input
-                inputMode="numeric"
-                required
-                maxLength={10}
-                value={ewStart}
-                onChange={(e) => setEwStart(formatDateDigitsInput(e.target.value))}
-                onBlur={() => {
-                  const parsed = parseSmartDate(ewStart);
-                  if (parsed) setEwStart(formatIsoToDisplay(parsed));
-                }}
-                placeholder="DD/MM/YYYY"
-                className={INPUT_CLASS}
-              />
-            </label>
-            <footer className="pt-1">
-              <button
-                type="submit"
-                className="w-full min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
-              >
-                {txt.saveWeek}
-              </button>
-            </footer>
-          </form>
-        </SheetModal>
+          ewStart={ewStart}
+          setEwStart={setEwStart}
+          onSubmit={handleSaveEditWeek}
+          txt={txt}
+        />
 
-        <SheetModal
+        <AvatarPickerModal
           open={avatarModalOpen}
           onClose={() => setAvatarModalOpen(false)}
-          align="bottom"
-        >
-          <div className="flex flex-col gap-2.5">
-            <label className="min-h-[46px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]">
-              <span>{txt.takePhoto}</span>
-              <input
-                type="file"
-                accept="image/*"
-                capture="user"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = '';
-                  if (!file) return;
-                  void readImageAsDataUrl(file)
-                    .then((url) => {
-                      setAvatarModalOpen(false);
-                      setCropSrc(url);
-                    })
-                    .catch(() => showToast('Invalid image', '', null, 'error'));
-                }}
-              />
-            </label>
-            <label className="min-h-[46px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]">
-              <span>{txt.uploadPhoto}</span>
-              <input
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = '';
-                  if (!file) return;
-                  void readImageAsDataUrl(file)
-                    .then((url) => {
-                      setAvatarModalOpen(false);
-                      setCropSrc(url);
-                    })
-                    .catch(() => showToast('Invalid image', '', null, 'error'));
-                }}
-              />
-            </label>
-            {avatarDataUrl && (
-              <button
-                type="button"
-                onClick={() => {
-                  setAvatarModalOpen(false);
-                  setDialog({
-                    title: txt.removePhoto,
-                    message: txt.confirmRemovePhoto,
-                    confirmLabel: txt.delete,
-                    danger: true,
-                    onConfirm: () => {
-                      const prevAvatar = stateRef.current.settings.avatarDataUrl || avatarDataUrl;
-                      const uid = userRef.current?.id;
-                      setDialog(null);
-                      setAvatarDataUrl('');
-                      saveAvatarForUser(uid, '');
-                      void deleteAvatarImage(uid);
-                      void persistState({
-                        ...stateRef.current,
-                        settings: { ...stateRef.current.settings, avatarDataUrl: '' }
-                      });
-                      showToast(txt.deletedToast, txt.undo, () => {
-                        setAvatarDataUrl(prevAvatar);
-                        saveAvatarForUser(uid, prevAvatar);
-                        void (async () => {
-                          let nextValue = prevAvatar;
-                          if (userRef.current?.id && prevAvatar.startsWith('data:image/')) {
-                            const uploaded = await uploadAvatarImage(prevAvatar, userRef.current);
-                            if (uploaded) {
-                              nextValue = uploaded;
-                              setAvatarDataUrl(uploaded);
-                              saveAvatarForUser(userRef.current.id, uploaded);
-                            }
-                          }
-                          await persistState({
-                            ...stateRef.current,
-                            settings: { ...stateRef.current.settings, avatarDataUrl: nextValue }
-                          });
-                        })();
-                      });
+          hasAvatar={Boolean(avatarDataUrl)}
+          txt={txt}
+          onPickFile={(file) => {
+            void readImageAsDataUrl(file)
+              .then((url) => {
+                setAvatarModalOpen(false);
+                setCropSrc(url);
+              })
+              .catch(() => showToast('Invalid image', '', null, 'error'));
+          }}
+          onRemove={() => {
+            setAvatarModalOpen(false);
+            setDialog({
+              title: txt.removePhoto,
+              message: txt.confirmRemovePhoto,
+              confirmLabel: txt.delete,
+              danger: true,
+              onConfirm: () => {
+                const prevAvatar = stateRef.current.settings.avatarDataUrl || avatarDataUrl;
+                const uid = userRef.current?.id;
+                setDialog(null);
+                setAvatarDataUrl('');
+                saveAvatarForUser(uid, '');
+                void deleteAvatarImage(uid);
+                void persistState({
+                  ...stateRef.current,
+                  settings: { ...stateRef.current.settings, avatarDataUrl: '' }
+                });
+                showToast(txt.deletedToast, txt.undo, () => {
+                  setAvatarDataUrl(prevAvatar);
+                  saveAvatarForUser(uid, prevAvatar);
+                  void (async () => {
+                    let nextValue = prevAvatar;
+                    if (userRef.current?.id && prevAvatar.startsWith('data:image/')) {
+                      const uploaded = await uploadAvatarImage(prevAvatar, userRef.current);
+                      if (uploaded) {
+                        nextValue = uploaded;
+                        setAvatarDataUrl(uploaded);
+                        saveAvatarForUser(userRef.current.id, uploaded);
+                      }
                     }
-                  });
-                }}
-                className="min-h-[44px] px-4 rounded-full bg-error text-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
-              >
-                <span>{txt.removePhoto}</span>
-              </button>
-            )}
-          </div>
-        </SheetModal>
+                    await persistState({
+                      ...stateRef.current,
+                      settings: { ...stateRef.current.settings, avatarDataUrl: nextValue }
+                    });
+                  })();
+                });
+              }
+            });
+          }}
+        />
 
-        <SheetModal
-          open={Boolean(wpModal)}
+        <WorkplaceModal
+          wpModal={wpModal}
           onClose={() => setWpModal(null)}
-          align="bottom"
-        >
-          <form onSubmit={handleSaveWp} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.wpNamePh}</span>
-              <input
-                type="text"
-                required
-                value={wpName}
-                onChange={(e) => setWpName(e.target.value)}
-                placeholder={txt.wpNamePh}
-                className={INPUT_CLASS}
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.rate}</span>
-              <input
-                inputMode="numeric"
-                required
-                value={wpRate}
-                onChange={(e) => setWpRate(formatNumberInput(parseNumericInput(e.target.value)))}
-                placeholder="0"
-                className={INPUT_CLASS}
-              />
-            </label>
-            <div className="flex flex-col gap-2">
-              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.colorTag}</span>
-              <div className="grid grid-cols-6 gap-2.5">
-                {WORKPLACE_PALETTES.map((p) => {
-                  const ownerWp = state.settings.workplaces.find(
-                    (wp) => wp !== wpModal?.origName && (resolvePaletteId(state.settings.workplaceColors?.[wp]) || getWorkplaceColor(wp, state.settings).id) === p.id
-                  );
-                  const selected = wpColor === p.id;
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setWpColor(p.id)}
-                      aria-label={ownerWp ? `${p.id} (${ownerWp})` : p.id}
-                      title={ownerWp ? txt.swapColorHint.replace('{wp}', ownerWp) : p.id}
-                      className={`relative w-10 h-10 rounded-full mx-auto cursor-pointer flex items-center justify-center transition-transform active:scale-90 ${selected ? 'ring-2 ring-offset-2 ring-primary' : ''}`}
-                      style={{ background: p.hex }}
-                    >
-                      {selected && <Check size={16} strokeWidth={2.6} className="text-white" />}
-                      {!selected && ownerWp && (
-                        <span className="w-2.5 h-2.5 rounded-full bg-white/90 ring-1 ring-black/15" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              {(() => {
-                const ownerWp = state.settings.workplaces.find(
-                  (wp) => wp !== wpModal?.origName && (resolvePaletteId(state.settings.workplaceColors?.[wp]) || getWorkplaceColor(wp, state.settings).id) === wpColor
-                );
-                return ownerWp ? (
-                  <p className="text-[12px] text-on-surface-variant">
-                    {txt.swapColorHint.replace('{wp}', ownerWp)}
-                  </p>
-                ) : null;
-              })()}
-            </div>
-            <footer className="pt-2">
-              <button
-                type="submit"
-                className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
-              >
-                {txt.saveWp}
-              </button>
-            </footer>
-          </form>
-        </SheetModal>
+          state={state}
+          wpName={wpName}
+          setWpName={setWpName}
+          wpRate={wpRate}
+          setWpRate={setWpRate}
+          wpColor={wpColor}
+          setWpColor={setWpColor}
+          onSubmit={handleSaveWp}
+          txt={txt}
+        />
 
-        <SheetModal
+        <GoalModal
           open={goalModalOpen}
           onClose={() => setGoalModalOpen(false)}
-          align="bottom"
-        >
-          <form onSubmit={handleSaveGoal} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.period}</span>
-              <SelectField value={String(goalDays)} onChange={(e) => setGoalDays(Number(e.target.value))}>
-                {GOAL_DAY_OPTIONS.map((days) => (
-                  <option key={days} value={String(days)}>
-                    {lang === 'en' ? `${days} days` : lang === 'ja' ? `${days}日間` : `${days} ngày`}
-                  </option>
-                ))}
-              </SelectField>
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold text-on-surface-variant">
-                {lang === 'en' ? 'Start date (DD/MM/YYYY)' : lang === 'ja' ? '開始日 (DD/MM/YYYY)' : 'Ngày bắt đầu (DD/MM/YYYY)'}
-              </span>
-              <input
-                inputMode="numeric"
-                required
-                maxLength={10}
-                value={goalStart}
-                onChange={(e) => setGoalStart(formatDateDigitsInput(e.target.value))}
-                onBlur={() => {
-                  const parsed = parseSmartDate(goalStart);
-                  if (parsed) setGoalStart(formatIsoToDisplay(parsed));
-                }}
-                placeholder="DD/MM/YYYY"
-                className={INPUT_CLASS}
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold text-on-surface-variant">{txt.targetAmount}</span>
-              <input
-                inputMode="numeric"
-                required
-                value={goalAmount}
-                onChange={(e) => setGoalAmount(formatNumberInput(parseNumericInput(e.target.value)))}
-                placeholder="0"
-                className={INPUT_CLASS}
-              />
-            </label>
-            <footer className={state.settings.goalAmount > 0 ? 'grid grid-cols-2 gap-3 pt-2' : 'pt-2'}>
-              {state.settings.goalAmount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setGoalModalOpen(false);
-                    setDialog({
-                      title: txt.delete,
-                      message: txt.confirmDeleteGoal,
-                      confirmLabel: txt.delete,
-                      danger: true,
-                      onConfirm: () => {
-                        const curState = stateRef.current;
-                        const prevGoalAmount = curState.settings.goalAmount;
-                        const next = {
-                          ...curState,
-                          settings: {
-                            ...curState.settings,
-                            goalAmount: 0
-                          }
-                        };
-                        setDialog(null);
-                        void persistState(next);
-                        showToast(txt.deletedToast, txt.undo, () => {
-                          void persistState({
-                            ...stateRef.current,
-                            settings: {
-                              ...stateRef.current.settings,
-                              goalAmount: prevGoalAmount
-                            }
-                          });
-                        });
-                      }
-                    });
-                  }}
-                  className="min-h-[44px] px-4 py-2 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-                >
-                  {txt.delete}
-                </button>
-              )}
-              <button
-                type="submit"
-                className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-              >
-                {txt.saveGoal}
-              </button>
-            </footer>
-          </form>
-        </SheetModal>
+          hasGoal={state.settings.goalAmount > 0}
+          lang={lang}
+          txt={txt}
+          goalDays={goalDays}
+          setGoalDays={setGoalDays}
+          goalStart={goalStart}
+          setGoalStart={setGoalStart}
+          goalAmount={goalAmount}
+          setGoalAmount={setGoalAmount}
+          onSubmit={handleSaveGoal}
+          onDelete={() => {
+            setGoalModalOpen(false);
+            setDialog({
+              title: txt.delete,
+              message: txt.confirmDeleteGoal,
+              confirmLabel: txt.delete,
+              danger: true,
+              onConfirm: () => {
+                const curState = stateRef.current;
+                const prevGoalAmount = curState.settings.goalAmount;
+                const next = {
+                  ...curState,
+                  settings: {
+                    ...curState.settings,
+                    goalAmount: 0
+                  }
+                };
+                setDialog(null);
+                void persistState(next);
+                showToast(txt.deletedToast, txt.undo, () => {
+                  void persistState({
+                    ...stateRef.current,
+                    settings: {
+                      ...stateRef.current.settings,
+                      goalAmount: prevGoalAmount
+                    }
+                  });
+                });
+              }
+            });
+          }}
+        />
 
-        <SheetModal
+        <ResetPasswordModal
           open={resetModalOpen}
           onClose={() => {
             setResetModalOpen(false);
@@ -1572,196 +1379,88 @@ export function App() {
             setResetBusy(false);
             setResetCooldown(0);
           }}
-          align="bottom"
-        >
-          {resetStep === 'email' && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (resetBusy) return;
-                const email = resetEmail.trim();
-                setResetBusy(true);
-                void sendPasswordReset(email)
-                  .then(() => {
-                    setResetStep('otp');
-                    setResetCooldown(60);
-                    showToast(
-                      lang === 'en' ? 'OTP sent to your email' : lang === 'ja' ? 'メールにOTPを送信しました' : 'Đã gửi mã OTP về email',
-                      '',
-                      null,
-                      'success'
-                    );
-                  })
-                  .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
-                  .finally(() => setResetBusy(false));
-              }}
-              className="flex flex-col gap-3"
-            >
-              <input
-                type="email"
-                inputMode="email"
-                required
-                value={resetEmail}
-                onChange={(e) => setResetEmail(e.target.value)}
-                placeholder="Email"
-                className={INPUT_CLASS}
-              />
-              <footer className="pt-1">
-                <button
-                  type="submit"
-                  disabled={resetBusy}
-                  className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
-                >
-                  {lang === 'en' ? 'Send OTP' : lang === 'ja' ? 'OTPを送信' : 'Gửi mã OTP'}
-                </button>
-              </footer>
-            </form>
-          )}
-
-          {resetStep === 'otp' && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (resetBusy) return;
-                setResetBusy(true);
-                void verifyPasswordResetOtp(resetEmail, resetOtp)
-                  .then(() => {
-                    setResetStep('password');
-                  })
-                  .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
-                  .finally(() => setResetBusy(false));
-              }}
-              className="flex flex-col gap-3"
-            >
-              <div className="flex items-center justify-center gap-1.5" role="group" aria-label="OTP">
-                {Array.from({ length: 8 }, (_, idx) => (
-                  <React.Fragment key={idx}>
-                    {idx === 4 && <span className="w-2.5 shrink-0" aria-hidden="true" />}
-                    <input
-                      ref={(el) => {
-                        otpRefs.current[idx] = el;
-                      }}
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete={idx === 0 ? 'one-time-code' : 'off'}
-                      maxLength={1}
-                      value={resetOtp[idx] || ''}
-                      onChange={(e) => {
-                        const digit = e.target.value.replace(/\D/g, '').slice(-1);
-                        const chars = Array.from({ length: 8 }, (_, i) => resetOtp[i] || '');
-                        chars[idx] = digit;
-                        setResetOtp(chars.join('').slice(0, 8));
-                        if (digit && idx < 7) otpRefs.current[idx + 1]?.focus();
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Backspace' && !resetOtp[idx] && idx > 0) {
-                          otpRefs.current[idx - 1]?.focus();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 8);
-                        if (!pasted) return;
-                        e.preventDefault();
-                        setResetOtp(pasted);
-                        otpRefs.current[Math.min(7, pasted.length - 1)]?.focus();
-                      }}
-                      className="w-9 h-[44px] rounded-[10px] bg-surface-low border border-outline-variant text-center font-mono text-[15px] font-semibold text-on-surface tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
-                    />
-                  </React.Fragment>
-                ))}
-              </div>
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  disabled={resetBusy || resetCooldown > 0}
-                  onClick={() => {
-                    setResetBusy(true);
-                    void sendPasswordReset(resetEmail.trim())
-                      .then(() => {
-                        setResetCooldown(60);
-                        showToast(
-                          lang === 'en' ? 'OTP resent' : lang === 'ja' ? 'OTPを再送信しました' : 'Đã gửi lại mã OTP',
-                          '',
-                          null,
-                          'success'
-                        );
-                      })
-                      .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
-                      .finally(() => setResetBusy(false));
-                  }}
-                  className="text-[12px] font-semibold underline underline-offset-2 cursor-pointer disabled:opacity-60 tabular-nums"
-                >
-                  {resetCooldown > 0
-                    ? `${lang === 'en' ? 'Resend OTP' : lang === 'ja' ? 'OTPを再送信' : 'Gửi lại mã OTP'} (${resetCooldown}s)`
-                    : (lang === 'en' ? 'Resend OTP' : lang === 'ja' ? 'OTPを再送信' : 'Gửi lại mã OTP')}
-                </button>
-              </div>
-              <footer className="pt-1">
-                <button
-                  type="submit"
-                  disabled={resetBusy || resetOtp.length < 6}
-                  className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
-                >
-                  {lang === 'en' ? 'Verify OTP' : lang === 'ja' ? 'コードを確認' : 'Xác nhận mã'}
-                </button>
-              </footer>
-            </form>
-          )}
-
-          {resetStep === 'password' && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (resetBusy) return;
-                if (resetPw1.length < 6 || resetPw1 !== resetPw2) {
-                  showToast(txt.pwMismatch, '', null, 'error');
-                  return;
-                }
-                setResetBusy(true);
-                void changeUserPassword(resetPw1)
-                  .then((updated) => {
-                    if (updated) setUser(updated);
-                    setResetModalOpen(false);
-                    setResetEmail('');
-                    setResetStep('email');
-                    setResetOtp('');
-                    setResetPw1('');
-                    setResetPw2('');
-                    showToast(txt.savedToast, '', null, 'success');
-                  })
-                  .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
-                  .finally(() => setResetBusy(false));
-              }}
-              className="flex flex-col gap-3"
-            >
-              <PasswordField
-                minLength={6}
-                required
-                value={resetPw1}
-                onChange={(e) => setResetPw1(e.target.value)}
-                placeholder={txt.newPw}
-                autoComplete="new-password"
-              />
-              <PasswordField
-                minLength={6}
-                required
-                value={resetPw2}
-                onChange={(e) => setResetPw2(e.target.value)}
-                placeholder={txt.confirmPw}
-                autoComplete="new-password"
-              />
-              <footer className="pt-1">
-                <button
-                  type="submit"
-                  disabled={resetBusy}
-                  className="w-full min-h-[44px] px-5 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] disabled:opacity-60"
-                >
-                  {txt.savePassword}
-                </button>
-              </footer>
-            </form>
-          )}
-        </SheetModal>
+          lang={lang}
+          txt={txt}
+          resetStep={resetStep}
+          resetEmail={resetEmail}
+          setResetEmail={setResetEmail}
+          resetOtp={resetOtp}
+          setResetOtp={setResetOtp}
+          resetPw1={resetPw1}
+          setResetPw1={setResetPw1}
+          resetPw2={resetPw2}
+          setResetPw2={setResetPw2}
+          resetBusy={resetBusy}
+          resetCooldown={resetCooldown}
+          otpRefs={otpRefs}
+          onSendOtp={(e) => {
+            e.preventDefault();
+            if (resetBusy) return;
+            const email = resetEmail.trim();
+            setResetBusy(true);
+            void sendPasswordReset(email)
+              .then(() => {
+                setResetStep('otp');
+                setResetCooldown(60);
+                showToast(
+                  lang === 'en' ? 'OTP sent to your email' : lang === 'ja' ? 'メールにOTPを送信しました' : 'Đã gửi mã OTP về email',
+                  '',
+                  null,
+                  'success'
+                );
+              })
+              .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
+              .finally(() => setResetBusy(false));
+          }}
+          onResendOtp={() => {
+            setResetBusy(true);
+            void sendPasswordReset(resetEmail.trim())
+              .then(() => {
+                setResetCooldown(60);
+                showToast(
+                  lang === 'en' ? 'OTP resent' : lang === 'ja' ? 'OTPを再送信しました' : 'Đã gửi lại mã OTP',
+                  '',
+                  null,
+                  'success'
+                );
+              })
+              .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
+              .finally(() => setResetBusy(false));
+          }}
+          onVerifyOtp={(e) => {
+            e.preventDefault();
+            if (resetBusy) return;
+            setResetBusy(true);
+            void verifyPasswordResetOtp(resetEmail, resetOtp)
+              .then(() => {
+                setResetStep('password');
+              })
+              .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
+              .finally(() => setResetBusy(false));
+          }}
+          onSubmitNewPassword={(e) => {
+            e.preventDefault();
+            if (resetBusy) return;
+            if (resetPw1.length < 6 || resetPw1 !== resetPw2) {
+              showToast(txt.pwMismatch, '', null, 'error');
+              return;
+            }
+            setResetBusy(true);
+            void changeUserPassword(resetPw1)
+              .then((updated) => {
+                if (updated) setUser(updated);
+                setResetModalOpen(false);
+                setResetEmail('');
+                setResetStep('email');
+                setResetOtp('');
+                setResetPw1('');
+                setResetPw2('');
+                showToast(txt.savedToast, '', null, 'success');
+              })
+              .catch((err) => showToast(err.message || 'Error', '', null, 'error'))
+              .finally(() => setResetBusy(false));
+          }}
+        />
 
         <LazyMount active={legalModalOpen}>
           <LegalModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
