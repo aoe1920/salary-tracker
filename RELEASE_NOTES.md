@@ -1,4 +1,1 @@
-- Trượt mượt chiều cao bảng đăng nhập/đăng ký khi chuyển tab
-- Đưa nút Xóa tài khoản và Đăng xuất lên vị trí nút Đăng nhập kèm đường kẻ phân cách và hiệu ứng tách/hợp nhất
-- Thêm hiệu ứng cuộn số trên trang Hồ sơ khi chuyển tài khoản
-- Hủy kiểm tra cập nhật ngay lập tức khi chuyển sang tab khác
+- Khôi phục đúng trạng thái cập nhật trước đó (mới nhất/có bản mới) khi hủy kiểm tra bằng cách chuyển tab
