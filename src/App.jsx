@@ -185,6 +185,7 @@ export function App() {
   const [updateError, setUpdateError] = useState('');
   const updateCheckSeqRef = useRef(0);
   const updateCheckTimerRef = useRef(null);
+  const prevUpdateStatusRef = useRef('idle');
 
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
@@ -240,7 +241,7 @@ export function App() {
       clearTimeout(updateCheckTimerRef.current);
       updateCheckTimerRef.current = null;
     }
-    setUpdateStatus((prev) => (prev === 'checking' ? 'idle' : prev));
+    setUpdateStatus((prev) => (prev === 'checking' ? prevUpdateStatusRef.current : prev));
   }, []);
 
   const navigate = useCallback((nextView) => {
@@ -1026,7 +1027,10 @@ export function App() {
               updateStatus={updateStatus}
               onCheckUpdate={async () => {
                 const seq = ++updateCheckSeqRef.current;
-                setUpdateStatus('checking');
+                setUpdateStatus((prev) => {
+                  if (prev !== 'checking') prevUpdateStatusRef.current = prev;
+                  return 'checking';
+                });
                 await new Promise((resolve) => {
                   updateCheckTimerRef.current = setTimeout(() => {
                     updateCheckTimerRef.current = null;
@@ -1050,7 +1054,7 @@ export function App() {
                   return false;
                 } catch (err) {
                   if (seq !== updateCheckSeqRef.current) return null;
-                  setUpdateStatus('idle');
+                  setUpdateStatus(prevUpdateStatusRef.current);
                   throw err;
                 }
               }}

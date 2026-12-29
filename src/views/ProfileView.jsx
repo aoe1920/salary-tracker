@@ -56,7 +56,10 @@ export const ProfileView = memo(function ProfileView({
   const [pwCur, setPwCur] = useState('');
   const [pw1, setPw1] = useState('');
   const [pw2, setPw2] = useState('');
-  const [updateCheckStatus, setUpdateCheckStatus] = useState(updateStatus === 'up-to-date' ? 'up-to-date' : 'idle');
+  const [updateCheckStatus, setUpdateCheckStatus] = useState(
+    updateStatus === 'up-to-date' || updateStatus === 'available' ? updateStatus : 'idle'
+  );
+  const prevUpdateCheckStatusRef = useRef(updateCheckStatus);
   const updateResetRef = useRef(null);
   const devHoldRef = useRef({ timer: null, elapsed: 0, triggered: false });
 
@@ -74,13 +77,13 @@ export const ProfileView = memo(function ProfileView({
   }, []);
 
   useEffect(() => {
-    if (updateStatus === 'idle') {
-      setUpdateCheckStatus((prev) => (prev === 'checking' ? 'idle' : prev));
-      return;
-    }
-    if (updateCheckStatus === 'checking') return;
+    if (updateStatus === 'checking') return;
     if (updateStatus === 'up-to-date' || updateStatus === 'available') {
       setUpdateCheckStatus(updateStatus);
+      return;
+    }
+    if (updateStatus === 'idle' && updateCheckStatus === 'checking') {
+      setUpdateCheckStatus('idle');
     }
   }, [updateCheckStatus, updateStatus]);
 
@@ -631,22 +634,24 @@ export const ProfileView = memo(function ProfileView({
                 if (updateCheckStatus === 'checking') return;
                 clearTimeout(updateResetRef.current);
                 if (!navigator.onLine) {
+                  prevUpdateCheckStatusRef.current = updateCheckStatus;
                   setUpdateCheckStatus('offline');
-                  updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
+                  updateResetRef.current = setTimeout(() => setUpdateCheckStatus(prevUpdateCheckStatusRef.current), 3000);
                   return;
                 }
+                prevUpdateCheckStatusRef.current = updateCheckStatus;
                 setUpdateCheckStatus('checking');
                 onCheckUpdate()
                   .then((found) => {
                     if (found === null) {
-                      setUpdateCheckStatus('idle');
+                      setUpdateCheckStatus(prevUpdateCheckStatusRef.current);
                       return;
                     }
                     setUpdateCheckStatus(found ? 'available' : 'up-to-date');
                   })
                   .catch((err) => {
                     setUpdateCheckStatus(err?.message === 'offline' ? 'offline' : 'error');
-                    updateResetRef.current = setTimeout(() => setUpdateCheckStatus('idle'), 3000);
+                    updateResetRef.current = setTimeout(() => setUpdateCheckStatus(prevUpdateCheckStatusRef.current), 3000);
                   });
               }}
               className={`w-full p-4 rounded-[16px] border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer select-none active:scale-[0.99] disabled:cursor-wait disabled:pointer-events-none ${
