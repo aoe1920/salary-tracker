@@ -151,11 +151,22 @@ export const ProfileView = memo(function ProfileView({
             >
               <span className="live-avatar-ring absolute inset-0 rounded-full" aria-hidden="true" />
               <span className="relative z-10 w-full h-full rounded-full bg-primary-container text-on-primary-container ring-2 ring-surface flex items-center justify-center overflow-hidden">
-                {avatarDataUrl ? (
-                  <img src={avatarDataUrl} alt="" className="w-full h-full rounded-full object-cover" />
-                ) : (
-                  <User size={30} />
-                )}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={avatarDataUrl || 'default-avatar'}
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full h-full rounded-full flex items-center justify-center overflow-hidden"
+                  >
+                    {avatarDataUrl ? (
+                      <img src={avatarDataUrl} alt="" className="w-full h-full rounded-full object-cover" />
+                    ) : (
+                      <User size={30} />
+                    )}
+                  </motion.span>
+                </AnimatePresence>
               </span>
               <span className="z-20 absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-surface border border-outline-variant text-on-surface flex items-center justify-center">
                 <Pencil size={12} />
@@ -188,32 +199,48 @@ export const ProfileView = memo(function ProfileView({
                   </button>
                 </form>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUsernameDraft(displayName);
-                    setEditingUsername(true);
-                  }}
-                  aria-label={txt.edit}
-                  className="font-display text-[18px] font-semibold truncate text-center cursor-pointer hover:opacity-80 active:opacity-60 max-w-full block"
-                >
-                  @{displayName}
-                </button>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.button
+                    key={displayName}
+                    type="button"
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                    onClick={() => {
+                      setUsernameDraft(displayName);
+                      setEditingUsername(true);
+                    }}
+                    aria-label={txt.edit}
+                    className="font-display text-[18px] font-semibold truncate text-center cursor-pointer hover:opacity-80 active:opacity-60 max-w-full block"
+                  >
+                    @{displayName}
+                  </motion.button>
+                </AnimatePresence>
               )}
             </div>
           </div>
 
           <div className="pt-3 border-t border-outline-variant/50 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <ShieldCheck size={18} className="text-on-surface-variant shrink-0" />
-                <span className="text-[12px] truncate">{user ? user.email || 'Cloud linked' : txt.guestLabel}</span>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncDotColor}`} />
-                <p className="text-[12px] text-on-surface-variant whitespace-nowrap">{syncLabel}</p>
-              </div>
-            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={user?.id || 'guest'}
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center justify-between gap-2"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <ShieldCheck size={18} className="text-on-surface-variant shrink-0" />
+                  <span className="text-[12px] truncate">{user ? user.email || 'Cloud linked' : txt.guestLabel}</span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${syncDotColor}`} />
+                  <p className="text-[12px] text-on-surface-variant whitespace-nowrap">{syncLabel}</p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
             <div className="pt-3 border-t border-outline-variant/50">
               <div className="relative h-[44px] w-full">
                 <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
@@ -523,89 +550,100 @@ export const ProfileView = memo(function ProfileView({
           </div>
         </section>
 
-        {user && (
-          <section className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
-            <button
-              type="button"
-              onClick={() => {
-                setPwOpen((v) => !v);
-                setPwCur('');
-                setPw1('');
-                setPw2('');
-              }}
-              aria-expanded={pwOpen}
-              className="w-full p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low"
+        <AnimatePresence initial={false}>
+          {user && (
+            <motion.div
+              key="password-card"
+              initial={{ height: 0, opacity: 0, marginTop: -12 }}
+              animate={{ height: 'auto', opacity: 1, marginTop: 0 }}
+              exit={{ height: 0, opacity: 0, marginTop: -12 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
             >
-              <div>
-                <h2 className="text-[15px] font-semibold">
-                  {user.hasPassword ? txt.changePassword : txt.addPassword}
-                </h2>
-                <p className="text-[12px] text-on-surface-variant">
-                  {user.hasPassword ? txt.pwSub : txt.addPwSub}
-                </p>
-              </div>
-              <span className="text-on-surface-variant shrink-0">
-                <MorphIcon icon={pwOpen ? ChevronUp : ChevronDown} size={20} strokeWidth={2} />
-              </span>
-            </button>
-            <AnimatePresence initial={false}>
-              {pwOpen && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.18 }}
-                  className="overflow-hidden"
+              <section className="rounded-[16px] bg-surface border border-outline-variant overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPwOpen((v) => !v);
+                    setPwCur('');
+                    setPw1('');
+                    setPw2('');
+                  }}
+                  aria-expanded={pwOpen}
+                  className="w-full p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-surface-low"
                 >
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      onChangePassword(user.hasPassword ? pwCur : '', pw1, pw2, () => {
-                        setPwOpen(false);
-                        setPwCur('');
-                        setPw1('');
-                        setPw2('');
-                      });
-                    }}
-                    className="px-4 pb-4 pt-3 border-t border-outline-variant/50 flex flex-col gap-2.5"
-                  >
-                    {user.hasPassword && (
-                      <PasswordField
-                        required
-                        value={pwCur}
-                        onChange={(e) => setPwCur(e.target.value)}
-                        placeholder={txt.currentPw}
-                        autoComplete="current-password"
-                      />
-                    )}
-                    <PasswordField
-                      minLength={6}
-                      required
-                      value={pw1}
-                      onChange={(e) => setPw1(e.target.value)}
-                      placeholder={txt.newPw}
-                      autoComplete="new-password"
-                    />
-                    <PasswordField
-                      minLength={6}
-                      required
-                      value={pw2}
-                      onChange={(e) => setPw2(e.target.value)}
-                      placeholder={txt.confirmPw}
-                      autoComplete="new-password"
-                    />
-                    <button
-                      type="submit"
-                      className="min-h-[44px] px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+                  <div>
+                    <h2 className="text-[15px] font-semibold">
+                      {user.hasPassword ? txt.changePassword : txt.addPassword}
+                    </h2>
+                    <p className="text-[12px] text-on-surface-variant">
+                      {user.hasPassword ? txt.pwSub : txt.addPwSub}
+                    </p>
+                  </div>
+                  <span className="text-on-surface-variant shrink-0">
+                    <MorphIcon icon={pwOpen ? ChevronUp : ChevronDown} size={20} strokeWidth={2} />
+                  </span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {pwOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.18 }}
+                      className="overflow-hidden"
                     >
-                      {txt.savePassword}
-                    </button>
-                  </form>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </section>
-        )}
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          onChangePassword(user.hasPassword ? pwCur : '', pw1, pw2, () => {
+                            setPwOpen(false);
+                            setPwCur('');
+                            setPw1('');
+                            setPw2('');
+                          });
+                        }}
+                        className="px-4 pb-4 pt-3 border-t border-outline-variant/50 flex flex-col gap-2.5"
+                      >
+                        {user.hasPassword && (
+                          <PasswordField
+                            required
+                            value={pwCur}
+                            onChange={(e) => setPwCur(e.target.value)}
+                            placeholder={txt.currentPw}
+                            autoComplete="current-password"
+                          />
+                        )}
+                        <PasswordField
+                          minLength={6}
+                          required
+                          value={pw1}
+                          onChange={(e) => setPw1(e.target.value)}
+                          placeholder={txt.newPw}
+                          autoComplete="new-password"
+                        />
+                        <PasswordField
+                          minLength={6}
+                          required
+                          value={pw2}
+                          onChange={(e) => setPw2(e.target.value)}
+                          placeholder={txt.confirmPw}
+                          autoComplete="new-password"
+                        />
+                        <button
+                          type="submit"
+                          className="min-h-[44px] px-4 py-2 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer"
+                        >
+                          {txt.savePassword}
+                        </button>
+                      </form>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </section>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {appVersion && (
           <section>
