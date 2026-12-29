@@ -183,6 +183,8 @@ export function App() {
   const [updateDownloadedBytes, setUpdateDownloadedBytes] = useState(0);
   const [updateTotalBytes, setUpdateTotalBytes] = useState(0);
   const [updateError, setUpdateError] = useState('');
+  const updateCheckSeqRef = useRef(0);
+  const updateCheckTimerRef = useRef(null);
 
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
@@ -232,7 +234,17 @@ export function App() {
     setResetBusy(false);
   }, []);
 
+  const cancelUpdateCheck = useCallback(() => {
+    updateCheckSeqRef.current += 1;
+    if (updateCheckTimerRef.current) {
+      clearTimeout(updateCheckTimerRef.current);
+      updateCheckTimerRef.current = null;
+    }
+    setUpdateStatus((prev) => (prev === 'checking' ? 'idle' : prev));
+  }, []);
+
   const navigate = useCallback((nextView) => {
+    if (nextView !== 'profile') cancelUpdateCheck();
     closeAllOverlays();
     setEditingShift(null);
     setView((prev) => {
@@ -247,7 +259,7 @@ export function App() {
     });
     setViewKey((k) => k + 1);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [closeAllOverlays]);
+  }, [cancelUpdateCheck, closeAllOverlays]);
 
   const persistState = useCallback(async (nextState, overrideUser) => {
     const activeUser = overrideUser !== undefined ? overrideUser : userRef.current;
@@ -1013,10 +1025,18 @@ export function App() {
               appVersion={APP_VERSION}
               updateStatus={updateStatus}
               onCheckUpdate={async () => {
+                const seq = ++updateCheckSeqRef.current;
                 setUpdateStatus('checking');
-                await new Promise((resolve) => setTimeout(resolve, 3000));
+                await new Promise((resolve) => {
+                  updateCheckTimerRef.current = setTimeout(() => {
+                    updateCheckTimerRef.current = null;
+                    resolve();
+                  }, 3000);
+                });
+                if (seq !== updateCheckSeqRef.current) return null;
                 try {
                   const found = await checkForAppUpdate({ force: true });
+                  if (seq !== updateCheckSeqRef.current) return null;
                   if (found) {
                     setUpdateError('');
                     setUpdateProgress(0);
@@ -1029,6 +1049,7 @@ export function App() {
                   setUpdateStatus('up-to-date');
                   return false;
                 } catch (err) {
+                  if (seq !== updateCheckSeqRef.current) return null;
                   setUpdateStatus('idle');
                   throw err;
                 }

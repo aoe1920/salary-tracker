@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { AlertCircle, Check, ChevronDown, ChevronUp, RefreshCw as RefreshCwData, WifiOff } from 'lucide';
 import { MorphIcon } from 'morphicons/react';
-import { FlagIcon, GliderTabs, INPUT_CLASS, PasswordField } from '@/components/ui/primitives';
+import { FlagIcon, GliderTabs, INPUT_CLASS, PasswordField, RollingText } from '@/components/ui/primitives';
 import {
   formatIsoToDisplay,
   formatMoney,
@@ -74,6 +74,10 @@ export const ProfileView = memo(function ProfileView({
   }, []);
 
   useEffect(() => {
+    if (updateStatus === 'idle') {
+      setUpdateCheckStatus((prev) => (prev === 'checking' ? 'idle' : prev));
+      return;
+    }
     if (updateCheckStatus === 'checking') return;
     if (updateStatus === 'up-to-date' || updateStatus === 'available') {
       setUpdateCheckStatus(updateStatus);
@@ -207,15 +211,107 @@ export const ProfileView = memo(function ProfileView({
                 <p className="text-[12px] text-on-surface-variant whitespace-nowrap">{syncLabel}</p>
               </div>
             </div>
-            {!user && (
-              <button
-                type="button"
-                onClick={onOpenAuth}
-                className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-              >
-                {txt.signIn}
-              </button>
-            )}
+            <div className="pt-3 border-t border-outline-variant/50">
+              <div className="relative h-[44px] w-full">
+                <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
+                  <defs>
+                    <filter id="liquid-merge-auth">
+                      <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="blur" />
+                      <feColorMatrix
+                        in="blur"
+                        mode="matrix"
+                        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+                        result="goo"
+                      />
+                      <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+                    </filter>
+                  </defs>
+                </svg>
+
+                <motion.div
+                  aria-hidden="true"
+                  initial={false}
+                  animate={{ opacity: user ? 1 : 0 }}
+                  transition={{ duration: 0.14, delay: user ? 0 : 0.14 }}
+                  style={{ filter: 'url(#liquid-merge-auth)' }}
+                  className="pointer-events-none absolute inset-0"
+                >
+                  <motion.span
+                    initial={false}
+                    animate={{ x: user ? 0 : 14, scaleX: user ? 1 : 1.06 }}
+                    transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+                    className="absolute inset-y-0 left-0 w-[calc(50%-6px)] rounded-full bg-error origin-left will-change-transform"
+                  />
+                  <motion.span
+                    initial={false}
+                    animate={{ x: user ? 0 : -14, scaleX: user ? 1 : 1.06 }}
+                    transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+                    className="absolute inset-y-0 right-0 w-[calc(50%-6px)] rounded-full bg-primary origin-right will-change-transform"
+                  />
+                </motion.div>
+
+                <div
+                  className={`absolute inset-0 grid grid-cols-2 gap-3 ${
+                    user ? 'pointer-events-auto' : 'pointer-events-none'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    tabIndex={user ? 0 : -1}
+                    aria-hidden={!user}
+                    onClick={onDeleteAccount}
+                    className="w-full h-[44px] px-4 rounded-full bg-transparent text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] whitespace-nowrap"
+                  >
+                    <motion.span
+                      initial={false}
+                      animate={{ opacity: user ? 1 : 0, x: user ? 0 : 12 }}
+                      transition={{ duration: 0.12, delay: user ? 0.1 : 0 }}
+                      className="inline-block"
+                    >
+                      {txt.deleteAccount}
+                    </motion.span>
+                  </button>
+                  <button
+                    type="button"
+                    tabIndex={user ? 0 : -1}
+                    aria-hidden={!user}
+                    onClick={onSignOut}
+                    className="w-full h-[44px] px-4 rounded-full bg-transparent text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] whitespace-nowrap"
+                  >
+                    <motion.span
+                      initial={false}
+                      animate={{ opacity: user ? 1 : 0, x: user ? 0 : -12 }}
+                      transition={{ duration: 0.12, delay: user ? 0.1 : 0 }}
+                      className="inline-block"
+                    >
+                      {txt.signOut}
+                    </motion.span>
+                  </button>
+                </div>
+
+                <motion.button
+                  type="button"
+                  tabIndex={user ? -1 : 0}
+                  aria-hidden={Boolean(user)}
+                  onClick={onOpenAuth}
+                  initial={false}
+                  animate={{
+                    opacity: user ? 0 : 1,
+                    scale: user ? 0.97 : 1
+                  }}
+                  transition={{
+                    duration: 0.18,
+                    delay: user ? 0 : 0.12,
+                    ease: [0.22, 1, 0.36, 1]
+                  }}
+                  className={`absolute inset-0 w-full h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98] will-change-transform ${
+                    user ? 'pointer-events-none' : 'pointer-events-auto'
+                  }`}
+                >
+                  {txt.signIn}
+                </motion.button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -225,21 +321,27 @@ export const ProfileView = memo(function ProfileView({
               <span className="text-[12px] font-semibold text-on-surface-variant truncate">{txt.weeks}</span>
               <CalendarDays size={15} className="text-on-surface-variant shrink-0" />
             </div>
-            <span className="font-display text-[18px] font-semibold tabular-nums">{state.weeks.length}</span>
+            <span className="font-display text-[18px] font-semibold tabular-nums">
+              <RollingText value={state.weeks.length} />
+            </span>
           </article>
           <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1">
             <div className="flex items-center justify-between gap-1">
               <span className="text-[12px] font-semibold text-on-surface-variant truncate">{txt.shifts}</span>
               <Store size={15} className="text-on-surface-variant shrink-0" />
             </div>
-            <span className="font-display text-[18px] font-semibold tabular-nums">{totalsAll.shifts}</span>
+            <span className="font-display text-[18px] font-semibold tabular-nums">
+              <RollingText value={totalsAll.shifts} />
+            </span>
           </article>
           <article className="p-3 rounded-[16px] bg-surface border border-outline-variant flex flex-col gap-1">
             <div className="flex items-center justify-between gap-1">
               <span className="text-[12px] font-semibold text-on-surface-variant truncate">{txt.hours}</span>
               <Timer size={15} className="text-on-surface-variant shrink-0" />
             </div>
-            <span className="font-display text-[18px] font-semibold tabular-nums">{Math.round(totalsAll.hours)}h</span>
+            <span className="font-display text-[18px] font-semibold tabular-nums">
+              <RollingText value={`${Math.round(totalsAll.hours)}h`} />
+            </span>
           </article>
         </section>
 
@@ -269,10 +371,10 @@ export const ProfileView = memo(function ProfileView({
             <div className="p-3 rounded-[12px] bg-surface-low border border-outline-variant/60 flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-[12px] tabular-nums">
-                  {formatMoney(goalCurrent, cur)} / {formatMoney(goalAmount, cur)}
+                  <RollingText value={formatMoney(goalCurrent, cur)} /> / <RollingText value={formatMoney(goalAmount, cur)} />
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-primary-container font-mono text-[12px] text-on-primary-container tabular-nums">
-                  {goalPct}%
+                  <RollingText value={`${goalPct}%`} />
                 </span>
               </div>
               <div className="h-2.5 w-full rounded-full bg-surface-high overflow-hidden">
@@ -284,7 +386,13 @@ export const ProfileView = memo(function ProfileView({
                 />
               </div>
               <span className="text-[12px] text-on-surface-variant tabular-nums">
-                {goalRemaining > 0 ? `${formatMoney(goalRemaining, cur)} ${txt.toGo}` : txt.goalHit}
+                {goalRemaining > 0 ? (
+                  <>
+                    <RollingText value={formatMoney(goalRemaining, cur)} /> {txt.toGo}
+                  </>
+                ) : (
+                  txt.goalHit
+                )}
               </span>
             </div>
           ) : (
@@ -359,7 +467,7 @@ export const ProfileView = memo(function ProfileView({
                         <span className="text-[13px] font-semibold truncate">{wp}</span>
                       </div>
                       <p className="font-mono text-[12px] text-on-surface-variant tabular-nums mt-0.5 pl-4">
-                        {formatRate(rate, cur)}
+                        <RollingText value={formatRate(rate, cur)} />
                       </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
@@ -530,6 +638,10 @@ export const ProfileView = memo(function ProfileView({
                 setUpdateCheckStatus('checking');
                 onCheckUpdate()
                   .then((found) => {
+                    if (found === null) {
+                      setUpdateCheckStatus('idle');
+                      return;
+                    }
                     setUpdateCheckStatus(found ? 'available' : 'up-to-date');
                   })
                   .catch((err) => {
@@ -624,25 +736,6 @@ export const ProfileView = memo(function ProfileView({
             />
           </label>
         </section>
-
-        {user && (
-          <section className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={onDeleteAccount}
-              className="w-full min-h-[44px] px-4 rounded-full bg-error text-surface text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-            >
-              {txt.deleteAccount}
-            </button>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="w-full min-h-[44px] px-4 rounded-full bg-primary text-on-primary text-[13px] font-semibold cursor-pointer hover:opacity-90 active:scale-[0.98]"
-            >
-              {txt.signOut}
-            </button>
-          </section>
-        )}
 
         <footer className="py-1 flex items-center justify-center gap-2 text-[12px] text-on-surface-variant">
           <span>© 2026 Salary Tracker</span>

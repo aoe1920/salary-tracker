@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2 } from 'lucide-react';
 import { GliderTabs, INPUT_CLASS, PasswordField, SheetModal } from '@/components/ui/primitives';
@@ -20,6 +20,18 @@ export function AuthView({
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const formWrapRef = useRef(null);
+  const [formHeight, setFormHeight] = useState('auto');
+
+  useEffect(() => {
+    const el = formWrapRef.current;
+    if (!el || !open) return undefined;
+    const measure = () => setFormHeight(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open, tab]);
 
   const lang = state.settings.language;
   const txt = t(lang);
@@ -44,23 +56,31 @@ export function AuthView({
           ]}
         />
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.form
-            key={tab}
-            initial={{ opacity: 0, x: tab === 'register' ? 16 : -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: tab === 'register' ? -12 : 12 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (submitting) return;
-              setSubmitting(true);
-              void Promise.resolve(onSubmitAuth({ mode: tab, username, email, password, agreed })).finally(() => {
-                setSubmitting(false);
-              });
-            }}
-            className="flex flex-col gap-3"
-          >
+        <div
+          style={{
+            height: formHeight === 'auto' ? 'auto' : `${formHeight}px`,
+            transition: 'height 280ms cubic-bezier(0.4, 0, 0.2, 1)'
+          }}
+          className="overflow-hidden"
+        >
+          <div ref={formWrapRef}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.form
+                key={tab}
+                initial={{ opacity: 0, x: tab === 'register' ? 16 : -16 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: tab === 'register' ? -12 : 12 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (submitting) return;
+                  setSubmitting(true);
+                  void Promise.resolve(onSubmitAuth({ mode: tab, username, email, password, agreed })).finally(() => {
+                    setSubmitting(false);
+                  });
+                }}
+                className="flex flex-col gap-3"
+              >
             {tab === 'register' && (
               <label className="flex flex-col gap-1.5">
                 <span className="text-[12px] font-semibold text-on-surface-variant">{txt.usernamePh}</span>
@@ -152,8 +172,10 @@ export function AuthView({
               {submitting && <Loader2 size={16} className="animate-spin" />}
               <span>{tab === 'login' ? txt.signIn : txt.register}</span>
             </button>
-          </motion.form>
-        </AnimatePresence>
+              </motion.form>
+            </AnimatePresence>
+          </div>
+        </div>
 
         <div className="flex items-center gap-3">
           <div className="flex-1 border-t border-outline-variant/60" />
