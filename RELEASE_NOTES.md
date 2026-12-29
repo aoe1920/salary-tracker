@@ -1,1 +1,3 @@
-- Khôi phục đúng trạng thái cập nhật trước đó (mới nhất/có bản mới) khi hủy kiểm tra bằng cách chuyển tab
+- Sửa cắt viền focus ở ô nhập trong hộp thoại đăng nhập/đăng ký
+- Làm mượt hiệu ứng chuyển màu khi hợp nhất nút tài khoản
+- Đồng bộ đa ngôn ngữ VI/EN/JA cho Điều khoản & Chính sách bảo mật, thông báo xác nhận email và nhãn liên kết
