@@ -61,9 +61,9 @@ export function AuthView({
             height: formHeight === 'auto' ? 'auto' : `${formHeight}px`,
             transition: 'height 280ms cubic-bezier(0.4, 0, 0.2, 1)'
           }}
-          className="overflow-hidden"
+          className="overflow-hidden -mx-1 px-1 -my-1"
         >
-          <div ref={formWrapRef}>
+          <div ref={formWrapRef} className="py-1">
             <AnimatePresence mode="wait" initial={false}>
               <motion.form
                 key={tab}
@@ -154,7 +154,7 @@ export function AuthView({
                     className="font-semibold text-on-surface underline underline-offset-2 cursor-pointer"
                   >
                     {lang === 'en'
-                      ? 'Terms và Privacy Policy'
+                      ? 'Terms and Privacy Policy'
                       : lang === 'ja'
                         ? '利用規約・プライバシーポリシー'
                         : 'Điều khoản và chính sách bảo mật'}

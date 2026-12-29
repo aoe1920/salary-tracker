@@ -243,8 +243,15 @@ export const ProfileView = memo(function ProfileView({
                     initial={false}
                     animate={{ x: user ? 0 : 14, scaleX: user ? 1 : 1.06 }}
                     transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
-                    className="absolute inset-y-0 left-0 w-[calc(50%-6px)] rounded-full bg-error origin-left will-change-transform"
-                  />
+                    className="absolute inset-y-0 left-0 w-[calc(50%-6px)] rounded-full bg-primary overflow-hidden origin-left will-change-transform"
+                  >
+                    <motion.span
+                      initial={false}
+                      animate={{ opacity: user ? 1 : 0 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className="absolute inset-0 bg-error"
+                    />
+                  </motion.span>
                   <motion.span
                     initial={false}
                     animate={{ x: user ? 0 : -14, scaleX: user ? 1 : 1.06 }}

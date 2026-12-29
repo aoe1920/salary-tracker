@@ -790,7 +790,13 @@ export function App() {
           setCurrentWeekId((getLatestWeek(loaded.weeks) || loaded.weeks[0]).id);
           setAuthOpen(false);
         } else {
-          showToast('Kiểm tra email để xác nhận tài khoản', '', null, 'success');
+          const confirmMsg =
+            state.settings.language === 'en'
+              ? 'Check your email to confirm your account'
+              : state.settings.language === 'ja'
+                ? '確認メールをチェックしてください'
+                : 'Kiểm tra email để xác nhận tài khoản';
+          showToast(confirmMsg, '', null, 'success');
         }
         return;
       }
@@ -1452,7 +1458,7 @@ export function App() {
         />
 
         <LazyMount active={legalModalOpen}>
-          <LegalModal open={legalModalOpen} onClose={() => setLegalModalOpen(false)} />
+          <LegalModal open={legalModalOpen} lang={lang} onClose={() => setLegalModalOpen(false)} />
         </LazyMount>
 
         <LazyMount active={Boolean(cropSrc)}>
