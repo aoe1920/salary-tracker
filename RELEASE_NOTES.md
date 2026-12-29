@@ -1,1 +1,2 @@
-- Đồng bộ viền mảnh cho cả 3 biểu tượng cờ ngôn ngữ (Việt Nam, Mỹ, Nhật Bản)
+- Thêm hiệu ứng chuyển mượt (fade/scale) cho ảnh đại diện, tên và trạng thái tài khoản khi đăng nhập/đăng xuất
+- Thẻ Đổi mật khẩu trượt ra/vào mượt khi chuyển giữa chế độ Khách và Tài khoản
