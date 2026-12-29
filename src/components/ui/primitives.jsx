@@ -14,7 +14,7 @@ export const INPUT_CLASS = 'w-full h-[44px] px-3.5 rounded-[12px] bg-surface-low
 export function FlagIcon({ lang, className = 'w-5 h-3.5 rounded-[3px] shrink-0' }) {
   if (lang === 'vi') {
     return (
-      <svg viewBox="0 0 30 20" className={className} aria-hidden="true">
+      <svg viewBox="0 0 30 20" className={cn(className, 'ring-1 ring-black/10 dark:ring-white/15')} aria-hidden="true">
         <rect width="30" height="20" fill="#DA251D" />
         <polygon
           fill="#FFCD00"
