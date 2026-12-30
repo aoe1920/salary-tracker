@@ -271,7 +271,7 @@ function HeaderLogoButton() {
 
 export function TabHeader({ title, subtitle, theme, onToggleTheme, logoHidden = false }) {
   return (
-    <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/95 border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-20 mx-auto w-full max-w-[430px] bg-bg/85 backdrop-blur-md border-b border-x border-outline-variant/60 border-x-outline-variant/40 px-3 pt-safe pb-3 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2.5 min-w-0">
         {logoHidden ? (
           <div data-app-logo="header" className="w-9 h-9 rounded-[10px] shrink-0" aria-hidden="true" />
