@@ -18,9 +18,14 @@ export function SplashIntro({ onDone }) {
     const vh = typeof window !== 'undefined' ? window.innerHeight : 844;
     const frameWidth = Math.min(vw, 430);
     const frameLeft = (vw - frameWidth) / 2;
+    const cx = frameLeft + 12 + 18;
+    const cy = 12 + 18;
     return {
-      dx: frameLeft + 12 + 18 - vw / 2,
-      dy: 12 + 18 - vh / 2,
+      cx,
+      cy,
+      size: 36,
+      dx: cx - vw / 2,
+      dy: cy - vh / 2,
       scale: 36 / 96
     };
   });
@@ -35,9 +40,14 @@ export function SplashIntro({ onDone }) {
       if (rect.width <= 0 || rect.height <= 0) return;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
       setTarget({
-        dx: rect.left + rect.width / 2 - vw / 2,
-        dy: rect.top + rect.height / 2 - vh / 2,
+        cx,
+        cy,
+        size: rect.width,
+        dx: cx - vw / 2,
+        dy: cy - vh / 2,
         scale: rect.width / 96
       });
     };
@@ -46,7 +56,9 @@ export function SplashIntro({ onDone }) {
     let t1 = 0;
     let t2 = 0;
     const raf1 = requestAnimationFrame(() => {
+      measure();
       raf2 = requestAnimationFrame(() => {
+        measure();
         setPhase('play');
         t1 = window.setTimeout(() => {
           measure();
@@ -119,24 +131,32 @@ export function SplashIntro({ onDone }) {
       ))}
 
       <motion.div
-        initial={{ x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }}
-        animate={
-          isDock
-            ? { x: target.dx, y: target.dy, scale: [0.96, 1.32], opacity: [0, 0.42, 0] }
-            : { x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }
-        }
+        style={{
+          left: target.cx,
+          top: target.cy,
+          width: target.size,
+          height: target.size,
+          x: '-50%',
+          y: '-50%'
+        }}
+        initial={{ scale: 0.96, opacity: 0 }}
+        animate={isDock ? { scale: [0.96, 1.32], opacity: [0, 0.42, 0] } : { scale: 0.96, opacity: 0 }}
         transition={{ duration: 0.38, delay: isDock ? 0.72 : 0, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute w-9 h-9 rounded-[10px] border border-primary/70 will-change-transform"
+        className="fixed rounded-[10px] border border-primary/70 pointer-events-none will-change-transform"
       />
       <motion.div
-        initial={{ x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }}
-        animate={
-          isDock
-            ? { x: target.dx, y: target.dy, scale: [0.96, 1.5], opacity: [0, 0.22, 0] }
-            : { x: target.dx, y: target.dy, scale: 0.96, opacity: 0 }
-        }
+        style={{
+          left: target.cx,
+          top: target.cy,
+          width: target.size,
+          height: target.size,
+          x: '-50%',
+          y: '-50%'
+        }}
+        initial={{ scale: 0.96, opacity: 0 }}
+        animate={isDock ? { scale: [0.96, 1.5], opacity: [0, 0.22, 0] } : { scale: 0.96, opacity: 0 }}
         transition={{ duration: 0.44, delay: isDock ? 0.78 : 0, ease: [0.22, 1, 0.36, 1] }}
-        className="absolute w-9 h-9 rounded-[12px] border border-primary/45 will-change-transform"
+        className="fixed rounded-[12px] border border-primary/45 pointer-events-none will-change-transform"
       />
 
       <motion.img
