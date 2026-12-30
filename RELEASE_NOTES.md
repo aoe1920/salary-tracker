@@ -1,3 +1,1 @@
-- Tải sẵn ngầm các hộp thoại phụ sau khi mở app để hết giật ở lần mở đầu tiên
-- Bỏ nút bút chì trong Quản lý nơi làm việc, bấm trực tiếp vào thẻ để chỉnh sửa
-- Khôi phục hoạt ảnh mở app như bản trước v4.3.4
+- Gỡ thanh bóng cũ còn sót dưới logo trong hoạt ảnh mở app
