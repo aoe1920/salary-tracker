@@ -186,6 +186,7 @@ export function App() {
   const updateCheckSeqRef = useRef(0);
   const updateCheckTimerRef = useRef(null);
   const prevUpdateStatusRef = useRef('idle');
+  const initialUpdateCheckedRef = useRef(false);
 
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
@@ -193,6 +194,29 @@ export function App() {
   const userRef = useRef(user);
   stateRef.current = state;
   userRef.current = user;
+
+  useEffect(() => {
+    if (!ready || showSplash || initialUpdateCheckedRef.current) return;
+    initialUpdateCheckedRef.current = true;
+    let active = true;
+    void (async () => {
+      try {
+        const available = await checkForAppUpdate({ force: false });
+        if (!active) return;
+        if (available) {
+          setUpdateInfo(available);
+          setUpdateStatus('available');
+        } else {
+          setUpdateStatus('up-to-date');
+        }
+      } catch {
+        if (active) setUpdateStatus('idle');
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [ready, showSplash]);
 
   useEffect(() => {
     if (resetCooldown <= 0) return;
@@ -322,19 +346,6 @@ export function App() {
       const pick = sessionUser ? getLatestWeek(loaded.weeks) : matched || getLatestWeek(loaded.weeks) || loaded.weeks[0];
       setCurrentWeekId(pick.id);
       setReady(true);
-
-      try {
-        const available = await checkForAppUpdate({ force: false });
-        if (!mounted) return;
-        if (available) {
-          setUpdateInfo(available);
-          setUpdateStatus('available');
-        } else {
-          setUpdateStatus('up-to-date');
-        }
-      } catch {
-        if (mounted) setUpdateStatus('idle');
-      }
     })();
 
     const sub = supabase
