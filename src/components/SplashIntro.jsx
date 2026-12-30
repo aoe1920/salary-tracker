@@ -85,13 +85,6 @@ export function SplashIntro({ onDone }) {
             transition={{ duration: 1.45, ease: 'easeOut' }}
             className="absolute w-36 h-36 rounded-full bg-primary/35"
           />
-          <motion.div
-            initial={{ scaleX: 0.4, opacity: 0 }}
-            animate={{ scaleX: [0.4, 1.05, 0.85, 1, 0.72, 1.05, 0.9], opacity: [0, 0.18, 0.12, 0.16, 0.08, 0.16, 0] }}
-            transition={{ duration: 1.45, ease: 'easeInOut' }}
-            className="absolute w-20 h-3 rounded-full bg-on-surface"
-            style={{ transform: 'translateY(64px)' }}
-          />
           {SPARKLES.map((s, idx) => (
             <motion.span
               key={idx}
