@@ -496,7 +496,16 @@ export const ProfileView = memo(function ProfileView({
                 return (
                   <div
                     key={wp}
-                    className="p-3 rounded-[12px] bg-surface-low border border-outline-variant/60 flex items-center justify-between gap-2"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onOpenWpModal(wp)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpenWpModal(wp);
+                      }
+                    }}
+                    className="p-3 rounded-[12px] bg-surface-low border border-outline-variant/60 flex items-center justify-between gap-2 cursor-pointer hover:bg-surface-container/60 active:scale-[0.99] transition-all"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
@@ -510,7 +519,8 @@ export const ProfileView = memo(function ProfileView({
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           if (!isDef) onSetDefaultWp(wp);
                         }}
                         aria-label={isDef ? txt.defaultTag : txt.setDefault}
@@ -524,16 +534,9 @@ export const ProfileView = memo(function ProfileView({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onOpenWpModal(wp)}
-                        aria-label={txt.edit}
-                        className="w-9 h-9 rounded-full inline-flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer"
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      <button
-                        type="button"
                         disabled={state.settings.workplaces.length <= 1}
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           if (state.settings.workplaces.length <= 1) return;
                           onDeleteWp(wp);
                         }}

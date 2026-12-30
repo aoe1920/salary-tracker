@@ -81,12 +81,19 @@ import { DashboardView } from '@/views/DashboardView';
 import { ProfileView } from '@/views/ProfileView';
 import { ShiftFormView } from '@/views/ShiftFormView';
 
-const AuthView = lazy(() => import('@/views/AuthView').then((m) => ({ default: m.AuthView })));
-const PaySlipSheet = lazy(() => import('@/views/PaySlipView').then((m) => ({ default: m.PaySlipSheet })));
-const AvatarCropModal = lazy(() => import('@/components/AvatarCropModal').then((m) => ({ default: m.AvatarCropModal })));
-const DevToolsModal = lazy(() => import('@/components/DevToolsModal').then((m) => ({ default: m.DevToolsModal })));
-const LegalModal = lazy(() => import('@/components/LegalModal').then((m) => ({ default: m.LegalModal })));
-const UpdateModal = lazy(() => import('@/components/UpdateModal').then((m) => ({ default: m.UpdateModal })));
+const loadAuthView = () => import('@/views/AuthView');
+const loadPaySlipView = () => import('@/views/PaySlipView');
+const loadAvatarCropModal = () => import('@/components/AvatarCropModal');
+const loadDevToolsModal = () => import('@/components/DevToolsModal');
+const loadLegalModal = () => import('@/components/LegalModal');
+const loadUpdateModal = () => import('@/components/UpdateModal');
+
+const AuthView = lazy(() => loadAuthView().then((m) => ({ default: m.AuthView })));
+const PaySlipSheet = lazy(() => loadPaySlipView().then((m) => ({ default: m.PaySlipSheet })));
+const AvatarCropModal = lazy(() => loadAvatarCropModal().then((m) => ({ default: m.AvatarCropModal })));
+const DevToolsModal = lazy(() => loadDevToolsModal().then((m) => ({ default: m.DevToolsModal })));
+const LegalModal = lazy(() => loadLegalModal().then((m) => ({ default: m.LegalModal })));
+const UpdateModal = lazy(() => loadUpdateModal().then((m) => ({ default: m.UpdateModal })));
 
 function LazyMount({ active, children }) {
   const [ever, setEver] = useState(active);
@@ -194,6 +201,26 @@ export function App() {
   const userRef = useRef(user);
   stateRef.current = state;
   userRef.current = user;
+
+  useEffect(() => {
+    if (!ready || showSplash) return undefined;
+    const preload = () => {
+      void Promise.allSettled([
+        loadAuthView(),
+        loadPaySlipView(),
+        loadAvatarCropModal(),
+        loadDevToolsModal(),
+        loadLegalModal(),
+        loadUpdateModal()
+      ]);
+    };
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preload, { timeout: 1200 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(preload, 250);
+    return () => clearTimeout(timer);
+  }, [ready, showSplash]);
 
   useEffect(() => {
     if (!ready || showSplash || initialUpdateCheckedRef.current) return;
