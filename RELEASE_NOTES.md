@@ -1,1 +1,3 @@
-- Căn giữa chính xác hiệu ứng aura khi logo đáp xuống header lúc mở app
+- Tải sẵn ngầm các hộp thoại phụ sau khi mở app để hết giật ở lần mở đầu tiên
+- Bỏ nút bút chì trong Quản lý nơi làm việc, bấm trực tiếp vào thẻ để chỉnh sửa
+- Khôi phục hoạt ảnh mở app như bản trước v4.3.4
