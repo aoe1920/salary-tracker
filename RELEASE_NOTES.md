@@ -1,2 +1,2 @@
-- Thêm hiệu ứng chuyển mượt (fade/scale) cho ảnh đại diện, tên và trạng thái tài khoản khi đăng nhập/đăng xuất
-- Thẻ Đổi mật khẩu trượt ra/vào mượt khi chuyển giữa chế độ Khách và Tài khoản
+- Làm dịu màu viền thẻ ở chế độ tối và thêm hiệu ứng kính mờ nhẹ cho thanh tiêu đề
+- Tối ưu animation mở app mượt hơn (chỉ chạy transform/opacity trên GPU, giữ DOM cố định, nén logo.png nhỏ hơn 72% và hoãn kiểm tra cập nhật tới sau khi splash kết thúc)
