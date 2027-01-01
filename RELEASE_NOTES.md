@@ -1,1 +1,1 @@
-- Gỡ thanh bóng cũ còn sót dưới logo trong hoạt ảnh mở app
+- Phát hành với khóa ký (keystore) mới; nếu đang cài bản cũ (`v4.3.7` trở về trước), hãy gỡ bản cũ rồi cài mới (nhớ sao lưu JSON trước nếu dùng chế độ Khách)
