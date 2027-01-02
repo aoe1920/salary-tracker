@@ -49,7 +49,7 @@ function formatBuildTime(raw) {
   });
 }
 
-export function DevToolsModal({ open, onClose, appVersion, lang = 'vi', onClearTempCache }) {
+export function DevToolsModal({ open, onClose, appVersion }) {
   const [abi, setAbi] = useState('—');
 
   useEffect(() => {
@@ -99,9 +99,6 @@ export function DevToolsModal({ open, onClose, appVersion, lang = 'vi', onClearT
     { label: 'Local storage', value: `${storageKb} KB` }
   ];
 
-  const clearLabel =
-    lang === 'en' ? 'Clear temp cache' : lang === 'ja' ? '一時キャッシュを削除' : 'Xóa cache tạm';
-
   return (
     <SheetModal open={open} onClose={onClose} align="bottom">
       <div className="min-h-0 flex-1 rounded-[14px] bg-surface-low border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-y-auto touch-pan-y overscroll-contain max-h-[52dvh] no-scrollbar">
@@ -114,14 +111,6 @@ export function DevToolsModal({ open, onClose, appVersion, lang = 'vi', onClearT
           </div>
         ))}
       </div>
-
-      <button
-        type="button"
-        onClick={() => onClearTempCache?.()}
-        className="w-full min-h-[44px] px-4 rounded-full bg-error text-surface text-[13px] font-semibold inline-flex items-center justify-center cursor-pointer hover:opacity-90 active:scale-[0.98]"
-      >
-        <span>{clearLabel}</span>
-      </button>
     </SheetModal>
   );
 }

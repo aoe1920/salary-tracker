@@ -32,7 +32,6 @@ import { t } from '@/lib/i18n';
 import {
   bindAppUrlOpen,
   bindBackButton,
-  clearTempCache,
   copyPngDataUrl,
   downloadPngDataUrl,
   sharePngDataUrl,
@@ -1534,29 +1533,6 @@ export function App() {
             open={devToolsOpen}
             onClose={() => setDevToolsOpen(false)}
             appVersion={APP_VERSION}
-            lang={state.settings.language}
-            onClearTempCache={() => {
-              setDevToolsOpen(false);
-              setDialog({
-                title: txt.delete,
-                message: txt.confirmClearCache,
-                confirmLabel: txt.delete,
-                danger: true,
-                onConfirm: () => {
-                  setDialog(null);
-                  void (async () => {
-                    await clearTempCache();
-                    const msg =
-                      stateRef.current.settings.language === 'en'
-                        ? 'Temp cache cleared'
-                        : stateRef.current.settings.language === 'ja'
-                          ? '一時キャッシュを削除しました'
-                          : 'Đã xóa cache tạm';
-                    showToast(msg, '', null, 'success');
-                  })();
-                }
-              });
-            }}
           />
         </LazyMount>
 
